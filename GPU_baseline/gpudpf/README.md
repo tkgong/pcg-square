@@ -34,3 +34,14 @@ The NTT stage of the baseline is unchanged: the fastest measured SM-only pipelin
 
 Readers: `PIM/tools/contention/e2e/lanes.py` (`gpu_rows`) takes the DPF lane of every analysis from
 `results_<gpu>/gpudpf_baseline_<gpu>.csv`. A GPU without that file has no baseline.
+
+## Comparison against the archived half-tree baseline
+
+`gpudpf_radix.cu` is the same baseline with a per-level arity and a wide leaf (GPU-DPF's construction with m codewords per
+level, as its own sqrt(N) scheme: one PRF call per child, m child-column sums per exchange); `--check` verifies it with
+dealer keys for both servers (point function) and against the CPU. It is a variant bench for the comparison, not the
+baseline. `run_radix_compare.sh TAG [GPU]` runs it and the archived half-tree bench
+(`../archive/halftree_baseline/code/radix/radix_bench.cu`) over the same shapes back to back;
+`PIM/tools/contention/baseline_compare.py TAG` reports binary, same-shape, best-shape and with-network (serial and
+co-scheduled) ratios and counts every case where the GPU-DPF-based side is not slower.
+`../job_gpudpf_baseline_b200.sbatch` runs everything on B200 (`aicr_prompt_gpudpf_baseline_b200.md`).
