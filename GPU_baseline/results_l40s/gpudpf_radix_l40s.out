@@ -1,0 +1,39 @@
+dana348c
+2026-11-30T16:50:18-05:00
+commit: 9f29486dc92213728c2d6941659c9681d4268356 (+ uncommitted radix variant)  gpu index 0
+index, name, driver_version, memory.total [MiB], memory.used [MiB], utilization.gpu [%]
+0, NVIDIA L40S, 560.35.03, 46068 MiB, 1 MiB, 0 %
+1, NVIDIA L40S, 560.35.03, 46068 MiB, 1 MiB, 0 %
+2, NVIDIA L40S, 560.35.03, 46068 MiB, 1 MiB, 0 %
+3, NVIDIA L40S, 560.35.03, 46068 MiB, 1 MiB, 0 %
+gpu_uuid, pid, used_gpu_memory [MiB]
+== gates
+gate widths=1,1,1,1,1,1,1,1,1,1,1,1 A=1: gpudpf fp=01e54e5ebef3a6bd halftree fp=01e54e5ebef3a6bd
+gate widths=2,2,2,2,2,2 A=1: gpudpf fp=9901719ff3d82601 halftree fp=9901719ff3d82601
+gate widths=1,2,3,4,2 A=1: gpudpf fp=7ca2adcec880a828 halftree fp=7ca2adcec880a828
+gate widths=5,6,1 A=1: gpudpf fp=7cdee3da0f2d2797 halftree fp=7cdee3da0f2d2797
+gate widths=4,4,1 A=8: gpudpf fp=2940e52ee1f40cfc halftree fp=2940e52ee1f40cfc
+gate widths=2,2,2,2 A=16: gpudpf fp=94d1c35618c026f0 halftree fp=94d1c35618c026f0
+gate widths=6,2 A=16: gpudpf fp=f888556cefebd95d halftree fp=f888556cefebd95d
+gate widths=4,4,2 A=4: gpudpf fp=60e627df9e2e2f40 halftree fp=60e627df9e2e2f40
+gate widths=3,3,3,1 A=4: gpudpf fp=b59a669a84651982 halftree fp=b59a669a84651982
+GATE=PASS
+SWEEP_DONE
+index, name, driver_version, memory.total [MiB], memory.used [MiB], utilization.gpu [%]
+0, NVIDIA L40S, 560.35.03, 46068 MiB, 1 MiB, 63 %
+1, NVIDIA L40S, 560.35.03, 46068 MiB, 1 MiB, 0 %
+2, NVIDIA L40S, 560.35.03, 46068 MiB, 1 MiB, 0 %
+3, NVIDIA L40S, 560.35.03, 46068 MiB, 1 MiB, 0 %
+gpu_uuid, pid, used_gpu_memory [MiB]
+shapes: 2:128:20:2;3;2;2;2:8 2:128:21:1;1;1;4;4:16 2:128:22:2;2;2;2;2;2;2;1;1:1 2:128:22:3;3;3;2;2:8 2:64:20:1;1;1;4;4:16 2:64:21:1;1;1;1;1;1;1;1;1;1;1;1;2;2:1 2:64:21:3;3;3;2;2:8 2:64:22:3;3;4;4:8 2:64:23:2;3;3;3;2;2:8 2:64:23:3;3;4;4:16 2:64:23:3;4;4;2;2:8 2:64:24:1;1;1;1;1;1;1;1;1;1;1;2;2:16 4:16:20:1;1;1;1;1;4;4:16 4:16:20:3;3;4;4:8 4:16:20:5;4;4:16 4:16:21:1;1;1;1;1;1;1;1;1;1;1;2;2:8 4:16:21:3;3;4;4:16 4:16:21:6;4;4:16 4:16:24:3;3;3;4;4:16 8:4:20:1;1;1;1;1;1;1;1;4;4:8 8:4:21:1;1;1;1;1;1;1;1;1;4;4:8 8:4:21:1;1;1;1;1;1;1;1;4;4:16 8:4:22:1;1;1;1;1;1;1;1;1;4;4:16 8:4:22:1;2;2;2;2;4;4:16 8:4:22:2;3;3;3;3;2;2:8 8:4:22:4;5;4;4:16 8:4:23:1;1;1;1;1;1;1;1;1;1;4;4:16 8:4:23:3;3;4;4;4:16 8:4:23:4;5;5;2;2:16 8:8:20:1;1;1;1;1;1;1;1;1;1;1;2;2:8 8:8:20:1;1;1;1;1;1;1;4;4:8 8:8:20:1;1;1;1;1;1;4;4:16 8:8:20:3;3;4;4:16 8:8:20:6;4;4:16 8:8:21:1;1;1;1;1;1;1;4;4:16 8:8:21:5;6;2;2:16 8:8:23:1;1;1;1;1;1;1;1;1;4;4:16 8:8:23:3;3;3;4;4:16 8:8:23:3;4;4;2;2;2:16 8:8:24:1;1;1;1;1;1;1;1;1;1;4;4:16
+SHAPES_DONE
+index, name, driver_version, memory.total [MiB], memory.used [MiB], utilization.gpu [%]
+0, NVIDIA L40S, 560.35.03, 46068 MiB, 1 MiB, 58 %
+1, NVIDIA L40S, 560.35.03, 46068 MiB, 1 MiB, 0 %
+2, NVIDIA L40S, 560.35.03, 46068 MiB, 1 MiB, 0 %
+3, NVIDIA L40S, 560.35.03, 46068 MiB, 1 MiB, 0 %
+gpu_uuid, pid, used_gpu_memory [MiB]
+gpudpf_radix: rows 265  OK 252  FP_MISMATCH 0
+halftree_radix: rows 265  OK 252  FP_MISMATCH 0
+TOTAL WALL CLOCK: 1322 s
+ALL_DONE

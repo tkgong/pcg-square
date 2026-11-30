@@ -33,5 +33,14 @@ baseline against the half-tree bench on six shapes), then measures the 25 suite 
 half-tree bench on the same cell: `../results_TAG/gpudpf_baseline_TAG.csv` (+ `.out`), `halftree_ref_TAG.csv`,
 `gpudpf_vs_halftree_TAG.txt`.
 
+`dpf_breadth_first_halftree_radix.cu` / `gpudpf_radix.cu`: the same kernels with a per-level arity m = 2^w (m - 1
+hashed children = chunks of the node's ChaCha8 keystream, 4 per block, the last child their XOR with the node; hash once
+and store, exchange, children from the stored hashes) and a leaf of width A (A field elements per leaf key), for the
+comparison against the archived half-tree baseline's same variants (`--widths`, `--A`; the baseline program has no such
+options). `./run_radix_compare.sh TAG [GPU]`: gate, then every cell x leaf width (1, 8, 16) x bottom arity (2, 4, 16),
+each shape on both benches back to back (two-pass output layer on both), `../results_TAG/gpudpf_radix_TAG.csv`,
+`halftree_radix_TAG.csv`; a row is OK only if the two fingerprints are equal. `PIM/tools/contention/baseline_compare.py
+TAG` reports binary / same shape / best shape / with the network (serial and co-scheduled).
+
 The first GPU-DPF-based baseline (GPU-DPF's own additive construction: ChaCha 12 rounds, one call per child, 128-bit
 add; a different function from the CPU baseline's and the SPU's) is in `../archive/gpudpf_additive`.
