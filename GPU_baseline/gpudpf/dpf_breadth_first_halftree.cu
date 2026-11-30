@@ -23,9 +23,13 @@
 //      of C and tau (pcg_output_sum_kernel), the exchange, then y = C + (tau ? CW : 0) accumulated into the
 //      negacyclically folded polynomial (pcg_output_scatter_kernel).
 //   4. Indices into the key buffers are size_t (batch * num_entries reaches 2^30 here).
-// Unchanged from GPU-DPF: one thread block of DPF_BREADTH_PARALLEL_THREADS_PER_BLOCK threads expands one DPF and
-// scans a level DPF_BREADTH_PARALLEL_THREADS_PER_BLOCK nodes at a time; key buffers of batch * num_entries keys; its
-// 128-bit type.
+//   5. blocks_per_dpf: a DPF may be spread over several thread blocks (block `part` of a DPF takes every
+//      blocks_per_dpf-th batch of DPF_BREADTH_PARALLEL_THREADS_PER_BLOCK nodes of the level; partial sums per block).
+//      GPU-DPF gives a DPF one thread block, which fills the GPU with its batch of 512 DPFs; the PCG's batches have
+//      as few as 16 large DPFs (t = 4), which would leave most of the GPU idle.  blocks_per_dpf = 1 is GPU-DPF's layout.
+// Unchanged from GPU-DPF: thread blocks of DPF_BREADTH_PARALLEL_THREADS_PER_BLOCK threads scanning a level
+// DPF_BREADTH_PARALLEL_THREADS_PER_BLOCK nodes at a time, one child per thread and iteration; key buffers of
+// batch * num_entries keys; its 128-bit type.
 
 #include "third_party/GPU-DPF/dpf_gpu/utils.h"
 
@@ -127,21 +131,23 @@ bool dpf_breadth_first_initialize(int batch_size, size_t num_entries) {
 }
 
 // One level, before the exchange: H(k) of each of the `end` nodes k of the level in key_read, stored in hashes, and
-// their XOR per DPF (the party's share of the level's codeword) in out[dpf].
+// their XOR per thread block in out[dpf * blocks_per_dpf + part] (XOR over the parts = the party's share of the
+// level's codeword).
 __global__ void dpf_breadth_first_level_hash_kernel(uint128_t_gpu *out,
 						    uint128_t_gpu *key_read,
 						    uint128_t_gpu *hashes,
-						    int end, size_t num_entries) {
+						    int end, size_t num_entries, int blocks_per_dpf) {
 
   int thread_idx = threadIdx.x;
-  int block_idx = blockIdx.x;
+  int block_idx = blockIdx.x / blocks_per_dpf;   // the DPF(s) of this block
+  int part_idx = blockIdx.x % blocks_per_dpf;    // its share of the level
 
   constexpr int parallel_work_per_threadblock_per_dpf = (DPF_BREADTH_PARALLEL_THREADS_PER_BLOCK/DPF_BREADTH_PARALLEL_DPFS_PER_BLOCK);
 
   uint128_t_gpu per_thread_accumulate = {0};
 
   // Inner loop scans the current level of the tree (in parallel batches)
-  for (int j = 0; j < end; j += parallel_work_per_threadblock_per_dpf) {
+  for (int j = part_idx*parallel_work_per_threadblock_per_dpf; j < end; j += blocks_per_dpf*parallel_work_per_threadblock_per_dpf) {
     int expansion_idx = j + (thread_idx % parallel_work_per_threadblock_per_dpf);
     int batch_idx = thread_idx / parallel_work_per_threadblock_per_dpf;
 
@@ -170,7 +176,7 @@ __global__ void dpf_breadth_first_level_hash_kernel(uint128_t_gpu *out,
   }
 
   if (thread_idx == 0) {
-    out[block_idx] = shared_accumulates[0];
+    out[blockIdx.x] = shared_accumulates[0];
   }
 }
 
@@ -180,14 +186,15 @@ __global__ void dpf_breadth_first_level_kernel(uint128_t_gpu *cw,
 					       uint128_t_gpu *key_read,
 					       uint128_t_gpu *hashes,
 					       uint128_t_gpu *key_write,
-					       int end, size_t num_entries) {
+					       int end, size_t num_entries, int blocks_per_dpf) {
 
   // Computes one level of the DPF expansion in a breadth parallel way
   int thread_idx = threadIdx.x;
-  int block_idx = blockIdx.x;
+  int block_idx = blockIdx.x / blocks_per_dpf;   // the DPF(s) of this block
+  int part_idx = blockIdx.x % blocks_per_dpf;    // its share of the level
 
   // This block handles DPF_BREADTH_PARALLEL_DPFS_PER_BLOCK DPF expansions
-  int cw_start = blockIdx.x*DPF_BREADTH_PARALLEL_DPFS_PER_BLOCK;
+  int cw_start = block_idx*DPF_BREADTH_PARALLEL_DPFS_PER_BLOCK;
 
   // Load cw to shared memory
   __shared__ uint128_t_gpu cw_shared[DPF_BREADTH_PARALLEL_DPFS_PER_BLOCK];
@@ -211,7 +218,7 @@ __global__ void dpf_breadth_first_level_kernel(uint128_t_gpu *cw,
   constexpr int parallel_work_per_threadblock_per_dpf = (DPF_BREADTH_PARALLEL_THREADS_PER_BLOCK/DPF_BREADTH_PARALLEL_DPFS_PER_BLOCK);
 
   // Inner loop scans the current level of the tree (in parallel batches)
-  for (int j = 0; j < end; j += parallel_work_per_threadblock_per_dpf) {
+  for (int j = part_idx*parallel_work_per_threadblock_per_dpf; j < end; j += blocks_per_dpf*parallel_work_per_threadblock_per_dpf) {
     int expansion_idx = j + (thread_idx % parallel_work_per_threadblock_per_dpf);
     int batch_idx = thread_idx / parallel_work_per_threadblock_per_dpf;
 
@@ -226,19 +233,21 @@ __global__ void dpf_breadth_first_level_kernel(uint128_t_gpu *cw,
   }
 }
 
-// Output layer, pass 1: per DPF, sum of C (mod P) and of tau over the leaves.  out[dpf], out[batch_size + dpf]
+// Output layer, pass 1: sum of C (mod P) and of tau over the leaves, per thread block:
+// out[dpf * blocks_per_dpf + part], out[batch_size * blocks_per_dpf + dpf * blocks_per_dpf + part]
 __global__ void pcg_output_sum_kernel(uint64_t *out,
 				      uint128_t_gpu *key_read,
-				      int batch_size, int num_entries_int, size_t num_entries) {
+				      int batch_size, int num_entries_int, size_t num_entries, int blocks_per_dpf) {
 
   int thread_idx = threadIdx.x;
-  int block_idx = blockIdx.x;
+  int block_idx = blockIdx.x / blocks_per_dpf;   // the DPF(s) of this block
+  int part_idx = blockIdx.x % blocks_per_dpf;    // its share of the level
 
   constexpr int parallel_work_per_threadblock_per_dpf = (DPF_BREADTH_PARALLEL_THREADS_PER_BLOCK/DPF_BREADTH_PARALLEL_DPFS_PER_BLOCK);
 
   uint64_t per_thread_accumulate[2] = {0};
 
-  for (int i = 0; i < num_entries_int; i+= parallel_work_per_threadblock_per_dpf) {
+  for (int i = part_idx*parallel_work_per_threadblock_per_dpf; i < num_entries_int; i+= blocks_per_dpf*parallel_work_per_threadblock_per_dpf) {
     int expansion_idx = i + (thread_idx % parallel_work_per_threadblock_per_dpf);
     int batch_idx = thread_idx / parallel_work_per_threadblock_per_dpf;
 
@@ -268,7 +277,7 @@ __global__ void pcg_output_sum_kernel(uint64_t *out,
     }
 
     if (thread_idx == 0) {
-      out[block_idx + batch_size*element] = shared_accumulates[0];
+      out[blockIdx.x + batch_size*blocks_per_dpf*element] = shared_accumulates[0];
     }
     __syncthreads();
   }
@@ -278,14 +287,15 @@ __global__ void pcg_output_sum_kernel(uint64_t *out,
 // DPF b = (i, j) of the t x t instances of a block starts at (i + j) * num_entries / 2.
 __global__ void pcg_output_scatter_kernel(uint64_t *g, uint64_t *cw,
 					  uint128_t_gpu *key_read,
-					  int t, int N, int num_entries_int, size_t num_entries) {
+					  int t, int N, int num_entries_int, size_t num_entries, int blocks_per_dpf) {
 
   int thread_idx = threadIdx.x;
-  int block_idx = blockIdx.x;
+  int block_idx = blockIdx.x / blocks_per_dpf;   // the DPF(s) of this block
+  int part_idx = blockIdx.x % blocks_per_dpf;    // its share of the level
 
   constexpr int parallel_work_per_threadblock_per_dpf = (DPF_BREADTH_PARALLEL_THREADS_PER_BLOCK/DPF_BREADTH_PARALLEL_DPFS_PER_BLOCK);
 
-  for (int i = 0; i < num_entries_int; i+= parallel_work_per_threadblock_per_dpf) {
+  for (int i = part_idx*parallel_work_per_threadblock_per_dpf; i < num_entries_int; i+= blocks_per_dpf*parallel_work_per_threadblock_per_dpf) {
     int expansion_idx = i + (thread_idx % parallel_work_per_threadblock_per_dpf);
     int batch_idx = thread_idx / parallel_work_per_threadblock_per_dpf;
 

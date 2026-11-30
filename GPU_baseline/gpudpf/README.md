@@ -14,9 +14,13 @@ stored hashes and the codeword. The file header lists every modification:
    loop over the children: child = H(parent) ^ (odd child ? parent : 0) ^ (lsb(parent) ? CW : 0)).
 3. Postamble = the PCG output layer (C = low64(H'(leaf)) mod P, tau = lsb; sums; exchange; accumulation into g).
 4. `size_t` indices.
+5. A DPF may be spread over several thread blocks (`blocks_per_dpf`; the bench uses up to 4096 / t^2). GPU-DPF gives a
+   DPF one thread block, which fills the GPU with its batch of 512 DPFs; the PCG's batches have as few as 16 large DPFs
+   (t = 4), and with one block each the (8,4) cells ran 3.6x slower than the half-tree baseline with most of the GPU
+   idle (commit 92b4549).
 
-Kept from GPU-DPF: one thread block of 256 threads per DPF scanning a level 256 nodes at a time, key buffers of
-batch x num_entries keys, its 128-bit type (`dpf_gpu/utils.h`, included unmodified).
+Kept from GPU-DPF: 256-thread blocks scanning a level 256 nodes at a time, one child per thread and iteration, key
+buffers of batch x num_entries keys, its 128-bit type (`dpf_gpu/utils.h`, included unmodified).
 
 `gpudpf_baseline.cu` is the bench (`--c --t --logN --iters`, no other options): c^2 blocks of t^2 DPFs, one block
 resident (batch = t^2), compute only. Its inputs and fingerprint are those of the archived half-tree bench, so equal
