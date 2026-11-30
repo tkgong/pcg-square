@@ -67,6 +67,32 @@ def emit_reduce(f, ch, bank, leaf_row, col_in, ncols, g_row, g_col, wrsize, cl, 
             % (ncols, ch, bank, leaf_row, g_row, cl, col_in, g_col, bank ^ 1, wrsize, nbanks))
 
 
+def expand_ticks(m):
+    """SPU ticks to expand 8 parents into 8*m children (half-tree: m-1 hashed children = chunks of the ChaCha8 keystream,
+    one block per 4 chunks, + the XOR-fold child): 144 per block, one feed-forward tick per output word, 7 load/store.
+    m = 2 is the 155 of --cl."""
+    return 144 * ((m - 1 + 3) // 4) + 4 * (m - 1) + 7
+
+
+def hprime_ticks(a):
+    """SPU ticks to turn 8 leaf seeds into 8*a field elements (64-bit words of the H' keystream, 8 per block): 144 per
+    block, 2 feed-forward ticks per element, 3 XADD ticks per register of 4 elements for the sparse-prime reduce
+    (fold, add, conditional subtract), 3 load/store.  a = 1 is the 155 the fused level charges per 8 leaves."""
+    return 144 * ((a + 7) // 8) + 8 * a + 3
+
+
+def emit_wide(f, ch, rbank, row_in, col_in, nrd, row_base_out, off_out, nwr, cl, nbanks):
+    """one op with nrd reads and nwr > COLS_PER_ROW (or row-crossing) writes: the first line carries the reads, the compute
+    and the writes up to the row end; the remaining writes follow as write-only lines (no reads, no compute), one per row"""
+    first = True
+    while nwr > 0 or first:
+        w = min(nwr, COLS_PER_ROW - off_out % COLS_PER_ROW)
+        f.write("AiM GGM_REDUCE %d %d %d %d %d %d %d %d %d %d %d\n"
+                % (nrd if first else 0, ch, rbank, row_in, row_base_out + off_out // COLS_PER_ROW, cl if first else -2,
+                   col_in, off_out % COLS_PER_ROW, rbank ^ 1, w, nbanks))
+        off_out += w; nwr -= w; first = False
+
+
 def level_ops(parents):
     """ops to expand a frontier of `parents` seeds (= parents column-words)."""
     return max(1, (parents + SEEDS_PER_OP - 1) // SEEDS_PER_OP)
@@ -408,8 +434,12 @@ def gen_instances(f, n, instances, channels, cl, modmul_cl, reduce_mode,
                   xpose_timing="tap", sm_timing="tap", sm_passes=1, xpose_passes=1,
                   net_mode="off", net_alpha=0,
                   net_beaver=True, net_gang=1, net_beta=0,
-                  pass2_placement="block", skip_pass2=False, pass2_rmw=False):
+                  pass2_placement="block", skip_pass2=False, pass2_rmw=False, radix=None, leaf_a=1, tick_scale=1.0):
     """I independent depth-n trees, instance m -> channel m%C, sequential per channel.
+
+    radix (list of arities, top -> bottom) and leaf_a (field elements per leaf seed): mixed-radix tree with a wide leaf,
+    prod(radix) * leaf_a = 2^n output elements; all-bank chacha path only.  Level costs from expand_ticks / hprime_ticks
+    x tick_scale (DRAM cycles per SPU tick); [2] * n with leaf_a = 1 emits the binary trace unchanged.
 
     pus_per_ch=P > 1 (multi-PU channels, e.g. GDDR6_L40S 16 banks/ch -> P=8 at
     2 banks/PU): a round runs C*P instances at once, one per PU. Instance
@@ -444,6 +474,13 @@ def gen_instances(f, n, instances, channels, cl, modmul_cl, reduce_mode,
     per_round = channels * P
     rounds = (instances + per_round - 1) // per_round  # instances per PU
     LEAF_ROW_BASE = 1 << 10                           # leaf region: high rows, 2 buffers
+    levels = list(radix) if radix else [2] * n
+    nlev = len(levels)
+    if radix:
+        prod = leaf_a
+        for m_ in levels: prod *= m_
+        if prod != (1 << n) or not broadcast or reduce_mode != "chacha" or net_mode != "off":
+            sys.exit("--radix: prod(radix) * leaf_a must be 2^n; requires --broadcast --reduce chacha and no --net")
 
     def units(r):
         """Active (ch, bank_base) units of round r, ordered pu-major so that
@@ -517,8 +554,10 @@ def gen_instances(f, n, instances, channels, cl, modmul_cl, reduce_mode,
             f.write("AiM NET_DELAY %d %d\n"
                     % (n + (2 if net_beaver else 0), rung))
             f.write("AiM NET_WAIT\n")
-        for lvl in range(n):                          # all active units in level lockstep
-            parents = 1 << lvl
+        parents = 1
+        for lvl in range(nlev):                       # all active units in level lockstep
+            if lvl: parents *= levels[lvl - 1]
+            m_lv = levels[lvl]
             per = level_ops(parents)
             if broadcast:
                 # Broadcast mode: the drain is TRICKLED between the deepest
@@ -543,7 +582,7 @@ def gen_instances(f, n, instances, channels, cl, modmul_cl, reduce_mode,
                 # chacha (new Beaver algo): the LAST level fuses expand + per-child
                 # ChaCha8 out-hash H' + sparse mod-P reduce + partial-sum, and writes
                 # only 8B/leaf (half the columns). No separate re-read reduce tail.
-                fuse = (reduce_mode == "chacha" and lvl == n - 1)
+                fuse = (reduce_mode == "chacha" and lvl == nlev - 1)
                 # opt-4/5 contention: SM's C-consume stream rides the same SYNC
                 # window as the fused CONVERT level, TRICKLED between the
                 # level's ops (the MAU lesson: a block dump serializes the
@@ -586,7 +625,16 @@ def gen_instances(f, n, instances, channels, cl, modmul_cl, reduce_mode,
                 for k in range(per):
                     off_in, off_out = k * rd_stride, k * WR_COLS
                     for ch in chans:
-                        if fuse:
+                        if radix and fuse:
+                            # 8 parents -> 8 m leaf seeds -> 8 m A elements (8 B each): 2 m A columns into the C region
+                            emit_wide(f, ch, lvl % 2, off_in // COLS_PER_ROW, off_in % COLS_PER_ROW, rd_stride,
+                                      (1 << 10) + (r % 2) * 256, k * max(RD_COLS * m_lv, 2 * m_lv * leaf_a), 2 * m_lv * leaf_a,   # leaf_a = 1: the legacy stride
+                                      int(round((expand_ticks(m_lv) + m_lv * hprime_ticks(leaf_a)) * tick_scale)), 2 * P)
+                        elif radix:
+                            # 8 parents -> 8 m child seeds: RD_COLS m columns
+                            emit_wide(f, ch, lvl % 2, off_in // COLS_PER_ROW, off_in % COLS_PER_ROW, rd_stride,
+                                      0, k * RD_COLS * m_lv, RD_COLS * m_lv, int(round(expand_ticks(m_lv) * tick_scale)), 2 * P)
+                        elif fuse:
                             # reads = full leaf cols (2*RD under reread = 8), writes
                             # = WR_COLS//2 (8B truncation), cl = convert_cl on the PU.
                             # C region is DOUBLE-BUFFERED by round parity (rows
@@ -703,7 +751,7 @@ def gen_instances(f, n, instances, channels, cl, modmul_cl, reduce_mode,
             # CW dependency is in the timeline.
             c_cols = (1 << n) // 4                  # 2^n leaves x 8B / 32B col
             c_base = (1 << 10) + (r % 2) * 256      # CONVERT's C region parity
-            cbank = n % 2                           # CONVERT wrote bank^1 of (n-1)%2
+            cbank = nlev % 2                        # CONVERT wrote bank^1 of (nlev-1)%2
             chans = sorted({ch for ch, _ in active})
             buf2 = io.StringIO()
             for ch in chans:
@@ -840,6 +888,10 @@ def main():
                          "coalesced exchange per level (amortizes alpha by G; "
                          "message grows xG -> see --net-beta-ck-per-block). "
                          "G=1 = per-round schedule (byte-exact degeneration)")
+    ap.add_argument("--radix", default="", help="mixed-radix tree: arities top -> bottom, e.g. 2,4,4,4,4 (with --leaf-a: prod x leaf_a = 2^n); "
+                                                "all-bank chacha path; level costs from the SPU tick model x --tick-scale")
+    ap.add_argument("--leaf-a", type=int, default=1, help="field elements per leaf seed (wide leaf), with --radix")
+    ap.add_argument("--tick-scale", type=float, default=1.0, help="DRAM cycles per SPU tick (f_DRAM / f_SPU / datapath multiplier), with --radix")
     ap.add_argument("--skip-pass2", action="store_true", help="probe: omit the scatter pass (pass 2) entirely")
     ap.add_argument("--pass2-rmw", action="store_true", help="pass 2 reads the g columns it accumulates into before writing them (read-modify-write)")
     ap.add_argument("--pass2-placement", choices=["block", "trickle"],
@@ -932,7 +984,9 @@ def main():
                                          net_gang=a.net_gang,
                                          net_beta=a.net_beta_ck_per_block,
                                          pass2_placement=a.pass2_placement, skip_pass2=a.skip_pass2,
-                                         pass2_rmw=a.pass2_rmw)
+                                         pass2_rmw=a.pass2_rmw,
+                                         radix=[int(x) for x in a.radix.split(",")] if a.radix else None,
+                                         leaf_a=a.leaf_a, tick_scale=a.tick_scale)
         f.write("AiM SYNC\nAiM EOC\n")
 
     lv = {k: v for k, v in stats.items() if isinstance(k, int)}

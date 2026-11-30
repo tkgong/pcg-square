@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """PCG^2 as an AiM extension: no DRU, one processing unit per bank (AiM's placement), unit clock 1 GHz (AiM's), the NTT on the
 SMs alone.  Reads co-simulation windows (e2e_window.py --units-per-ch 16 --clock 1.0, designs without DRU phases).
-  1. End-to-end speedup over the GPU baseline = measured GPU DPF (ChaCha8 tree PRG, e2e_full_bench) + the fastest measured
+  1. End-to-end speedup over the GPU baseline = measured GPU DPF (GPU_baseline/gpudpf, built on GPU-DPF) + the fastest measured
      SM-only NTT pipeline per cell (min over every whole-pipeline design in the Cheddar bench csvs), network co-scheduled.
   2. GGM throughput and footprint ADP against Ironman, the revision's method (Sec. VI-H2) with the unit count, clock and
      added area of this configuration.
 Usage: aim_ext.py NEW_WIN[,..] REF_WIN[,..] OUT_TXT     (REF = the two-bank-per-unit windows at the nominal clock)"""
-import csv, glob, io, contextlib, json, os, re, sys
+import csv, glob, io, contextlib, json, math, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, "e2e"))
 with contextlib.redirect_stdout(io.StringIO()):
     from reproduce import L_, CFG, gm
@@ -41,7 +41,7 @@ def cells(R, org, des):
 
 
 def nic(org, k, tier):
-    return (L_(MACH[org])[k]["n"] + 2) * (0.5 if tier == "500us" else alpha_bw(k[0], k[1], BETA[tier]))
+    return (k[2] + 1 - int(math.log2(k[1])) + 2) * (0.5 if tier == "500us" else alpha_bw(k[0], k[1], BETA[tier]))
 
 
 def panel(C, org, tier, seq=False):
@@ -50,12 +50,12 @@ def panel(C, org, tier, seq=False):
     for (c, t) in CFG:
         v = []
         for k, r in C.items():
-            if k[:2] != (c, t) or (k[2], c * c) not in T: continue
+            if k[:2] != (c, t) or (k[2], c * c) not in T or k not in LN: continue   # cells with a measured baseline only
             nk = nic(org, k, tier); gpu = LN[k]["gpu_dpf_g"] + T[(k[2], c * c)][0]
             p = max(r["spu_ms"] + r["ntt_ms"], nk) if seq else max(r["spu_ms"] * r["spu_slow"], r["ntt_ms"] * r["ntt_slow"], nk)
             v.append(max(gpu, nk) / p)
         if v: per.append(gm(v)); allv += v
-    return max(per), gm(allv)
+    return (max(per), gm(allv)) if allv else (float("nan"), float("nan"))
 
 
 def done(w, org, pat):
@@ -66,7 +66,7 @@ def done(w, org, pat):
 
 N, R = rows(NEW), rows(REF)
 L = ["PCG^2 as an AiM extension: no DRU, one processing unit per bank, unit clock 1 GHz, NTT on the SMs alone (co-simulation window, contention included).",
-     "GPU baseline: measured GPU DPF (ChaCha8 tree PRG) + the fastest measured SM-only NTT pipeline per cell, network co-scheduled.", ""]
+     "GPU baseline: measured GPU DPF stage built on GPU-DPF (GPU_baseline/gpudpf: its PRF, one call per child, 128-bit additive codewords, binary tree) + the fastest measured SM-only NTT pipeline per cell, network co-scheduled.", ""]
 L.append("1. End-to-end speedup, best (c,t) / geomean over the suite's cells")
 H = [("2 banks/unit, nominal clock, DRU (tpc)", R, "tpc", False), ("2 banks/unit, nominal clock, no DRU (olepb)", R, "olepb", False),
      ("AiM extension: 1 unit/bank, 1 GHz, no DRU (olepb)", N, "olepb", False), ("  the same, DPF then NTT with no overlap", N, "olepb", True)]
@@ -81,7 +81,8 @@ for org in ("b200", "l40s"):
 L.append("")
 for org in ("b200", "l40s"):
     C = cells(N, org, "olepb"); C0 = cells(R, org, "olepb"); T = sm_ntt(org); LN = L_(MACH[org])
-    ks = sorted(set(C) & set(C0))
+    ks = sorted(set(C) & set(C0) & set(LN))
+    if not ks: L.append(f"  {MACH[org]}: no GPU baseline measured on this GPU (GPU_baseline/gpudpf pending); {len(set(C))} simulated cells"); continue
     nb = sum(C[k]["ntt_ms"] * C[k]["ntt_slow"] >= C[k]["spu_ms"] * C[k]["spu_slow"] for k in ks)
     kinds = {}
     for k in ks: kinds[T[(k[2], k[0] ** 2)][1]] = kinds.get(T[(k[2], k[0] ** 2)][1], 0) + 1

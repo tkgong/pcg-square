@@ -1,0 +1,6 @@
+# jobs <count> <start_ck> / phase <res> <class> <bytes_per_ch> <rd_frac> <window> <gap> <run> <row_base> <min_ck>
+jobs 1 0
+phase 0 1 1177348 0.5000 64 0 24 16384 97759 1536
+phase 0 1 1193701 0.9863 64 0 24 16384 99117
+phase 0 1 32704 0.5000 64 0 24 16384 2716
+phase 0 1 32704 0.5000 64 0 24 16384 2716

@@ -91,6 +91,9 @@ def main():
     ap.add_argument("--units-per-ch", type=int, default=8,
                     help="processing units per channel: 8 = one per bank pair (the submission), 16 = one per bank (AiM's placement; "
                          "sets banks_per_pim_unit = 1 in the controller)")
+    ap.add_argument("--radix", default="", help="SPU window tree: arities top -> bottom of the window's 2^win-depth elements (with --leaf-a), "
+                                                "e.g. 4,4,4,4 with --leaf-a 16; default binary, one element per leaf seed")
+    ap.add_argument("--leaf-a", type=int, default=1, help="field elements per leaf seed (wide leaf), with --radix")
     ap.add_argument("--fpu-gate", default="true", help="fpu_gate_issue: true = campaign (serial PU, no load/compute overlap), false = LSU overlap as described in Sec. IV")
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     import ntt_jobs; ntt_jobs.F4C_SM_BOUND = a.f4c_sm_bound; ntt_jobs.DRU_MUL = a.dru_mul
@@ -106,13 +109,14 @@ def main():
         return ctrl + ["-p", f"MemorySystem.Controller.dru_bus_slot={slot}"]
 
     def spu_trace(org, f, tag):
-        tr = os.path.join(a.out, f"spu_{org}_{a.reduce}_x{a.alu_mult:g}_i{a.win_inst}_n{a.win_depth}{'_' + a.spu_tag if a.spu_tag else ''}{f'_u{a.units_per_ch}' if a.units_per_ch != 8 else ''}_{tag}.trace"); o = tr[:-6] + ".out"
+        tr = os.path.join(a.out, f"spu_{org}_{a.reduce}_x{a.alu_mult:g}_i{a.win_inst}_n{a.win_depth}{'_' + a.spu_tag if a.spu_tag else ''}{f'_u{a.units_per_ch}' if a.units_per_ch != 8 else ''}{'_r' + a.radix.replace(',', '') + f'a{a.leaf_a}' if a.radix else ''}_{tag}.trace"); o = tr[:-6] + ".out"
         if not os.path.exists(tr):
             subprocess.run([sys.executable, GEN, "-n", str(a.win_depth), "-C", "2", "-P", str(a.units_per_ch), "-I", str(2 * a.units_per_ch * a.win_inst), "--mode", "instances", "--seed-bits", "128",
                             "--reread", "--broadcast", "--cl", str(round(155 * FNOM[base(org)] / f / a.alu_mult)), "--reduce", a.reduce,
                             "--convert-cl", str(round(465 * FNOM[base(org)] / f / a.alu_mult)),
                             "--modmul-cl", str(round(32 * FNOM[base(org)] / f / a.alu_mult)),
-                            "--add64m-cl", str(max(1, round(4 * FNOM[base(org)] / f / a.alu_mult))), "-o", tr] + a.spu_extra.split(), check=True, stderr=subprocess.DEVNULL)
+                            "--add64m-cl", str(max(1, round(4 * FNOM[base(org)] / f / a.alu_mult))), "-o", tr] + a.spu_extra.split()
+                           + (["--radix", a.radix, "--leaf-a", str(a.leaf_a), "--tick-scale", repr(FNOM[base(org)] / f / a.alu_mult)] if a.radix else []), check=True, stderr=subprocess.DEVNULL)
         if not (os.path.exists(o) and "pim_done_cycles" in open(o).read()):
             with open(o, "w") as fo: subprocess.run([a.sim, "-f", YAML[base(org)], "-t", tr] + ctrl_for(org), stdout=fo, stderr=subprocess.STDOUT)
         return tr, parse(o)["pim_done_cycles"]

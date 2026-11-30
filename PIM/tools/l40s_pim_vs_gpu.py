@@ -35,14 +35,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..", "..", "GPU_baseline")
 MACHINES = {
     # name:   (csv dir, e2e file, arm filter, PIM ns/leaf, tCK ns, grade)
-    "L40S": dict(dir="data_l40s", e2e="e2e_arms.csv", arm="serial",
+    "L40S": dict(dir="data_l40s", e2e="../archive/halftree_baseline/data_l40s/e2e_arms.csv", arm="serial",   # the archived half-tree baseline
                  pim_ns=718660 * 0.444 / (768 << 12), tck=0.444,
                  grade="measured (ramulator2 718,660 CK, GDDR6_L40S org, 192 SPU)"),
     # B200: the pass-2-inclusive L40S point scaled by the device-transfer factor
     # 0.1069, itself fixed by two DIRECT sim anchors (v5_ch465 = 692,720 CK on
     # the GDDR6 org, v9b_base = 701,600 CK on the HBM3E_B200D org).  Derived,
     # not a direct B200-with-pass-2 run.
-    "B200": dict(dir="pcg_baseline_out", e2e="e2e_full.csv", arm="serial",
+    "B200": dict(dir="pcg_baseline_out", e2e="../archive/halftree_baseline/b200_pcg_baseline/e2e_full.csv", arm="serial",
                  pim_ns=718660 * 0.444 / (768 << 12) * 0.1069, tck=0.500,
                  grade="derived: L40S measured x 0.1069 device-transfer factor"),
 }

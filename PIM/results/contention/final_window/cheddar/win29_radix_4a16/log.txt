@@ -1,0 +1,5 @@
+clock=1.0  (best (c,t) / geomean over all cells; GPU baseline = DPF + merge NTT, network co-scheduled)
+  L40S fast olepb : serial-net base 26.80/20.39 | overlap-net base 26.79/20.30 | paper base 36.41/23.77 | no-cont geo 20.77 | SPU slow 1.01-1.05 NTT slow 1.07-1.93 | sim NTT lane/measured 1.01
+  L40S slow olepb : serial-net base 23.79/8.21 | overlap-net base 23.10/6.78 | paper base 32.11/9.48 | no-cont geo 8.27 | SPU slow 1.01-1.05 NTT slow 1.07-1.93 | sim NTT lane/measured 1.01
+  B200 fast olepb : serial-net base 93.16/62.88 | overlap-net base 93.02/62.25 | paper base 100.38/66.21 | no-cont geo 63.58 | SPU slow 1.00-1.04 NTT slow 1.00-1.04 | sim NTT lane/measured 1.00
+  B200 slow olepb : serial-net base 23.96/5.32 | overlap-net base 22.73/4.15 | paper base 26.46/5.56 | no-cont geo 5.32 | SPU slow 1.00-1.04 NTT slow 1.00-1.04 | sim NTT lane/measured 1.00

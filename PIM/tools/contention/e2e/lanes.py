@@ -3,8 +3,7 @@
 
 Builds, per (machine, c, t, logN), the lanes used by the paper's E2E model:
 
-  gpu_dpf   GPU DPF+convert compute with the network wait subtracted
-            (expand + convert + beaver - (exchanges + 2c^2) * alpha_meas)
+  gpu_dpf   GPU baseline DPF stage, compute only (GPU_baseline/gpudpf, built on GPU-DPF: expand + output layer)
   ntt_dev   device-only four-step NTT: ms_per_mul(logN, batch=c^2) * 2c^2
   ntt_pcie  the measured NTT phase of the e2e run (includes D->H->D copies)
   spu       leaves * pim_ns * occupancy
@@ -69,32 +68,28 @@ def ntt_table(path, mode="standalone"):
 
 
 def gpu_rows(mach):
-    """(c,t,logN,arm) -> list of measured rows, each with its alpha (ms)."""
-    if mach == "L40S":
-        rows = rd(os.path.join(GPU, "data_l40s", "alpha_sweep.csv"))
-        akey = "alpha_us"
-    else:
-        rows = rd(os.path.join(GPU, "pcg_baseline_out", "e2e_full.csv"))
-        akey = "rtt_us"
+    """(c,t,logN,arm) -> list of measured rows of the GPU baseline's DPF stage.
+
+    The baseline is GPU_baseline/gpudpf (built on GPU-DPF: one PRF call per child, 128-bit additive codewords, binary
+    tree; compute only, no network delay injected), results_<gpu>/gpudpf_baseline_<gpu>.csv.  The half-tree baseline
+    this replaced and all its measurements are in GPU_baseline/archive/halftree_baseline.  A GPU without the csv has no
+    baseline (no cells)."""
+    p = os.path.join(GPU, f"results_{mach.lower()}", f"gpudpf_baseline_{mach.lower()}.csv")
     d = defaultdict(list)
-    for r in rows:
+    if not os.path.exists(p):
+        return d
+    for r in rd(p):
         if r["status"] != "OK":
             continue
         c, t, lg = int(r["c"]), int(r["t"]), int(r["logN"])
-        a = float(r[akey]) / 1000.0
-        ex = int(r["exchanges"])
-        comp_exp = float(r["expand_ms"]) - ex * a
-        conv = float(r["convert_ms"])
-        bv = float(r["beaver_ms"]) - 2 * c * c * a
-        d[(c, t, lg, r["arm"])].append(dict(
-            alpha=a, exp=float(r["expand_ms"]), comp=comp_exp + conv + bv,
-            comp_exp=comp_exp, conv=conv, bv=bv, ntt=float(r["ntt_ms"]),
-            wall=float(r["wall_ms"]), n=int(r["n"]), ex=ex))
+        d[(c, t, lg, "serial")].append(dict(
+            alpha=0.0, exp=float(r["expand_ms"]), comp=float(r["total_ms"]), comp_exp=float(r["expand_ms"]),
+            conv=float(r["convert_ms"]), bv=0.0, ntt=0.0, wall=float(r["total_ms"]), n=int(r["n"]), ex=int(r["exchanges"])))
     return d
 
 
 def lanes(mach, dpf_alpha_ms=None, dpf_pick="min_alpha", arm_pref="serial",
-          batch_cost=1.026, pim_ns=None, occupancy=True, dru=None,
+          batch_cost=1.0, pim_ns=None, occupancy=True, dru=None,
           lam_last=True, spu_model="linear", ntt_mode="standalone",
           spu_scale=1.0):
     """Return {(c,t,logN): lane dict}.
