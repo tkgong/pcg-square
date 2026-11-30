@@ -1,47 +1,33 @@
-# GPU baseline of the DPF stage, built on GPU-DPF
+# GPU baseline of the DPF stage: GPU-DPF, modified to compute the half-tree DPF
 
-This is the GPU baseline of the PCG's DPF stage, the starting point every PCG^2 result is compared against.
-It replaced the half-tree baseline on 2026-11-29; that baseline and all its measurements are in
-`../archive/halftree_baseline` (not used by any current result).
+`dpf_breadth_first_halftree.cu` is GPU-DPF's breadth-first expansion (github.com/facebookresearch/GPU-DPF, Apache-2.0,
+commit ce23a06af884ee54300b5bc5fd5350e445f10b0b: `dpf_gpu/dpf/dpf_breadth_first.cu`, `dpf_gpu/prf/prf.cu`, the
+accumulate / tree sum of `dpf_gpu/dpf/dpf_hybrid.cu`), modified so that it computes what `CPU_baseline` and the archived
+half-tree GPU baseline compute (the function the SPU runs), with their flow: the parties generate the keys while they
+expand; per level the nodes are hashed once, the XOR of the hashes is exchanged, the children are formed from the
+stored hashes and the codeword. The file header lists every modification:
 
-**From GPU-DPF** (github.com/facebookresearch/GPU-DPF, Apache-2.0, commit `ce23a06af884ee54300b5bc5fd5350e445f10b0b`;
-fetched by `run_gpudpf_baseline.sh`, included unmodified):
-- the PRF, `chacha20_12_gpu` (`dpf_gpu/prf/prf.cu`): one call per child, key = parent, position = child index,
-  128 of the block's 512 bits used;
-- the 128-bit GPU integer and its add (`dpf_gpu/utils.h`);
-- the tree recurrence of `dpf_gpu/dpf/dpf_breadth_first.cu`:
-  `k_child = PRF(k_parent, idx) + CW_{lsb(k_parent)}[level][idx]`, binary tree, breadth first.
+1. PRF: `chacha20_12_gpu` -> `chacha8_gpu` (8 rounds, standard constants, key = seed || 0^128, counter, nonce; first
+   128 bits of the block).
+2. Level loop on the host (one exchange per level); GPU-DPF's level body split at the exchange into
+   `dpf_breadth_first_level_hash_kernel` (hash, store, per-DPF XOR) and `dpf_breadth_first_level_kernel` (GPU-DPF's
+   loop over the children: child = H(parent) ^ (odd child ? parent : 0) ^ (lsb(parent) ? CW : 0)).
+3. Postamble = the PCG output layer (C = low64(H'(leaf)) mod P, tau = lsb; sums; exchange; accumulation into g).
+4. `size_t` indices.
 
-**Added for the PCG** (`gpudpf_kernels.cuh`):
-- level-synchronous kernels. GPU-DPF evaluates keys a client generated; the PCG's two parties generate them
-  interactively, one codeword exchange per level over the whole level. Per level: PRF of the level, per-instance sums of
-  the two child columns (each party's input to the exchange, 2 x 128 b per instance), codeword correction.
-  GPU-DPF's memory-bounded depth-first traversal (`dpf_hybrid.cu`) therefore does not apply.
-- the PCG output layer on the leaf keys: `C = low64(H'(leaf)) mod P`, `tau = lsb(leaf)`, per-instance sums, two Beaver
-  opens, `y = C + (tau ? CW : 0)` scattered into the negacyclically folded polynomial (two passes).
+Kept from GPU-DPF: one thread block of 256 threads per DPF scanning a level 256 nodes at a time, key buffers of
+batch x num_entries keys, its 128-bit type (`dpf_gpu/utils.h`, included unmodified).
 
-**Bench** (`gpudpf_baseline.cu`): c^2 blocks of t^2 instances, 2N/t leaves each, one block resident at a time. Single
-process, the peer's share of every exchange is zero, no network delay injected: the numbers are compute only. Options are
-the workload only (`--c --t --logN --iters`); there are no variant switches.
+`gpudpf_baseline.cu` is the bench (`--c --t --logN --iters`, no other options): c^2 blocks of t^2 DPFs, one block
+resident (batch = t^2), compute only. Its inputs and fingerprint are those of the archived half-tree bench, so equal
+fingerprints mean bit-equal output polynomials.
 
-**Correctness** (`gpudpf_check.cu`, run before every measurement): real keys from GPU-DPF's key generation for both
-servers; every leaf equals GPU-DPF's `EvaluateFlat`; server 0 - server 1 is beta at alpha and 0 elsewhere; level sums and
-the output layer equal a scalar CPU computation.
+    ./run_gpudpf_baseline.sh TAG [GPU]
 
-    ./run_gpudpf_baseline.sh l40s 0      # -> ../results_l40s/gpudpf_baseline_l40s.csv, .out
+fetches GPU-DPF, builds, runs the gate (the half-tree bench against the production kernels `common/dpf_gpu.cu`; this
+baseline against the half-tree bench on six shapes), then measures the 25 suite cells, each followed by the archived
+half-tree bench on the same cell: `../results_TAG/gpudpf_baseline_TAG.csv` (+ `.out`), `halftree_ref_TAG.csv`,
+`gpudpf_vs_halftree_TAG.txt`.
 
-The NTT stage of the baseline is unchanged: the fastest measured SM-only pipeline per cell (`../cheddar`).
-
-Readers: `PIM/tools/contention/e2e/lanes.py` (`gpu_rows`) takes the DPF lane of every analysis from
-`results_<gpu>/gpudpf_baseline_<gpu>.csv`. A GPU without that file has no baseline.
-
-## Comparison against the archived half-tree baseline
-
-`gpudpf_radix.cu` is the same baseline with a per-level arity and a wide leaf (GPU-DPF's construction with m codewords per
-level, as its own sqrt(N) scheme: one PRF call per child, m child-column sums per exchange); `--check` verifies it with
-dealer keys for both servers (point function) and against the CPU. It is a variant bench for the comparison, not the
-baseline. `run_radix_compare.sh TAG [GPU]` runs it and the archived half-tree bench
-(`../archive/halftree_baseline/code/radix/radix_bench.cu`) over the same shapes back to back;
-`PIM/tools/contention/baseline_compare.py TAG` reports binary, same-shape, best-shape and with-network (serial and
-co-scheduled) ratios and counts every case where the GPU-DPF-based side is not slower.
-`../job_gpudpf_baseline_b200.sbatch` runs everything on B200 (`aicr_prompt_gpudpf_baseline_b200.md`).
+The first GPU-DPF-based baseline (GPU-DPF's own additive construction: ChaCha 12 rounds, one call per child, 128-bit
+add; a different function from the CPU baseline's and the SPU's) is in `../archive/gpudpf_additive`.

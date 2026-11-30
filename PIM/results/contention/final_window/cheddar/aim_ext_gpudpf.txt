@@ -1,17 +1,17 @@
 PCG^2 as an AiM extension: no DRU, one processing unit per bank, unit clock 1 GHz, NTT on the SMs alone (co-simulation window, contention included).
-GPU baseline: measured GPU DPF stage built on GPU-DPF (GPU_baseline/gpudpf: its PRF, one call per child, 128-bit additive codewords, binary tree) + the fastest measured SM-only NTT pipeline per cell, network co-scheduled.
+GPU baseline: measured GPU DPF stage (GPU_baseline/gpudpf: GPU-DPF's breadth-first expansion modified to compute the half-tree DPF, the function the SPU runs; binary tree) + the fastest measured SM-only NTT pipeline per cell, network co-scheduled.
 
 1. End-to-end speedup, best (c,t) / geomean over the suite's cells
         network         |       2 banks/unit, nominal clock, DRU (tpc)       |    2 banks/unit, nominal clock, no DRU (olepb)     | AiM extension: 1 unit/bank, 1 GHz, no DRU (olepb)  |        the same, DPF then NTT with no overlap     
   B200  alpha = 500 us  |                      nan /   nan                   |                      nan /   nan                   |                      nan /   nan                   |                      nan /   nan                  
   B200  40 Gbps         |                      nan /   nan                   |                      nan /   nan                   |                      nan /   nan                   |                      nan /   nan                  
   B200  400 Mbps        |                      nan /   nan                   |                      nan /   nan                   |                      nan /   nan                   |                      nan /   nan                  
-  L40S  alpha = 500 us  |                     3.14 /  2.80                   |                     3.14 /  2.80                   |                     2.88 /  2.57                   |                     2.78 /  2.53                  
-  L40S  40 Gbps         |                     3.14 /  2.80                   |                     3.14 /  2.80                   |                     2.88 /  2.57                   |                     2.78 /  2.53                  
-  L40S  400 Mbps        |                     3.14 /  2.32                   |                     3.14 /  2.32                   |                     2.88 /  2.17                   |                     2.78 /  2.14                  
+  L40S  alpha = 500 us  |                     9.69 /  3.42                   |                     9.70 /  3.42                   |                     8.91 /  3.14                   |                     8.58 /  3.09                  
+  L40S  40 Gbps         |                     9.69 /  3.42                   |                     9.70 /  3.42                   |                     8.91 /  3.14                   |                     8.58 /  3.09                  
+  L40S  400 Mbps        |                     9.69 /  2.91                   |                     9.70 /  2.91                   |                     8.91 /  2.72                   |                     8.58 /  2.68                  
 
   B200: no GPU baseline measured on this GPU (GPU_baseline/gpudpf pending); 25 simulated cells
-  L40S: SPU DPF lane geomean 245.47 ms (2 banks/unit at the nominal clock: 225.32), NTT lane 3.30 ms (co-run slowdown geo 1.284, SPU slowdown geo 1.000), NTT-bound cells 0/22; GPU baseline geomean 631.3 ms (DPF 627.4, NTT 2.54; fastest SM-only NTT per cell: olepb 22)
+  L40S: SPU DPF lane geomean 245.47 ms (2 banks/unit at the nominal clock: 225.32), NTT lane 3.30 ms (co-run slowdown geo 1.284, SPU slowdown geo 1.000), NTT-bound cells 0/22; GPU baseline geomean 770.8 ms (DPF 767.6, NTT 2.54; fastest SM-only NTT per cell: olepb 22)
 
 2. GGM throughput and footprint ADP against Ironman (revision Sec. VI-H2 method; Ironman unchanged: its cores at the DRAM clock, ASAP7 area)
   B200: simulated array speed vs the revision's array: 1 unit/bank at the nominal clock 2.000x, 1 unit/bank at 1 GHz 1.038x (clock ratio alone: 1.000x)

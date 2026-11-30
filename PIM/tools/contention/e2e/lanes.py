@@ -70,9 +70,9 @@ def ntt_table(path, mode="standalone"):
 def gpu_rows(mach):
     """(c,t,logN,arm) -> list of measured rows of the GPU baseline's DPF stage.
 
-    The baseline is GPU_baseline/gpudpf (built on GPU-DPF: one PRF call per child, 128-bit additive codewords, binary
-    tree; compute only, no network delay injected), results_<gpu>/gpudpf_baseline_<gpu>.csv.  The half-tree baseline
-    this replaced and all its measurements are in GPU_baseline/archive/halftree_baseline.  A GPU without the csv has no
+    The baseline is GPU_baseline/gpudpf (GPU-DPF's breadth-first expansion modified to compute the half-tree DPF of the
+    CPU baseline; compute only, no network delay injected), results_<gpu>/gpudpf_baseline_<gpu>.csv.  The hand-written
+    half-tree baseline it replaced is in GPU_baseline/archive/halftree_baseline.  A GPU without the csv has no
     baseline (no cells)."""
     p = os.path.join(GPU, f"results_{mach.lower()}", f"gpudpf_baseline_{mach.lower()}.csv")
     d = defaultdict(list)

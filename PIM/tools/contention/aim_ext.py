@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """PCG^2 as an AiM extension: no DRU, one processing unit per bank (AiM's placement), unit clock 1 GHz (AiM's), the NTT on the
 SMs alone.  Reads co-simulation windows (e2e_window.py --units-per-ch 16 --clock 1.0, designs without DRU phases).
-  1. End-to-end speedup over the GPU baseline = measured GPU DPF (GPU_baseline/gpudpf, built on GPU-DPF) + the fastest measured
+  1. End-to-end speedup over the GPU baseline = measured GPU DPF (GPU_baseline/gpudpf: GPU-DPF modified to the half-tree DPF) + the fastest measured
      SM-only NTT pipeline per cell (min over every whole-pipeline design in the Cheddar bench csvs), network co-scheduled.
   2. GGM throughput and footprint ADP against Ironman, the revision's method (Sec. VI-H2) with the unit count, clock and
      added area of this configuration.
@@ -66,7 +66,7 @@ def done(w, org, pat):
 
 N, R = rows(NEW), rows(REF)
 L = ["PCG^2 as an AiM extension: no DRU, one processing unit per bank, unit clock 1 GHz, NTT on the SMs alone (co-simulation window, contention included).",
-     "GPU baseline: measured GPU DPF stage built on GPU-DPF (GPU_baseline/gpudpf: its PRF, one call per child, 128-bit additive codewords, binary tree) + the fastest measured SM-only NTT pipeline per cell, network co-scheduled.", ""]
+     "GPU baseline: measured GPU DPF stage (GPU_baseline/gpudpf: GPU-DPF's breadth-first expansion modified to compute the half-tree DPF, the function the SPU runs; binary tree) + the fastest measured SM-only NTT pipeline per cell, network co-scheduled.", ""]
 L.append("1. End-to-end speedup, best (c,t) / geomean over the suite's cells")
 H = [("2 banks/unit, nominal clock, DRU (tpc)", R, "tpc", False), ("2 banks/unit, nominal clock, no DRU (olepb)", R, "olepb", False),
      ("AiM extension: 1 unit/bank, 1 GHz, no DRU (olepb)", N, "olepb", False), ("  the same, DPF then NTT with no overlap", N, "olepb", True)]
