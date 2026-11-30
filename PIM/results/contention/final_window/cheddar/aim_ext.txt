@@ -1,0 +1,26 @@
+PCG^2 as an AiM extension: no DRU, one processing unit per bank, unit clock 1 GHz, NTT on the SMs alone (co-simulation window, contention included).
+GPU baseline: measured GPU DPF (ChaCha8 tree PRG) + the fastest measured SM-only NTT pipeline per cell, network co-scheduled.
+
+1. End-to-end speedup, best (c,t) / geomean over the suite's cells
+        network         |       2 banks/unit, nominal clock, DRU (tpc)       |    2 banks/unit, nominal clock, no DRU (olepb)     | AiM extension: 1 unit/bank, 1 GHz, no DRU (olepb)  |        the same, DPF then NTT with no overlap     
+  B200  alpha = 500 us  |                    12.10 /  9.00                   |                    12.11 /  9.00                   |                    12.41 /  9.31                   |                    10.39 /  8.60                  
+  B200  40 Gbps         |                    13.78 /  9.60                   |                    13.78 /  9.60                   |                    14.33 /  9.99                   |                    11.42 /  9.11                  
+  B200  400 Mbps        |                    10.86 /  3.18                   |                    10.87 /  3.18                   |                    11.13 /  3.21                   |                     9.67 /  3.08                  
+  L40S  alpha = 500 us  |                     2.89 /  2.42                   |                     2.90 /  2.42                   |                     2.66 /  2.22                   |                     2.56 /  2.19                  
+  L40S  40 Gbps         |                     2.89 /  2.42                   |                     2.90 /  2.42                   |                     2.66 /  2.22                   |                     2.56 /  2.19                  
+  L40S  400 Mbps        |                     2.89 /  2.06                   |                     2.90 /  2.06                   |                     2.66 /  1.93                   |                     2.56 /  1.90                  
+
+  B200: SPU DPF lane geomean 27.91 ms (2 banks/unit at the nominal clock: 29.05), NTT lane 1.80 ms (co-run slowdown geo 1.004, SPU slowdown geo 1.001), NTT-bound cells 0/25; GPU baseline geomean 278.9 ms (DPF 277.0, NTT 1.41; fastest SM-only NTT per cell: tpf 25)
+  L40S: SPU DPF lane geomean 245.47 ms (2 banks/unit at the nominal clock: 225.32), NTT lane 3.30 ms (co-run slowdown geo 1.284, SPU slowdown geo 1.000), NTT-bound cells 0/22; GPU baseline geomean 545.7 ms (DPF 541.9, NTT 2.54; fastest SM-only NTT per cell: olepb 22)
+
+2. GGM throughput and footprint ADP against Ironman (revision Sec. VI-H2 method; Ironman unchanged: its cores at the DRAM clock, ASAP7 area)
+  B200: simulated array speed vs the revision's array: 1 unit/bank at the nominal clock 2.000x, 1 unit/bank at 1 GHz 1.038x (clock ratio alone: 1.000x)
+      GGM throughput 657 G leaves/s vs Ironman 512 G -> 1.28x  (revision: 633 G, 1.24x; with Ironman's cores also at 1 GHz: 2.57x)
+      added area = ARX logic only (Table III Compute share)              :  25.26e-3 mm2/unit x 64 =  1.616 mm2, footprint  122.62 vs Ironman  121.17 mm2 -> ADP gain 1.27x
+      added area = ChaCha-specific increment over an AiM unit (RTL share): 110.45e-3 mm2/unit x 64 =  7.069 mm2, footprint  128.07 vs Ironman  121.17 mm2 -> ADP gain 1.21x
+      added area = whole SPU                                             : 253.78e-3 mm2/unit x 64 = 16.242 mm2, footprint  137.24 vs Ironman  121.17 mm2 -> ADP gain 1.13x
+  L40S: simulated array speed vs the revision's array: 1 unit/bank at the nominal clock 2.000x, 1 unit/bank at 1 GHz 0.916x (clock ratio alone: 0.889x)
+      GGM throughput 61 G leaves/s vs Ironman 54 G -> 1.14x  (revision: 67 G, 1.24x; with Ironman's cores also at 1 GHz: 2.56x)
+      added area = ARX logic only (Table III Compute share)              :  25.26e-3 mm2/unit x 16 =  0.404 mm2, footprint   36.72 vs Ironman   36.33 mm2 -> ADP gain 1.12x
+      added area = ChaCha-specific increment over an AiM unit (RTL share): 110.45e-3 mm2/unit x 16 =  1.767 mm2, footprint   38.09 vs Ironman   36.33 mm2 -> ADP gain 1.08x
+      added area = whole SPU                                             : 253.78e-3 mm2/unit x 16 =  4.060 mm2, footprint   40.38 vs Ironman   36.33 mm2 -> ADP gain 1.02x

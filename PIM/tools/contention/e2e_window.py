@@ -88,22 +88,27 @@ def main():
                          "transposes run as their own pipeline beside the SM kernels (always another sub-batch to transpose), "
                          "sharing the banks with them and the SPUs; the lane ends when both pipelines have finished. "
                          "Kernel sizes stay as in the default window")
+    ap.add_argument("--units-per-ch", type=int, default=8,
+                    help="processing units per channel: 8 = one per bank pair (the submission), 16 = one per bank (AiM's placement; "
+                         "sets banks_per_pim_unit = 1 in the controller)")
     ap.add_argument("--fpu-gate", default="true", help="fpu_gate_issue: true = campaign (serial PU, no load/compute overlap), false = LSU overlap as described in Sec. IV")
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     import ntt_jobs; ntt_jobs.F4C_SM_BOUND = a.f4c_sm_bound; ntt_jobs.DRU_MUL = a.dru_mul
+    NSPU = {o: a.units_per_ch * d["ch"] for o, d in DEV.items()}
     eoc = os.path.join(a.out, "eoc.trace"); open(eoc, "w").write("AiM EOC\n")
     ctrl = ["-p", f"MemorySystem.Controller.fpu_gate_issue={a.fpu_gate}", "-p", "MemorySystem.Controller.wr_max_age=1000",
             "-p", "MemorySystem.Controller.pim_row_wait=0", "-p", "MemorySystem.Controller.class_priority=0,1,3,2",
             "-p", "MemorySystem.Controller.class_min_run=64", "-p", "MemorySystem.DRAM.org.channel=2", "-p", "Frontend.issue_width=2"]
+    if a.units_per_ch != 8: ctrl += ["-p", f"MemorySystem.Controller.banks_per_pim_unit={16 // a.units_per_ch}"]
     def ctrl_for(org):
         fd = FNOM[base(org)] if a.dru_clock == "nom" else float(a.dru_clock)
         slot = max(2, int(round(2 * FNOM[base(org)] / fd)))
         return ctrl + ["-p", f"MemorySystem.Controller.dru_bus_slot={slot}"]
 
     def spu_trace(org, f, tag):
-        tr = os.path.join(a.out, f"spu_{org}_{a.reduce}_x{a.alu_mult:g}_i{a.win_inst}_n{a.win_depth}{'_' + a.spu_tag if a.spu_tag else ''}_{tag}.trace"); o = tr[:-6] + ".out"
+        tr = os.path.join(a.out, f"spu_{org}_{a.reduce}_x{a.alu_mult:g}_i{a.win_inst}_n{a.win_depth}{'_' + a.spu_tag if a.spu_tag else ''}{f'_u{a.units_per_ch}' if a.units_per_ch != 8 else ''}_{tag}.trace"); o = tr[:-6] + ".out"
         if not os.path.exists(tr):
-            subprocess.run([sys.executable, GEN, "-n", str(a.win_depth), "-C", "2", "-P", "8", "-I", str(16 * a.win_inst), "--mode", "instances", "--seed-bits", "128",
+            subprocess.run([sys.executable, GEN, "-n", str(a.win_depth), "-C", "2", "-P", str(a.units_per_ch), "-I", str(2 * a.units_per_ch * a.win_inst), "--mode", "instances", "--seed-bits", "128",
                             "--reread", "--broadcast", "--cl", str(round(155 * FNOM[base(org)] / f / a.alu_mult)), "--reduce", a.reduce,
                             "--convert-cl", str(round(465 * FNOM[base(org)] / f / a.alu_mult)),
                             "--modmul-cl", str(round(32 * FNOM[base(org)] / f / a.alu_mult)),
