@@ -42,5 +42,15 @@ each shape on both benches back to back (two-pass output layer on both), `../res
 `halftree_radix_TAG.csv`; a row is OK only if the two fingerprints are equal. `PIM/tools/contention/baseline_compare.py
 TAG` reports binary / same shape / best shape / with the network (serial and co-scheduled).
 
+`gpudpf_roofline.cu`: the roofline of the baseline's DPF stage, everything measured on the GPU. Roofs: memory = the
+largest bandwidth of a copy kernel, `cudaMemcpy` device to device, `cudaMemset` and a read-only kernel; compute = ChaCha8
+blocks per second of the baseline's own PRF with no memory traffic (H, and H' + mod p). Points: the baseline's flow on
+one block of t^2 DPFs with the GPU synchronised around every kernel, kernel-only time per kernel family (level hash,
+level children, output sums, output scatter). `./run_roofline.sh TAG [GPU]`: roofs, then 2^28 leaves at tree depth
+16 .. 24, 2^30 leaves at depth 18 .. 24 and one block of every (t, logN) of the suite; a point is OK only if its
+fingerprint equals `gpudpf_baseline --c 1` on the same block. `../results_TAG/gpudpf_roofs_TAG.csv`,
+`gpudpf_roofline_TAG.csv`, `gpudpf_roofline_TAG.txt` (`roofline_report.py TAG`: per stage G blocks/s, GB/s and the
+share of its bound min(compute roof, memory roof x blocks per byte)).
+
 The first GPU-DPF-based baseline (GPU-DPF's own additive construction: ChaCha 12 rounds, one call per child, 128-bit
 add; a different function from the CPU baseline's and the SPU's) is in `../archive/gpudpf_additive`.

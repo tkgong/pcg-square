@@ -1,0 +1,9 @@
+gpu,kind,name,value,unit,ms
+NVIDIA L40S,memory,copy_kernel,672.49,GB/s,25.5467
+NVIDIA L40S,memory,memcpy_d2d,676.99,GB/s,25.3770
+NVIDIA L40S,memory,memset,692.51,GB/s,12.4040
+NVIDIA L40S,memory,read_kernel_k64,696.66,GB/s,12.3301
+NVIDIA L40S,memory,read_kernel_k1024,726.70,GB/s,11.8205
+NVIDIA L40S,memory,read_kernel_k4096,731.74,GB/s,11.7390
+NVIDIA L40S,compute,chacha8,79.205,Gblocks/s,13.5565
+NVIDIA L40S,compute,chacha8_convert,75.907,Gblocks/s,14.1455
