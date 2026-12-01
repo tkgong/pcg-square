@@ -47,6 +47,13 @@ WR_COLS = 8                # 2 children x words-per-seed
 
 
 REREAD = False   # set by --reread: model child-R parent re-read -> 2*RD reads, WR writes
+# --single-bank: one processing unit per bank.  A unit's parents and children live in the SAME bank, in two row regions
+# (rows [0, TREE_SPLIT) and [TREE_SPLIT, 2 TREE_SPLIT)): level i reads region i % 2 and writes region (i + 1) % 2, so
+# the bank changes row between an op's reads and its writes.  All bank fields are 0 (the unit's own bank; all-bank
+# commands address every bank of the channel) and nbanks = P.  Default (two banks per unit): the two regions are the
+# unit's two banks at the same rows.
+SINGLE_BANK = False
+TREE_SPLIT = 512
 
 def emit_extend(f, ch, rbank, row_in, col_in, wbank, row_out, col_out, cl, nbanks=1):
     if REREAD:
@@ -64,7 +71,7 @@ def emit_extend(f, ch, rbank, row_in, col_in, wbank, row_out, col_out, cl, nbank
 
 def emit_reduce(f, ch, bank, leaf_row, col_in, ncols, g_row, g_col, wrsize, cl, nbanks=1):
     f.write("AiM GGM_REDUCE %d %d %d %d %d %d %d %d %d %d %d\n"
-            % (ncols, ch, bank, leaf_row, g_row, cl, col_in, g_col, bank ^ 1, wrsize, nbanks))
+            % (ncols, ch, bank, leaf_row, g_row, cl, col_in, g_col, bank if SINGLE_BANK else bank ^ 1, wrsize, nbanks))
 
 
 def expand_ticks(m):
@@ -89,7 +96,7 @@ def emit_wide(f, ch, rbank, row_in, col_in, nrd, row_base_out, off_out, nwr, cl,
         w = min(nwr, COLS_PER_ROW - off_out % COLS_PER_ROW)
         f.write("AiM GGM_REDUCE %d %d %d %d %d %d %d %d %d %d %d\n"
                 % (nrd if first else 0, ch, rbank, row_in, row_base_out + off_out // COLS_PER_ROW, cl if first else -2,
-                   col_in, off_out % COLS_PER_ROW, rbank ^ 1, w, nbanks))
+                   col_in, off_out % COLS_PER_ROW, rbank if SINGLE_BANK else rbank ^ 1, w, nbanks))
         off_out += w; nwr -= w; first = False
 
 
@@ -579,6 +586,16 @@ def gen_instances(f, n, instances, channels, cl, modmul_cl, reduce_mode,
                 # command count, byte count and pacing, no aliasing.
                 rd_stride = (2 * RD_COLS) if REREAD else RD_COLS
                 chans = sorted({ch for ch, _ in active})
+                # bank field, first row of the level's read region and of its write region, banks per all-bank command
+                rb = 0 if SINGLE_BANK else lvl % 2
+                wb = 0 if SINGLE_BANK else (lvl + 1) % 2
+                rd_row0 = (lvl % 2) * TREE_SPLIT if SINGLE_BANK else 0
+                wr_row0 = ((lvl + 1) % 2) * TREE_SPLIT if SINGLE_BANK else 0
+                nb = P if SINGLE_BANK else 2 * P
+                if SINGLE_BANK:
+                    wr_cols = 0 if (reduce_mode == "chacha" and lvl == nlev - 1) else per * (RD_COLS * m_lv if radix else WR_COLS)
+                    if max(per * rd_stride, wr_cols) > TREE_SPLIT * COLS_PER_ROW:
+                        sys.exit("--single-bank: level %d does not fit a %d-row region" % (lvl, TREE_SPLIT))
                 # chacha (new Beaver algo): the LAST level fuses expand + per-child
                 # ChaCha8 out-hash H' + sparse mod-P reduce + partial-sum, and writes
                 # only 8B/leaf (half the columns). No separate re-read reduce tail.
@@ -627,32 +644,32 @@ def gen_instances(f, n, instances, channels, cl, modmul_cl, reduce_mode,
                     for ch in chans:
                         if radix and fuse:
                             # 8 parents -> 8 m leaf seeds -> 8 m A elements (8 B each): 2 m A columns into the C region
-                            emit_wide(f, ch, lvl % 2, off_in // COLS_PER_ROW, off_in % COLS_PER_ROW, rd_stride,
+                            emit_wide(f, ch, rb, rd_row0 + off_in // COLS_PER_ROW, off_in % COLS_PER_ROW, rd_stride,
                                       (1 << 10) + (r % 2) * 256, k * max(RD_COLS * m_lv, 2 * m_lv * leaf_a), 2 * m_lv * leaf_a,   # leaf_a = 1: the legacy stride
-                                      int(round((expand_ticks(m_lv) + m_lv * hprime_ticks(leaf_a)) * tick_scale)), 2 * P)
+                                      int(round((expand_ticks(m_lv) + m_lv * hprime_ticks(leaf_a)) * tick_scale)), nb)
                         elif radix:
                             # 8 parents -> 8 m child seeds: RD_COLS m columns
-                            emit_wide(f, ch, lvl % 2, off_in // COLS_PER_ROW, off_in % COLS_PER_ROW, rd_stride,
-                                      0, k * RD_COLS * m_lv, RD_COLS * m_lv, int(round(expand_ticks(m_lv) * tick_scale)), 2 * P)
+                            emit_wide(f, ch, rb, rd_row0 + off_in // COLS_PER_ROW, off_in % COLS_PER_ROW, rd_stride,
+                                      wr_row0, k * RD_COLS * m_lv, RD_COLS * m_lv, int(round(expand_ticks(m_lv) * tick_scale)), nb)
                         elif fuse:
                             # reads = full leaf cols (2*RD under reread = 8), writes
                             # = WR_COLS//2 (8B truncation), cl = convert_cl on the PU.
                             # C region is DOUBLE-BUFFERED by round parity (rows
                             # (1<<10)+ (r%2)*256) so the SM can consume round r-1
                             # while round r is produced (doorbell pipeline).
-                            emit_reduce(f, ch, lvl % 2,
-                                        off_in // COLS_PER_ROW, off_in % COLS_PER_ROW,
+                            emit_reduce(f, ch, rb,
+                                        rd_row0 + off_in // COLS_PER_ROW, off_in % COLS_PER_ROW,
                                         rd_stride,
                                         (1 << 10) + (r % 2) * 256 +
                                         off_out // COLS_PER_ROW,
                                         off_out % COLS_PER_ROW, WR_COLS // 2,
-                                        convert_cl, nbanks=2 * P)
+                                        convert_cl, nbanks=nb)
                         else:
-                            emit_extend(f, ch, lvl % 2,
-                                        off_in // COLS_PER_ROW, off_in % COLS_PER_ROW,
-                                        (lvl + 1) % 2, off_out // COLS_PER_ROW,
+                            emit_extend(f, ch, rb,
+                                        rd_row0 + off_in // COLS_PER_ROW, off_in % COLS_PER_ROW,
+                                        wb, wr_row0 + off_out // COLS_PER_ROW,
                                         off_out % COLS_PER_ROW, cl,
-                                        nbanks=2 * P)
+                                        nbanks=nb)
                     if p2_lines:
                         for ch in chans:
                             p2_ch = p2_lines.get(ch, [])
@@ -751,7 +768,8 @@ def gen_instances(f, n, instances, channels, cl, modmul_cl, reduce_mode,
             # CW dependency is in the timeline.
             c_cols = (1 << n) // 4                  # 2^n leaves x 8B / 32B col
             c_base = (1 << 10) + (r % 2) * 256      # CONVERT's C region parity
-            cbank = nlev % 2                        # CONVERT wrote bank^1 of (nlev-1)%2
+            cbank = 0 if SINGLE_BANK else nlev % 2   # CONVERT wrote bank^1 of (nlev-1)%2 (single bank: the unit's own bank)
+            nb2 = P if SINGLE_BANK else 2 * P
             chans = sorted({ch for ch, _ in active})
             buf2 = io.StringIO()
             for ch in chans:
@@ -762,12 +780,12 @@ def gen_instances(f, n, instances, channels, cl, modmul_cl, reduce_mode,
                         # accumulate = read-modify-write: the g columns this scatter updates are READ first
                         # (all-bank read, no compute: cl=-2 -> no FPU op, normal column reads). Charged on
                         # every scatter (conservative: the first instance into a fresh g needs no read).
-                        emit_reduce(buf2, ch, cbank ^ 1,
+                        emit_reduce(buf2, ch, cbank if SINGLE_BANK else cbank ^ 1,
                                     (1 << 10) + 512 + done // (2 * COLS_PER_ROW),
                                     (done // 2) % COLS_PER_ROW, max(1, w // 2),
                                     g_row=(1 << 10) + 512 + done // (2 * COLS_PER_ROW),
                                     g_col=(done // 2) % COLS_PER_ROW,
-                                    wrsize=0, cl=-2, nbanks=2 * P)
+                                    wrsize=0, cl=-2, nbanks=nb2)
                         stats["pass2_rmw"] = stats.get("pass2_rmw", 0) + 1
                         total += 1
                     emit_reduce(buf2, ch, cbank,
@@ -777,7 +795,7 @@ def gen_instances(f, n, instances, channels, cl, modmul_cl, reduce_mode,
                                 g_col=(done // 2) % COLS_PER_ROW,
                                 wrsize=max(1, w // 2),
                                 cl=max(1, w // 2) * ADD64M_CL,
-                                nbanks=2 * P)
+                                nbanks=nb2)
                     done += w
                     stats["pass2"] = stats.get("pass2", 0) + 1
                     total += 1
@@ -893,6 +911,9 @@ def main():
     ap.add_argument("--leaf-a", type=int, default=1, help="field elements per leaf seed (wide leaf), with --radix")
     ap.add_argument("--tick-scale", type=float, default=1.0, help="DRAM cycles per SPU tick (f_DRAM / f_SPU / datapath multiplier), with --radix")
     ap.add_argument("--skip-pass2", action="store_true", help="probe: omit the scatter pass (pass 2) entirely")
+    ap.add_argument("--single-bank", action="store_true",
+                    help="one processing unit per bank (-P = banks per channel): parents and children in two row regions of the "
+                         "unit's own bank (a row change between an op's reads and its writes); all-bank chacha path only")
     ap.add_argument("--pass2-rmw", action="store_true", help="pass 2 reads the g columns it accumulates into before writing them (read-modify-write)")
     ap.add_argument("--pass2-placement", choices=["block", "trickle"],
                     default="block",
@@ -926,7 +947,11 @@ def main():
     ap.add_argument("-o", "--out", required=True)
     a = ap.parse_args()
 
-    global RD_COLS, WR_COLS, REREAD, ADD64M_CL
+    global RD_COLS, WR_COLS, REREAD, ADD64M_CL, SINGLE_BANK
+    SINGLE_BANK = a.single_bank
+    if SINGLE_BANK and not (a.mode == "instances" and a.broadcast and a.reduce == "chacha" and a.sm_stream == "off"
+                            and a.xpose_stream == "off" and a.block == 0):
+        sys.exit("--single-bank requires --mode instances --broadcast --reduce chacha, no SM / transpose stream, no --block")
     RD_COLS = a.seed_bits // 32
     WR_COLS = 2 * RD_COLS
     REREAD = a.reread
@@ -935,8 +960,8 @@ def main():
         a.cl = 279 if a.seed_bits == 128 else 282
 
     with open(a.out, "w") as f:
-        f.write("# GGM tree dataflow: n=%d mode=%s C=%d seed=%db cl=%d reduce=%s\n"
-                % (a.n, a.mode, a.channels, a.seed_bits, a.cl, a.reduce))
+        f.write("# GGM tree dataflow: n=%d mode=%s C=%d seed=%db cl=%d reduce=%s%s\n"
+                % (a.n, a.mode, a.channels, a.seed_bits, a.cl, a.reduce, " single-bank" if SINGLE_BANK else ""))
         if a.sm_stream == "on" and (a.mode != "instances" or
                                     a.reduce not in ("mau", "chacha")):
             sys.exit("--sm-stream on requires --mode instances --reduce mau|chacha")

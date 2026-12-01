@@ -6,20 +6,20 @@ GPU baseline: measured GPU DPF stage (GPU_baseline/gpudpf: GPU-DPF's breadth-fir
   B200  alpha = 500 us  |                      nan /   nan                   |                      nan /   nan                   |                      nan /   nan                   |                      nan /   nan                  
   B200  40 Gbps         |                      nan /   nan                   |                      nan /   nan                   |                      nan /   nan                   |                      nan /   nan                  
   B200  400 Mbps        |                      nan /   nan                   |                      nan /   nan                   |                      nan /   nan                   |                      nan /   nan                  
-  L40S  alpha = 500 us  |                     2.77 /  2.42                   |                     2.78 /  2.42                   |                     2.55 /  2.22                   |                     2.46 /  2.18                  
-  L40S  40 Gbps         |                     2.77 /  2.42                   |                     2.78 /  2.42                   |                     2.55 /  2.22                   |                     2.46 /  2.18                  
-  L40S  400 Mbps        |                     2.77 /  2.05                   |                     2.78 /  2.06                   |                     2.55 /  1.92                   |                     2.46 /  1.89                  
+  L40S  alpha = 500 us  |                     2.77 /  2.42                   |                     2.78 /  2.42                   |                     2.54 /  2.22                   |                     2.46 /  2.18                  
+  L40S  40 Gbps         |                     2.77 /  2.42                   |                     2.78 /  2.42                   |                     2.54 /  2.22                   |                     2.46 /  2.18                  
+  L40S  400 Mbps        |                     2.77 /  2.05                   |                     2.78 /  2.06                   |                     2.54 /  1.92                   |                     2.46 /  1.89                  
 
   B200: no GPU baseline measured on this GPU (GPU_baseline/gpudpf pending); 25 simulated cells
-  L40S: SPU DPF lane geomean 245.47 ms (2 banks/unit at the nominal clock: 225.32), NTT lane 3.30 ms (co-run slowdown geo 1.284, SPU slowdown geo 1.000), NTT-bound cells 0/22; GPU baseline geomean 544.8 ms (DPF 541.0, NTT 2.54; fastest SM-only NTT per cell: olepb 22)
+  L40S: SPU DPF lane geomean 245.76 ms (2 banks/unit at the nominal clock: 225.32), NTT lane 3.35 ms (co-run slowdown geo 1.301, SPU slowdown geo 1.002), NTT-bound cells 0/22; GPU baseline geomean 544.8 ms (DPF 541.0, NTT 2.54; fastest SM-only NTT per cell: olepb 22)
 
 2. GGM throughput and footprint ADP against Ironman (revision Sec. VI-H2 method; Ironman unchanged: its cores at the DRAM clock, ASAP7 area)
-  B200: simulated array speed vs the revision's array: 1 unit/bank at the nominal clock 2.000x, 1 unit/bank at 1 GHz 1.038x (clock ratio alone: 1.000x)
-      GGM throughput 657 G leaves/s vs Ironman 512 G -> 1.28x  (revision: 633 G, 1.24x; with Ironman's cores also at 1 GHz: 2.57x)
-      added area = ARX logic only (Table III Compute share)              :  25.26e-3 mm2/unit x 64 =  1.616 mm2, footprint  122.62 vs Ironman  121.17 mm2 -> ADP gain 1.27x
+  B200: simulated array speed vs the revision's array: 1 unit/bank at the nominal clock 1.968x, 1 unit/bank at 1 GHz 1.035x (clock ratio alone: 1.000x)
+      GGM throughput 655 G leaves/s vs Ironman 512 G -> 1.28x  (revision: 633 G, 1.24x; with Ironman's cores also at 1 GHz: 2.56x)
+      added area = ARX logic only (Table III Compute share)              :  25.26e-3 mm2/unit x 64 =  1.616 mm2, footprint  122.62 vs Ironman  121.17 mm2 -> ADP gain 1.26x
       added area = ChaCha-specific increment over an AiM unit (RTL share): 110.45e-3 mm2/unit x 64 =  7.069 mm2, footprint  128.07 vs Ironman  121.17 mm2 -> ADP gain 1.21x
       added area = whole SPU                                             : 253.78e-3 mm2/unit x 64 = 16.242 mm2, footprint  137.24 vs Ironman  121.17 mm2 -> ADP gain 1.13x
-  L40S: simulated array speed vs the revision's array: 1 unit/bank at the nominal clock 2.000x, 1 unit/bank at 1 GHz 0.916x (clock ratio alone: 0.889x)
+  L40S: simulated array speed vs the revision's array: 1 unit/bank at the nominal clock 1.973x, 1 unit/bank at 1 GHz 0.916x (clock ratio alone: 0.889x)
       GGM throughput 61 G leaves/s vs Ironman 54 G -> 1.14x  (revision: 67 G, 1.24x; with Ironman's cores also at 1 GHz: 2.56x)
       added area = ARX logic only (Table III Compute share)              :  25.26e-3 mm2/unit x 16 =  0.404 mm2, footprint   36.72 vs Ironman   36.33 mm2 -> ADP gain 1.12x
       added area = ChaCha-specific increment over an AiM unit (RTL share): 110.45e-3 mm2/unit x 16 =  1.767 mm2, footprint   38.09 vs Ironman   36.33 mm2 -> ADP gain 1.08x

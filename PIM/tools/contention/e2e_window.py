@@ -90,7 +90,7 @@ def main():
                          "Kernel sizes stay as in the default window")
     ap.add_argument("--units-per-ch", type=int, default=8,
                     help="processing units per channel: 8 = one per bank pair (the submission), 16 = one per bank (AiM's placement; "
-                         "sets banks_per_pim_unit = 1 in the controller)")
+                         "sets banks_per_pim_unit = 1 in the controller and the single-bank tree layout in the SPU trace)")
     ap.add_argument("--radix", default="", help="SPU window tree: arities top -> bottom of the window's 2^win-depth elements (with --leaf-a), "
                                                 "e.g. 4,4,4,4 with --leaf-a 16; default binary, one element per leaf seed")
     ap.add_argument("--leaf-a", type=int, default=1, help="field elements per leaf seed (wide leaf), with --radix")
@@ -103,19 +103,20 @@ def main():
             "-p", "MemorySystem.Controller.pim_row_wait=0", "-p", "MemorySystem.Controller.class_priority=0,1,3,2",
             "-p", "MemorySystem.Controller.class_min_run=64", "-p", "MemorySystem.DRAM.org.channel=2", "-p", "Frontend.issue_width=2"]
     if a.units_per_ch != 8: ctrl += ["-p", f"MemorySystem.Controller.banks_per_pim_unit={16 // a.units_per_ch}"]
+    single_bank = a.units_per_ch == 16   # one unit per bank: a unit's parents and children share its bank (two row regions; gen_dpf_tree_trace.py --single-bank)
     def ctrl_for(org):
         fd = FNOM[base(org)] if a.dru_clock == "nom" else float(a.dru_clock)
         slot = max(2, int(round(2 * FNOM[base(org)] / fd)))
         return ctrl + ["-p", f"MemorySystem.Controller.dru_bus_slot={slot}"]
 
     def spu_trace(org, f, tag):
-        tr = os.path.join(a.out, f"spu_{org}_{a.reduce}_x{a.alu_mult:g}_i{a.win_inst}_n{a.win_depth}{'_' + a.spu_tag if a.spu_tag else ''}{f'_u{a.units_per_ch}' if a.units_per_ch != 8 else ''}{'_r' + a.radix.replace(',', '') + f'a{a.leaf_a}' if a.radix else ''}_{tag}.trace"); o = tr[:-6] + ".out"
+        tr = os.path.join(a.out, f"spu_{org}_{a.reduce}_x{a.alu_mult:g}_i{a.win_inst}_n{a.win_depth}{'_' + a.spu_tag if a.spu_tag else ''}{f'_u{a.units_per_ch}' if a.units_per_ch != 8 else ''}{'_sb' if single_bank else ''}{'_r' + a.radix.replace(',', '') + f'a{a.leaf_a}' if a.radix else ''}_{tag}.trace"); o = tr[:-6] + ".out"
         if not os.path.exists(tr):
             subprocess.run([sys.executable, GEN, "-n", str(a.win_depth), "-C", "2", "-P", str(a.units_per_ch), "-I", str(2 * a.units_per_ch * a.win_inst), "--mode", "instances", "--seed-bits", "128",
                             "--reread", "--broadcast", "--cl", str(round(155 * FNOM[base(org)] / f / a.alu_mult)), "--reduce", a.reduce,
                             "--convert-cl", str(round(465 * FNOM[base(org)] / f / a.alu_mult)),
                             "--modmul-cl", str(round(32 * FNOM[base(org)] / f / a.alu_mult)),
-                            "--add64m-cl", str(max(1, round(4 * FNOM[base(org)] / f / a.alu_mult))), "-o", tr] + a.spu_extra.split()
+                            "--add64m-cl", str(max(1, round(4 * FNOM[base(org)] / f / a.alu_mult))), "-o", tr] + a.spu_extra.split() + (["--single-bank"] if single_bank else [])
                            + (["--radix", a.radix, "--leaf-a", str(a.leaf_a), "--tick-scale", repr(FNOM[base(org)] / f / a.alu_mult)] if a.radix else []), check=True, stderr=subprocess.DEVNULL)
         if not (os.path.exists(o) and "pim_done_cycles" in open(o).read()):
             with open(o, "w") as fo: subprocess.run([a.sim, "-f", YAML[base(org)], "-t", tr] + ctrl_for(org), stdout=fo, stderr=subprocess.STDOUT)
@@ -187,6 +188,8 @@ def main():
         for (c, t) in CFG:
             for lg in LOGN:
                 L = LN.get((c, t, lg))
+                if not LN:   # no GPU baseline measured on this GPU: the PIM side is still simulated, every baseline figure is nan
+                    L = dict(n=lg + 1 - int(math.log2(t)), gpu_dpf_g=float("nan"), ntt_dev=float("nan"), spu=float("nan"))
                 if not L or (lg, c * c) not in ntt_table(org): continue
                 if a.spu_lane == "sim":
                     I = c * c * t * t; n_leaf = 2 * (1 << lg) // t

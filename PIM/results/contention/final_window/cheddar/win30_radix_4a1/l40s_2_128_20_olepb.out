@@ -1,0 +1,256 @@
+[AiMTrace] [info] Opening trace file ../../results/contention/final_window/cheddar/win30_radix_4a1/spu_l40s_chacha_x1_i16_n12_rmw_u16_sb_r444444a1_clk.trace with delimiter " "...
+[AiMDRAMSystem] [info] AiMDRAMSystem: One intermediate level (rank/pseudochannel) between channel and bankgroup.
+[AiMDRAMSystem] [info] AiMDRAMSystem: 1 host job pipeline(s) from ../../results/contention/final_window/cheddar/win30_radix_4a1/l40s_2_128_20_olepb.jobs
+Frontend:
+  impl: AiMTrace
+
+MemorySystem:
+  impl: AiMDRAM
+  pipe0_res0_busy_mean: 14355.5
+  pipe0_finish_max: 14423
+  total_num_R_MEM_requests: 0  # total number of R MEM requests
+  total_num_wait_read_stalls: 0  # total number of cycles that AiM DMA is stalled because of waiting for read operations from channels
+  pipe0_finish_mean: 14355.5
+  total_num_AiM_ISR_GGM_EXTEND_requests: 0  # total number of AiM ISR_GGM_EXTEND requests
+  total_num_ISR_full: 0  # total number of cycles that AiM DMA does not receive ISR because of lack of enough ISR space
+  total_num_AiM_ISR_GGM_REDUCE_requests: 6528  # total number of AiM ISR_GGM_REDUCE requests
+  total_num_W_MEM_requests: 0  # total number of W MEM requests
+  total_num_AiM_ISR_NET_WAIT_requests: 0  # total number of AiM ISR_NET_WAIT requests
+  total_num_AiM_ISR_SYNC_requests: 113  # total number of AiM ISR_SYNC requests
+  memory_system_cycles: 4020659
+  total_num_AiM_ISR_EOC_requests: 1  # total number of AiM ISR_EOC requests
+  pim_done_cycles: 4020658  # cycle at which the PIM ISR trace reached EOC (-1 if never)
+  total_num_AiM_ISR_NET_DELAY_requests: 0  # total number of AiM ISR_NET_DELAY requests
+  net_busy_cycles: 0  # total NIC-lane occupancy advanced by ISR_NET_DELAY (for U_NET)
+  DRAM:
+    impl: HBM2
+  AddrMapper:
+    impl: RoBaRaCoCh
+
+
+  Controller:
+    impl: AiM
+    id: Channel 0
+    CH0_pim_last_depart: 4020654
+    CH0_agg_rdlat_p95: 0
+    CH0_agg_rdlat_p50: 0
+    CH0_agg_rdlat_mean: 0
+    CH0_agg_rdlat_count: 0
+    CH0_agg_q_mean: 0
+    CH0_agg_row_hit: 0
+    CH0_agg_wr_cols: 0
+    CH0_dru_rdlat_p99: 0
+    CH0_dru_rdlat_p50: 0
+    CH0_dru_rdlat_mean: 0
+    CH0_agg_q_p95: 0
+    CH0_dru_rdlat_count: 0
+    CH0_dru_wq_mean: 0
+    CH0_dru_q_p99: 0
+    CH0_agg_rd_cols: 0
+    CH0_dru_q_p95: 0
+    CH0_agg_row_conflict: 0
+    CH0_agg_row_miss: 0
+    CH0_dru_q_p50: 0
+    CH0_agg_q_p99: 0
+    CH0_dru_q_mean: 0
+    CH0_dru_q_count: 0
+    CH0_dru_row_conflict: 0
+    CH0_dru_row_miss: 0
+    CH0_dru_row_hit: 0
+    CH0_dru_bus_cycles: 0
+    CH0_dru_wr_cols: 0
+    CH0_dru_rd_cols: 0
+    CH0_dru_rdlat_p95: 0
+    CH0_gpu_rdlat_p99: 4738
+    CH0_pim_allbank_cols: 82432
+    CH0_num_UNKNOWN_commands: 0  # total number of UNKNOWN commands
+    CH0_pim_q_mean: 5230.7940848214284
+    CH0_gpu_q_p50: 122
+    CH0_agg_bus_cycles: 0
+    CH0_num_TMOD_commands: 0  # total number of TMOD commands
+    CH0_num_REFsb_commands: 0  # total number of REFsb commands
+    CH0_gpu_q_count: 1860
+    CH0_num_ABWR_commands: 35840  # total number of ABWR commands
+    CH0_pim_row_miss: 145
+    CH0_gpu_rdlat_p95: 2026
+    CH0_gpu_wq_mean: 1420.7514734774068
+    CH0_pim_row_hit: 80895
+    CH0_idle_cycles: 192  # total number of idle cycles
+    CH0_gpu_bus_cycles: 5756
+    CH0_pim_allbank_slot_cycles: 247296
+    CH0_num_PREA_commands: 1538  # total number of PREA commands
+    CH0_num_ABRD_commands: 46592  # total number of ABRD commands
+    CH0_pim_rd_cols: 0
+    CH0_AiM_ISR_SYNC_cycles: 0  # total number of AiM ISR_SYNC cycles
+    CH0_num_ACT16_commands: 1537  # total number of ACT16 commands
+    CH0_num_SYNC_commands: 0  # total number of SYNC commands
+    CH0_num_RDA_commands: 0  # total number of RDA commands
+    CH0_agg_wq_mean: 0
+    CH0_num_WRA_commands: 0  # total number of WRA commands
+    CH0_R_cycles: 20920
+    CH0_pim_wq_count: 35840
+    CH0_num_REFab_commands: 939  # total number of REFab commands
+    CH0_AiM_ISR_NET_WAIT_cycles: 0  # total number of AiM ISR_NET_WAIT cycles
+    CH0_W_cycles: 10974
+    CH0_AiM_ISR_GGM_EXTEND_cycles: 0  # total number of AiM ISR_GGM_EXTEND cycles
+    CH0_agg_q_count: 0
+    CH0_dru_wq_count: 0
+    CH0_num_ACT_commands: 154  # total number of ACT commands
+    CH0_agg_rdlat_p99: 0
+    CH0_gpu_row_conflict: 98
+    CH0_AiM_ISR_GGM_REDUCE_cycles: 285011  # total number of AiM ISR_GGM_REDUCE cycles
+    CH0_AiM_ISR_NET_DELAY_cycles: 0  # total number of AiM ISR_NET_DELAY cycles
+    CH0_num_PRE_commands: 138  # total number of PRE commands
+    CH0_num_EOC_commands: 0  # total number of EOC commands
+    CH0_AiM_ISR_EOC_cycles: 0  # total number of AiM ISR_EOC cycles
+    CH0_gpu_row_miss: 56
+    CH0_num_WR_commands: 1018  # total number of WR commands
+    CH0_pim_row_conflict: 1392
+    CH0_pim_q_count: 46592
+    CH0_pim_q_p99: 11022
+    CH0_pim_q_p50: 5714
+    CH0_pim_q_p95: 10510
+    CH0_pim_rdlat_p50: 0
+    CH0_gpu_wq_count: 1018
+    CH0_gpu_rdlat_p50: 154
+    CH0_pim_wq_mean: 3100.315541294643
+    CH0_active_cycles: 425667  # total number of active cycles
+    CH0_pim_rdlat_p95: 0
+    CH0_pim_wr_cols: 0
+    CH0_pim_rdlat_count: 0
+    CH0_fpu_busy_cycles: 3940672
+    CH0_pim_rdlat_mean: 0
+    CH0_agg_wq_count: 0
+    CH0_pim_rdlat_p99: 0
+    CH0_gpu_rd_cols: 1860
+    CH0_gpu_wr_cols: 1018
+    CH0_num_RD_commands: 1860  # total number of RD commands
+    CH0_gpu_row_hit: 2724
+    CH0_gpu_q_mean: 419.36989247311828
+    CH0_gpu_q_p95: 1990
+    CH0_precharged_cycles: 3594992  # total number of precharged cycles
+    CH0_pim_bus_cycles: 0
+    CH0_gpu_q_p99: 4702
+    CH0_agg_q_p50: 0
+    CH0_gpu_rdlat_count: 1860
+    CH0_gpu_rdlat_mean: 463.61720430107528
+    Scheduler:
+      impl: FRFCFS
+    RefreshManager:
+      impl: AllBank
+
+
+
+  Controller:
+    impl: AiM
+    id: Channel 1
+    CH1_idle_cycles: 525  # total number of idle cycles
+    CH1_fpu_busy_cycles: 3940672
+    CH1_agg_rdlat_p95: 0
+    CH1_agg_rdlat_p50: 0
+    CH1_agg_rdlat_count: 0
+    CH1_agg_wq_count: 0
+    CH1_agg_q_p99: 0
+    CH1_pim_allbank_cols: 82432
+    CH1_agg_q_p95: 0
+    CH1_agg_q_p50: 0
+    CH1_agg_q_mean: 0
+    CH1_agg_row_hit: 0
+    CH1_agg_rd_cols: 0
+    CH1_pim_last_depart: 4020654
+    CH1_dru_rdlat_p99: 0
+    CH1_dru_rdlat_p50: 0
+    CH1_dru_rdlat_mean: 0
+    CH1_dru_rdlat_count: 0
+    CH1_dru_wq_mean: 0
+    CH1_dru_wq_count: 0
+    CH1_dru_q_p99: 0
+    CH1_dru_q_mean: 0
+    CH1_dru_row_conflict: 0
+    CH1_dru_bus_cycles: 0
+    CH1_agg_wq_mean: 0
+    CH1_dru_wr_cols: 0
+    CH1_pim_row_hit: 80897
+    CH1_dru_q_p50: 0
+    CH1_num_PREA_commands: 1536  # total number of PREA commands
+    CH1_AiM_ISR_EOC_cycles: 0  # total number of AiM ISR_EOC cycles
+    CH1_gpu_rd_cols: 1860
+    CH1_num_REFsb_commands: 0  # total number of REFsb commands
+    CH1_agg_rdlat_p99: 0
+    CH1_num_REFab_commands: 939  # total number of REFab commands
+    CH1_num_ACT_commands: 161  # total number of ACT commands
+    CH1_dru_row_hit: 0
+    CH1_num_ABWR_commands: 35840  # total number of ABWR commands
+    CH1_gpu_rdlat_count: 1860
+    CH1_dru_q_count: 0
+    CH1_pim_rd_cols: 0
+    CH1_num_ACT16_commands: 1535  # total number of ACT16 commands
+    CH1_num_SYNC_commands: 0  # total number of SYNC commands
+    CH1_agg_rdlat_mean: 0
+    CH1_gpu_wr_cols: 1018
+    CH1_AiM_ISR_GGM_EXTEND_cycles: 0  # total number of AiM ISR_GGM_EXTEND cycles
+    CH1_dru_rdlat_p95: 0
+    CH1_num_TMOD_commands: 0  # total number of TMOD commands
+    CH1_pim_q_p95: 10510
+    CH1_agg_wr_cols: 0
+    CH1_pim_wq_mean: 3099.576060267857
+    CH1_num_RDA_commands: 0  # total number of RDA commands
+    CH1_precharged_cycles: 3595149  # total number of precharged cycles
+    CH1_pim_wr_cols: 0
+    CH1_dru_row_miss: 0
+    CH1_pim_wq_count: 35840
+    CH1_R_cycles: 24791
+    CH1_W_cycles: 7738
+    CH1_pim_row_miss: 143
+    CH1_AiM_ISR_GGM_REDUCE_cycles: 285416  # total number of AiM ISR_GGM_REDUCE cycles
+    CH1_pim_allbank_slot_cycles: 247296
+    CH1_num_WRA_commands: 0  # total number of WRA commands
+    CH1_num_UNKNOWN_commands: 0  # total number of UNKNOWN commands
+    CH1_gpu_wq_count: 1018
+    CH1_gpu_rdlat_p95: 2026
+    CH1_gpu_bus_cycles: 5756
+    CH1_AiM_ISR_SYNC_cycles: 0  # total number of AiM ISR_SYNC cycles
+    CH1_AiM_ISR_NET_DELAY_cycles: 0  # total number of AiM ISR_NET_DELAY cycles
+    CH1_agg_q_count: 0
+    CH1_gpu_q_count: 1860
+    CH1_num_EOC_commands: 0  # total number of EOC commands
+    CH1_AiM_ISR_NET_WAIT_cycles: 0  # total number of AiM ISR_NET_WAIT cycles
+    CH1_pim_q_count: 46592
+    CH1_num_RD_commands: 1860  # total number of RD commands
+    CH1_num_WR_commands: 1018  # total number of WR commands
+    CH1_num_ABRD_commands: 46592  # total number of ABRD commands
+    CH1_num_PRE_commands: 148  # total number of PRE commands
+    CH1_pim_row_conflict: 1392
+    CH1_gpu_rdlat_p99: 4430
+    CH1_pim_rdlat_p95: 0
+    CH1_dru_q_p95: 0
+    CH1_pim_rdlat_mean: 0
+    CH1_pim_q_mean: 5227.5883413461543
+    CH1_pim_rdlat_count: 0
+    CH1_agg_row_conflict: 0
+    CH1_pim_q_p50: 5710
+    CH1_active_cycles: 425510  # total number of active cycles
+    CH1_pim_q_p99: 11022
+    CH1_gpu_row_miss: 53
+    CH1_pim_rdlat_p50: 0
+    CH1_agg_bus_cycles: 0
+    CH1_pim_rdlat_p99: 0
+    CH1_gpu_row_conflict: 108
+    CH1_gpu_row_hit: 2717
+    CH1_gpu_rdlat_mean: 468.40913978494626
+    CH1_agg_row_miss: 0
+    CH1_gpu_q_mean: 422.08064516129031
+    CH1_pim_bus_cycles: 0
+    CH1_gpu_q_p50: 122
+    CH1_gpu_q_p95: 1986
+    CH1_gpu_q_p99: 4394
+    CH1_dru_rd_cols: 0
+    CH1_gpu_wq_mean: 1205.1994106090374
+    CH1_gpu_rdlat_p50: 158
+    Scheduler:
+      impl: FRFCFS
+    RefreshManager:
+      impl: AllBank
+
+
+
