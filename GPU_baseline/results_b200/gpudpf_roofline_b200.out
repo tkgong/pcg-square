@@ -1,0 +1,104 @@
+gpu: NVIDIA B200  arch sm_100  GPU-DPF ce23a06af884ee54300b5bc5fd5350e445f10b0b  repo c0c581fa2e373b83ef4674da52ad356be1ce8917
+index, name, driver_version, memory.total [MiB], memory.used [MiB], utilization.gpu [%]
+0, NVIDIA B200, 620.70.06, 183359 MiB, 0 MiB, 0 %
+pid, used_gpu_memory [MiB]
+ROOF kind=setup elements=2147483648 bytes_per_array=32.000 GiB free=177.75 GiB
+ROOF kind=memory name=copy_kernel bytes_per_elem=32 gbytes=68.719 ms=10.0366 GB_per_s=6846.90
+ROOF kind=memory name=memcpy_d2d bytes_per_elem=32 gbytes=68.719 ms=10.1070 GB_per_s=6799.20
+ROOF kind=memory name=memset bytes_per_elem=16 gbytes=34.360 ms=4.6476 GB_per_s=7392.96
+ROOF kind=memory name=read_kernel_k64 bytes_per_elem=16 gbytes=34.360 ms=4.9160 GB_per_s=6989.34
+ROOF kind=memory name=read_kernel_k1024 bytes_per_elem=16 gbytes=34.360 ms=4.6899 GB_per_s=7326.34
+ROOF kind=memory name=read_kernel_k4096 bytes_per_elem=16 gbytes=34.360 ms=4.6802 GB_per_s=7341.58
+ROOF kind=compute name=chacha8 blocks=1073741824 ms=15.5323 Gblocks_per_s=69.130
+ROOF kind=compute name=chacha8_convert blocks=1073741824 ms=16.7747 Gblocks_per_s=64.010
+ROOF kind=check chacha8=153784dc877328a0b98d3c7c7ff71271 convert=05f95da6f801948b
+POINT t=64 logN=21 B=4096 n=16 leaves=268435456 nodes=268431360 g_elems=2097152 hash_ms=4.8030 level_ms=2.9239 sum_ms=4.7200 scatter_ms=5.4067 kernel_ms=17.8537 wall_ms=19.1906 fp=c52b2eba27beb611 STATUS=OK
+POINT t=32 logN=22 B=1024 n=18 leaves=268435456 nodes=268434432 g_elems=4194304 hash_ms=4.7708 level_ms=2.8935 sum_ms=4.7170 scatter_ms=5.4081 kernel_ms=17.7895 wall_ms=19.8208 fp=6cf92ca64d12900f STATUS=OK
+POINT t=16 logN=23 B=256 n=20 leaves=268435456 nodes=268435200 g_elems=8388608 hash_ms=4.7799 level_ms=2.9127 sum_ms=4.7206 scatter_ms=5.4024 kernel_ms=17.8156 wall_ms=21.0386 fp=cbf5e46772a0d706 STATUS=OK
+POINT t=8 logN=24 B=64 n=22 leaves=268435456 nodes=268435392 g_elems=16777216 hash_ms=4.7850 level_ms=2.8778 sum_ms=4.7156 scatter_ms=5.4121 kernel_ms=17.7906 wall_ms=24.5465 fp=348fa2cf4e67b100 STATUS=OK
+POINT t=4 logN=25 B=16 n=24 leaves=268435456 nodes=268435440 g_elems=33554432 hash_ms=4.8134 level_ms=2.8919 sum_ms=4.7151 scatter_ms=5.4031 kernel_ms=17.8236 wall_ms=29.8727 fp=67938c0881451bba STATUS=OK
+POINT t=64 logN=23 B=4096 n=18 leaves=1073741824 nodes=1073737728 g_elems=8388608 hash_ms=18.3660 level_ms=11.3014 sum_ms=18.7931 scatter_ms=21.6682 kernel_ms=70.1288 wall_ms=73.7818 fp=fc8513d4e583d8c5 STATUS=OK
+POINT t=32 logN=24 B=1024 n=20 leaves=1073741824 nodes=1073740800 g_elems=16777216 hash_ms=18.3410 level_ms=11.2679 sum_ms=18.7864 scatter_ms=21.6335 kernel_ms=70.0288 wall_ms=76.2822 fp=dc37c9156440f163 STATUS=OK
+POINT t=16 logN=25 B=256 n=22 leaves=1073741824 nodes=1073741568 g_elems=33554432 hash_ms=18.3339 level_ms=11.2139 sum_ms=18.7860 scatter_ms=21.5522 kernel_ms=69.8860 wall_ms=81.5299 fp=954e1a1424748c32 STATUS=OK
+POINT t=8 logN=26 B=64 n=24 leaves=1073741824 nodes=1073741760 g_elems=67108864 hash_ms=18.3531 level_ms=11.1234 sum_ms=18.7910 scatter_ms=21.5607 kernel_ms=69.8281 wall_ms=92.9101 fp=ba1f5dd448bf4871 STATUS=OK
+POINT t=4 logN=20 B=16 n=19 leaves=8388608 nodes=8388592 g_elems=1048576 hash_ms=0.3318 level_ms=0.2305 sum_ms=0.1686 scatter_ms=0.1827 kernel_ms=0.9136 wall_ms=1.7580 fp=cb6c9562612cf06f STATUS=OK
+POINT t=8 logN=20 B=64 n=18 leaves=16777216 nodes=16777152 g_elems=1048576 hash_ms=0.4786 level_ms=0.3091 sum_ms=0.3156 scatter_ms=0.3503 kernel_ms=1.4536 wall_ms=2.2636 fp=993c2ad31ce79416 STATUS=OK
+POINT t=16 logN=20 B=256 n=17 leaves=33554432 nodes=33554176 g_elems=1048576 hash_ms=0.7565 level_ms=0.4705 sum_ms=0.6086 scatter_ms=0.6853 kernel_ms=2.5208 wall_ms=3.3394 fp=ee2c5130872382cc STATUS=OK
+POINT t=64 logN=20 B=4096 n=15 leaves=134217728 nodes=134213632 g_elems=1048576 hash_ms=2.5118 level_ms=1.5172 sum_ms=2.3705 scatter_ms=2.7053 kernel_ms=9.1049 wall_ms=10.0662 fp=750e3e24fc495712 STATUS=OK
+POINT t=128 logN=20 B=16384 n=14 leaves=268435456 nodes=268419072 g_elems=1048576 hash_ms=4.9766 level_ms=2.9000 sum_ms=4.6486 scatter_ms=5.2251 kernel_ms=17.7503 wall_ms=19.1416 fp=333c51d5de3eed44 STATUS=OK
+POINT t=4 logN=21 B=16 n=20 leaves=16777216 nodes=16777200 g_elems=2097152 hash_ms=0.4857 level_ms=0.3145 sum_ms=0.3160 scatter_ms=0.3511 kernel_ms=1.4673 wall_ms=2.6540 fp=40e890ae5f3288b6 STATUS=OK
+POINT t=8 logN=21 B=64 n=19 leaves=33554432 nodes=33554368 g_elems=2097152 hash_ms=0.7835 level_ms=0.4996 sum_ms=0.6091 scatter_ms=0.6891 kernel_ms=2.5813 wall_ms=3.7697 fp=39e782feaeeb2a4f STATUS=OK
+POINT t=16 logN=21 B=256 n=18 leaves=67108864 nodes=67108608 g_elems=2097152 hash_ms=1.3520 level_ms=0.8304 sum_ms=1.1963 scatter_ms=1.3603 kernel_ms=4.7390 wall_ms=5.9825 fp=608732c831422619 STATUS=OK
+POINT t=64 logN=21 B=4096 n=16 leaves=268435456 nodes=268431360 g_elems=2097152 hash_ms=4.7986 level_ms=2.9183 sum_ms=4.7205 scatter_ms=5.4169 kernel_ms=17.8543 wall_ms=19.1313 fp=c52b2eba27beb611 STATUS=OK
+POINT t=128 logN=21 B=16384 n=15 leaves=536870912 nodes=536854528 g_elems=2097152 hash_ms=9.4441 level_ms=5.6003 sum_ms=9.2517 scatter_ms=10.4301 kernel_ms=34.7262 wall_ms=36.6378 fp=0287d45cbdb7d564 STATUS=OK
+POINT t=4 logN=22 B=16 n=21 leaves=33554432 nodes=33554416 g_elems=4194304 hash_ms=0.7989 level_ms=0.4944 sum_ms=0.6109 scatter_ms=0.6893 kernel_ms=2.5935 wall_ms=4.7262 fp=ff67262df109fe54 STATUS=OK
+POINT t=8 logN=22 B=64 n=20 leaves=67108864 nodes=67108800 g_elems=4194304 hash_ms=1.3817 level_ms=0.8494 sum_ms=1.1969 scatter_ms=1.3645 kernel_ms=4.7924 wall_ms=6.7418 fp=723bd80a7dcb3a4e STATUS=OK
+POINT t=16 logN=22 B=256 n=19 leaves=134217728 nodes=134217472 g_elems=4194304 hash_ms=2.5104 level_ms=1.5367 sum_ms=2.3683 scatter_ms=2.7123 kernel_ms=9.1276 wall_ms=11.0721 fp=f7c03a619f5a4574 STATUS=OK
+POINT t=64 logN=22 B=4096 n=17 leaves=536870912 nodes=536866816 g_elems=4194304 hash_ms=9.3401 level_ms=5.7105 sum_ms=9.4126 scatter_ms=10.8248 kernel_ms=35.2880 wall_ms=37.3770 fp=ef4846915358e23b STATUS=OK
+POINT t=128 logN=22 B=16384 n=16 leaves=1073741824 nodes=1073725440 g_elems=4194304 hash_ms=18.3180 level_ms=10.9886 sum_ms=18.4466 scatter_ms=20.8558 kernel_ms=68.6089 wall_ms=71.2177 fp=8040e64f3861b0a9 STATUS=OK
+POINT t=4 logN=23 B=16 n=22 leaves=67108864 nodes=67108848 g_elems=8388608 hash_ms=1.3790 level_ms=0.8339 sum_ms=1.1948 scatter_ms=1.3631 kernel_ms=4.7707 wall_ms=8.2324 fp=6109161af20abe4c STATUS=OK
+POINT t=8 logN=23 B=64 n=21 leaves=134217728 nodes=134217664 g_elems=8388608 hash_ms=2.5217 level_ms=1.5254 sum_ms=2.3693 scatter_ms=2.7170 kernel_ms=9.1335 wall_ms=12.4172 fp=2f5b1d465c27e229 STATUS=OK
+POINT t=16 logN=23 B=256 n=20 leaves=268435456 nodes=268435200 g_elems=8388608 hash_ms=4.7730 level_ms=2.8993 sum_ms=4.7150 scatter_ms=5.4040 kernel_ms=17.7912 wall_ms=21.1425 fp=cbf5e46772a0d706 STATUS=OK
+POINT t=64 logN=23 B=4096 n=18 leaves=1073741824 nodes=1073737728 g_elems=8388608 hash_ms=18.3658 level_ms=11.2909 sum_ms=18.7996 scatter_ms=21.6852 kernel_ms=70.1415 wall_ms=73.6754 fp=fc8513d4e583d8c5 STATUS=OK
+POINT t=128 logN=23 B=16384 n=17 leaves=2147483648 nodes=2147467264 g_elems=8388608 hash_ms=36.0410 level_ms=21.7570 sum_ms=36.8476 scatter_ms=41.7207 kernel_ms=136.3663 wall_ms=140.6059 fp=f9ca6f94f9874abc STATUS=OK
+POINT t=4 logN=24 B=16 n=23 leaves=134217728 nodes=134217712 g_elems=16777216 hash_ms=2.5287 level_ms=1.5154 sum_ms=2.3673 scatter_ms=2.7099 kernel_ms=9.1213 wall_ms=15.6093 fp=aa71eb21b6b75262 STATUS=OK
+POINT t=8 logN=24 B=64 n=22 leaves=268435456 nodes=268435392 g_elems=16777216 hash_ms=4.7838 level_ms=2.8759 sum_ms=4.7146 scatter_ms=5.4099 kernel_ms=17.7842 wall_ms=24.0873 fp=348fa2cf4e67b100 STATUS=OK
+POINT t=16 logN=24 B=256 n=21 leaves=536870912 nodes=536870656 g_elems=16777216 hash_ms=9.3007 level_ms=5.6873 sum_ms=9.4084 scatter_ms=10.7892 kernel_ms=35.1857 wall_ms=41.4934 fp=b59a069b6144b0b8 STATUS=OK
+POINT t=64 logN=24 B=4096 n=19 leaves=2147483648 nodes=2147479552 g_elems=16777216 hash_ms=36.4370 level_ms=22.4950 sum_ms=37.5409 scatter_ms=43.3387 kernel_ms=139.8115 wall_ms=145.1013 fp=fcb4842e416cfa70 STATUS=OK
+POINT t=128 logN=24 B=16384 n=18 leaves=4294967296 nodes=4294950912 g_elems=16777216 hash_ms=71.4375 level_ms=43.4719 sum_ms=73.6480 scatter_ms=83.3865 kernel_ms=271.9439 wall_ms=278.0219 fp=10c2a8958a1d9b47 STATUS=OK
+index, memory.used [MiB], utilization.gpu [%]
+0, 0 MiB, 54 %
+pid, used_gpu_memory [MiB]
+b200: NVIDIA B200, roofline of the GPU baseline's DPF stage (gpudpf), all values measured on this GPU
+  memory roof : copy_kernel 6846.9 GB/s, memcpy_d2d 6799.2 GB/s, memset 7393.0 GB/s, read_kernel_k64 6989.3 GB/s, read_kernel_k1024 7326.3 GB/s, read_kernel_k4096 7341.6 GB/s  -> 7393.0 GB/s
+  compute roof: ChaCha8 (H) 69.13 G blocks/s, ChaCha8 + mod p (H') 64.01 G blocks/s
+  ridge (compute roof / memory roof): H 0.0094 blocks/B = 106.9 B per block; H' 0.0087 blocks/B = 115.5 B per block
+  tree expansion: 1/96 = 0.01042 blocks/B, bound 69.13 G blocks/s = compute roof; output layer: 2 blocks per 32 + 8/t B = 0.0588 (t = 4) .. 0.0624 (t = 128) blocks/B, bound 64.01 .. 64.01 = compute roof
+
+  one block of t^2 DPFs, 2^28 leaves, tree depth n = 16 .. 24: kernel-only; G blocks/s, GB/s, % of the stage's bound
+    t   logN  n  | level hash  children   sums  scatter  (ms) |   tree expansion        |   output layer          |   whole DPF            
+    64   21  16  |      4.803     2.924  4.720    5.407       |  34.74  3335.0  50.3% |  53.02   851.6  82.8% |  45.11  1926.4  68.7%
+    32   22  18  |      4.771     2.893  4.717    5.408       |  35.02  3362.3  50.7% |  53.02   855.0  82.8% |  45.27  1935.2  69.0%
+    16   23  20  |      4.780     2.913  4.721    5.402       |  34.90  3349.9  50.5% |  53.03   861.8  82.9% |  45.20  1936.2  68.9%
+     8   24  22  |      4.785     2.878  4.716    5.412       |  35.03  3363.0  50.7% |  53.01   874.7  82.8% |  45.27  1946.4  69.0%
+     4   25  24  |      4.813     2.892  4.715    5.403       |  34.84  3344.4  50.4% |  53.06   902.0  82.9% |  45.18  1957.9  68.8%
+    geomean % of bound over 5: tree expansion 50.5%, output layer 82.8%, whole DPF 68.9%
+
+  one block of t^2 DPFs, 2^30 leaves, tree depth n = 18 .. 24: kernel-only; G blocks/s, GB/s, % of the stage's bound
+    t   logN  n  | level hash  children   sums  scatter  (ms) |   tree expansion        |   output layer          |   whole DPF            
+    64   23  18  |     18.366    11.301 18.793   21.668       |  36.19  3474.5  52.4% |  53.08   852.5  82.9% |  45.93  1961.7  70.0%
+    32   24  20  |     18.341    11.268 18.786   21.634       |  36.26  3481.4  52.5% |  53.13   856.7  83.0% |  46.00  1966.4  70.1%
+    16   25  22  |     18.334    11.214 18.786   21.552       |  36.34  3488.6  52.6% |  53.24   865.1  83.2% |  46.09  1974.3  70.2%
+     8   26  24  |     18.353    11.123 18.791   21.561       |  36.43  3497.0  52.7% |  53.22   878.1  83.1% |  46.13  1983.6  70.3%
+    geomean % of bound over 4: tree expansion 52.5%, output layer 83.1%, whole DPF 70.1%
+
+  one block of every (t, logN) of the suite: kernel-only; G blocks/s, GB/s, % of the stage's bound
+    t   logN  n  | level hash  children   sums  scatter  (ms) |   tree expansion        |   output layer          |   whole DPF            
+     4   20  19  |      0.332     0.231  0.169    0.183       |  14.92  1432.2  21.6% |  47.76   811.9  74.6% |  27.55  1193.6  42.0%
+     8   20  18  |      0.479     0.309  0.316    0.350       |  21.30  2044.7  30.8% |  50.39   831.4  78.7% |  34.63  1488.9  52.8%
+    16   20  17  |      0.756     0.470  0.609    0.685       |  27.35  2625.3  39.6% |  51.87   842.8  81.0% |  39.93  1710.4  60.8%
+    64   20  15  |      2.512     1.517  2.370    2.705       |  33.31  3197.9  48.2% |  52.89   849.5  82.6% |  44.22  1888.7  67.4%
+   128   20  14  |      4.977     2.900  4.649    5.225       |  34.08  3271.5  49.3% |  54.37   871.7  84.9% |  45.37  1936.6  69.1%
+     4   21  20  |      0.486     0.315  0.316    0.351       |  20.97  2012.8  30.3% |  50.30   855.1  78.6% |  34.30  1486.4  52.3%
+     8   21  19  |      0.783     0.500  0.609    0.689       |  26.15  2510.5  37.8% |  51.69   852.9  80.8% |  39.00  1676.9  59.4%
+    16   21  18  |      1.352     0.830  1.196    1.360       |  30.75  2952.0  44.5% |  52.50   853.1  82.0% |  42.48  1819.7  64.7%
+    64   21  16  |      4.799     2.918  4.721    5.417       |  34.78  3339.3  50.3% |  52.96   850.7  82.7% |  45.10  1926.3  68.7%
+   128   21  15  |      9.444     5.600  9.252   10.430       |  35.68  3425.7  51.6% |  54.56   874.6  85.2% |  46.38  1979.8  70.7%
+     4   22  21  |      0.799     0.494  0.611    0.689       |  25.94  2490.7  37.5% |  51.61   877.4  80.6% |  38.81  1681.9  59.1%
+     8   22  20  |      1.382     0.849  1.197    1.365       |  30.08  2887.6  43.5% |  52.40   864.6  81.9% |  42.01  1806.4  64.0%
+    16   22  19  |      2.510     1.537  2.368    2.712       |  33.16  3183.7  48.0% |  52.84   858.6  82.5% |  44.11  1889.5  67.2%
+    64   22  17  |      9.340     5.710  9.413   10.825       |  35.67  3424.4  51.6% |  53.06   852.2  82.9% |  45.64  1949.3  69.5%
+   128   22  16  |     18.318    10.989 18.447   20.856       |  36.64  3517.2  53.0% |  54.64   875.9  85.4% |  46.95  2004.2  71.5%
+     4   23  22  |      1.379     0.834  1.195    1.363       |  30.33  2911.3  43.9% |  52.47   892.0  82.0% |  42.20  1828.7  64.3%
+     8   23  21  |      2.522     1.525  2.369    2.717       |  33.16  3183.7  48.0% |  52.78   870.8  82.4% |  44.09  1895.7  67.2%
+    16   23  20  |      4.773     2.899  4.715    5.404       |  34.99  3358.8  50.6% |  53.06   862.2  82.9% |  45.26  1938.8  69.0%
+    64   23  18  |     18.366    11.291 18.800   21.685       |  36.21  3475.7  52.4% |  53.04   852.0  82.9% |  45.92  1961.4  70.0%
+   128   23  17  |     36.041    21.757 36.848   41.721       |  37.15  3566.9  53.7% |  54.67   876.4  85.4% |  47.24  2016.7  72.0%
+     4   24  23  |      2.529     1.515  2.367    2.710       |  33.19  3186.1  48.0% |  52.87   898.8  82.6% |  44.14  1912.9  67.3%
+     8   24  22  |      4.784     2.876  4.715    5.410       |  35.05  3364.3  50.7% |  53.03   874.9  82.8% |  45.28  1947.1  69.0%
+    16   24  21  |      9.301     5.687  9.408   10.789       |  35.82  3438.7  51.8% |  53.16   863.9  83.1% |  45.77  1960.7  69.7%
+    64   24  19  |     36.437    22.495 37.541   43.339       |  36.44  3498.2  52.7% |  53.10   853.0  83.0% |  46.08  1968.0  70.2%
+   128   24  18  |     71.438    43.472 73.648   83.386       |  37.38  3588.2  54.1% |  54.70   876.9  85.5% |  47.38  2022.6  72.2%
+    geomean % of bound over 25: tree expansion 44.8%, output layer 82.2%, whole DPF 64.7%
+roofs: 8  points: 34  OK: 34  FP_MISMATCH: 0  OOM_SKIP: 0
+ROOFLINE_DONE
