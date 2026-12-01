@@ -1,0 +1,160 @@
+job=1992630 node=b0012
+b0012
+2026-12-01T08:15:13-05:00
+commit: c0c581fa2e373b83ef4674da52ad356be1ce8917  branch: b200-gpudpf-baseline-2026-11-30
+---- NODE-LEVEL co-tenancy BEFORE ----
+     JOBID           USER                     NAME    STATE CPUS TRES_PER_NODE
+1989860_13    yc2352_yale            alt_expr_gwas  RUNNING    5 gres/gpu:b200:1
+1989860_13    yc2352_yale            alt_expr_gwas  RUNNING    5 gres/gpu:b200:1
+1989860_12    yc2352_yale            alt_expr_gwas  RUNNING    5 gres/gpu:b200:1
+ 1997962_2    sg2768_yale    ar-beacon-eval-beacon  RUNNING   17 N/A
+   1988298   aadarwal_mit             b200-hold-1g  RUNNING   12 gres/gpu:b200:1
+   1999261       na_w_neu              V3_s15_e7p5  RUNNING   16 gres/gpu:b200:1
+   1999257       na_w_neu               V3_s14_e15  RUNNING   16 gres/gpu:b200:1
+   1992630   gong_ten_neu      pcg-gpudpf-baseline  RUNNING    8 gres/gpu:b200:1
+loadavg: 56.48 30.23 19.74 12/21663 3415162
+index, name, driver_version, memory.total [MiB], memory.used [MiB], utilization.gpu [%]
+0, NVIDIA B200, 620.70.06, 183359 MiB, 0 MiB, 0 %
+pid, used_gpu_memory [MiB]
+################ 1. baseline ################
+gate c=2 t=16 logN=16: gpudpf fp=45eb9825ac95c09e halftree fp=45eb9825ac95c09e
+gate c=4 t=16 logN=18: gpudpf fp=352677a488c2aa57 halftree fp=352677a488c2aa57
+gate c=8 t=4 logN=16: gpudpf fp=7ae5cce8bbf884e3 halftree fp=7ae5cce8bbf884e3
+gate c=2 t=64 logN=17: gpudpf fp=3572742280d696ce halftree fp=3572742280d696ce
+gate c=8 t=8 logN=18: gpudpf fp=4df3f2957c8702e0 halftree fp=4df3f2957c8702e0
+gate c=2 t=128 logN=18: gpudpf fp=a70c15d409444b28 halftree fp=a70c15d409444b28
+GATE=PASS
+b200: GPU baseline (GPU-DPF breadth-first, half-tree construction) vs the archived half-tree baseline; DPF stage, ms, best of 5; ratio > 1: the GPU-DPF-based one is slower
+  (c,t,logN)      |  GPU-DPF-based: expand  output   total |  half-tree: expand  output   total | ratio | g bit-equal
+  (2, 64, 20)     |                   17.5    21.9    39.4 |               22.9    25.4    48.3 | 0.815 | yes
+  (2, 64, 21)     |                   32.2    43.6    75.8 |               43.0    49.7    92.7 | 0.817 | yes
+  (2, 64, 22)     |                   61.7    86.5   148.2 |               82.9    99.5   182.4 | 0.813 | yes
+  (2, 64, 23)     |                  120.5   172.9   293.5 |              161.7   200.0   361.8 | 0.811 | yes
+  (2, 64, 24)     |                  237.8   346.9   584.6 |              319.0   363.1   682.1 | 0.857 | yes
+  (2, 128, 20)    |                   34.7    41.0    75.7 |               45.8    49.3    95.1 | 0.796 | yes
+  (2, 128, 21)    |                   63.7    81.8   145.4 |               86.5    98.0   184.6 | 0.788 | yes
+  (2, 128, 22)    |                  121.0   163.2   284.2 |              167.0   195.7   362.7 | 0.784 | yes
+  (2, 128, 23)    |                  235.7   325.7   561.4 |              326.2   389.8   716.0 | 0.784 | yes
+  (2, 128, 24)    |                  465.0   652.6  1117.6 |              641.7   779.1  1420.8 | 0.787 | yes
+  (4, 16, 20)     |                   22.0    27.1    49.1 |               27.4    30.5    57.8 | 0.850 | yes
+  (4, 16, 21)     |                   37.0    53.1    90.1 |               47.9    58.8   106.7 | 0.844 | yes
+  (4, 16, 22)     |                   66.9   104.5   171.4 |               87.6   107.3   194.9 | 0.879 | yes
+  (4, 16, 23)     |                  125.9   205.5   331.4 |              166.3   206.1   372.4 | 0.890 | yes
+  (4, 16, 24)     |                  242.7   413.5   656.2 |              323.1   406.6   729.7 | 0.899 | yes
+  (8, 4, 20)      |                   44.7    47.8    92.5 |               49.2    48.2    97.4 | 0.950 | yes
+  (8, 4, 21)      |                   60.5    88.3   148.7 |               70.7    90.9   161.6 | 0.920 | yes
+  (8, 4, 22)      |                   91.9   173.7   265.6 |              113.7   154.9   268.6 | 0.989 | yes
+  (8, 4, 23)      |                  152.7   352.1   504.9 |              192.3   340.3   532.6 | 0.948 | yes
+  (8, 4, 24)      |                  271.2   688.8   959.9 |              351.1   650.7  1001.8 | 0.958 | yes
+  (8, 8, 20)      |                   59.1    67.8   126.9 |               68.7    73.4   142.1 | 0.893 | yes
+  (8, 8, 21)      |                   91.7   129.7   221.4 |              111.3   134.9   246.1 | 0.900 | yes
+  (8, 8, 22)      |                  151.4   250.5   401.9 |              189.9   255.8   445.6 | 0.902 | yes
+  (8, 8, 23)      |                  269.8   497.4   767.2 |              348.0   505.5   853.5 | 0.899 | yes
+  (8, 8, 24)      |                  503.2   987.9  1491.1 |              662.8   991.8  1654.5 | 0.901 | yes
+  all 25 cells: ratio geomean 0.865 (min 0.784, max 0.989); geomean ms GPU-DPF-based 245.5, half-tree 283.8; GPU-DPF-based not slower in 25 of 25; g bit-equal in 25 of 25
+    (c,t)=(2, 64),  4096 DPFs per block: ratio geomean 0.822 (min 0.811, max 0.857); not slower in 5 of 5
+    (c,t)=(2, 128), 16384 DPFs per block: ratio geomean 0.788 (min 0.784, max 0.796); not slower in 5 of 5
+    (c,t)=(4, 16),   256 DPFs per block: ratio geomean 0.872 (min 0.844, max 0.899); not slower in 5 of 5
+    (c,t)=(8, 4),    16 DPFs per block: ratio geomean 0.953 (min 0.920, max 0.989); not slower in 5 of 5
+    (c,t)=(8, 8),    64 DPFs per block: ratio geomean 0.899 (min 0.893, max 0.902); not slower in 5 of 5
+rows: 25  OK: 25  not OK: 0
+BASELINE_DONE
+################ 2. roofline of the baseline ################
+b200: NVIDIA B200, roofline of the GPU baseline's DPF stage (gpudpf), all values measured on this GPU
+  memory roof : copy_kernel 6846.9 GB/s, memcpy_d2d 6799.2 GB/s, memset 7393.0 GB/s, read_kernel_k64 6989.3 GB/s, read_kernel_k1024 7326.3 GB/s, read_kernel_k4096 7341.6 GB/s  -> 7393.0 GB/s
+  compute roof: ChaCha8 (H) 69.13 G blocks/s, ChaCha8 + mod p (H') 64.01 G blocks/s
+  ridge (compute roof / memory roof): H 0.0094 blocks/B = 106.9 B per block; H' 0.0087 blocks/B = 115.5 B per block
+  tree expansion: 1/96 = 0.01042 blocks/B, bound 69.13 G blocks/s = compute roof; output layer: 2 blocks per 32 + 8/t B = 0.0588 (t = 4) .. 0.0624 (t = 128) blocks/B, bound 64.01 .. 64.01 = compute roof
+
+  one block of t^2 DPFs, 2^28 leaves, tree depth n = 16 .. 24: kernel-only; G blocks/s, GB/s, % of the stage's bound
+    t   logN  n  | level hash  children   sums  scatter  (ms) |   tree expansion        |   output layer          |   whole DPF            
+    64   21  16  |      4.803     2.924  4.720    5.407       |  34.74  3335.0  50.3% |  53.02   851.6  82.8% |  45.11  1926.4  68.7%
+    32   22  18  |      4.771     2.893  4.717    5.408       |  35.02  3362.3  50.7% |  53.02   855.0  82.8% |  45.27  1935.2  69.0%
+    16   23  20  |      4.780     2.913  4.721    5.402       |  34.90  3349.9  50.5% |  53.03   861.8  82.9% |  45.20  1936.2  68.9%
+     8   24  22  |      4.785     2.878  4.716    5.412       |  35.03  3363.0  50.7% |  53.01   874.7  82.8% |  45.27  1946.4  69.0%
+     4   25  24  |      4.813     2.892  4.715    5.403       |  34.84  3344.4  50.4% |  53.06   902.0  82.9% |  45.18  1957.9  68.8%
+    geomean % of bound over 5: tree expansion 50.5%, output layer 82.8%, whole DPF 68.9%
+
+  one block of t^2 DPFs, 2^30 leaves, tree depth n = 18 .. 24: kernel-only; G blocks/s, GB/s, % of the stage's bound
+    t   logN  n  | level hash  children   sums  scatter  (ms) |   tree expansion        |   output layer          |   whole DPF            
+    64   23  18  |     18.366    11.301 18.793   21.668       |  36.19  3474.5  52.4% |  53.08   852.5  82.9% |  45.93  1961.7  70.0%
+    32   24  20  |     18.341    11.268 18.786   21.634       |  36.26  3481.4  52.5% |  53.13   856.7  83.0% |  46.00  1966.4  70.1%
+    16   25  22  |     18.334    11.214 18.786   21.552       |  36.34  3488.6  52.6% |  53.24   865.1  83.2% |  46.09  1974.3  70.2%
+     8   26  24  |     18.353    11.123 18.791   21.561       |  36.43  3497.0  52.7% |  53.22   878.1  83.1% |  46.13  1983.6  70.3%
+    geomean % of bound over 4: tree expansion 52.5%, output layer 83.1%, whole DPF 70.1%
+
+  one block of every (t, logN) of the suite: kernel-only; G blocks/s, GB/s, % of the stage's bound
+    t   logN  n  | level hash  children   sums  scatter  (ms) |   tree expansion        |   output layer          |   whole DPF            
+     4   20  19  |      0.332     0.231  0.169    0.183       |  14.92  1432.2  21.6% |  47.76   811.9  74.6% |  27.55  1193.6  42.0%
+     8   20  18  |      0.479     0.309  0.316    0.350       |  21.30  2044.7  30.8% |  50.39   831.4  78.7% |  34.63  1488.9  52.8%
+    16   20  17  |      0.756     0.470  0.609    0.685       |  27.35  2625.3  39.6% |  51.87   842.8  81.0% |  39.93  1710.4  60.8%
+    64   20  15  |      2.512     1.517  2.370    2.705       |  33.31  3197.9  48.2% |  52.89   849.5  82.6% |  44.22  1888.7  67.4%
+   128   20  14  |      4.977     2.900  4.649    5.225       |  34.08  3271.5  49.3% |  54.37   871.7  84.9% |  45.37  1936.6  69.1%
+     4   21  20  |      0.486     0.315  0.316    0.351       |  20.97  2012.8  30.3% |  50.30   855.1  78.6% |  34.30  1486.4  52.3%
+     8   21  19  |      0.783     0.500  0.609    0.689       |  26.15  2510.5  37.8% |  51.69   852.9  80.8% |  39.00  1676.9  59.4%
+    16   21  18  |      1.352     0.830  1.196    1.360       |  30.75  2952.0  44.5% |  52.50   853.1  82.0% |  42.48  1819.7  64.7%
+    64   21  16  |      4.799     2.918  4.721    5.417       |  34.78  3339.3  50.3% |  52.96   850.7  82.7% |  45.10  1926.3  68.7%
+   128   21  15  |      9.444     5.600  9.252   10.430       |  35.68  3425.7  51.6% |  54.56   874.6  85.2% |  46.38  1979.8  70.7%
+     4   22  21  |      0.799     0.494  0.611    0.689       |  25.94  2490.7  37.5% |  51.61   877.4  80.6% |  38.81  1681.9  59.1%
+     8   22  20  |      1.382     0.849  1.197    1.365       |  30.08  2887.6  43.5% |  52.40   864.6  81.9% |  42.01  1806.4  64.0%
+    16   22  19  |      2.510     1.537  2.368    2.712       |  33.16  3183.7  48.0% |  52.84   858.6  82.5% |  44.11  1889.5  67.2%
+    64   22  17  |      9.340     5.710  9.413   10.825       |  35.67  3424.4  51.6% |  53.06   852.2  82.9% |  45.64  1949.3  69.5%
+   128   22  16  |     18.318    10.989 18.447   20.856       |  36.64  3517.2  53.0% |  54.64   875.9  85.4% |  46.95  2004.2  71.5%
+     4   23  22  |      1.379     0.834  1.195    1.363       |  30.33  2911.3  43.9% |  52.47   892.0  82.0% |  42.20  1828.7  64.3%
+     8   23  21  |      2.522     1.525  2.369    2.717       |  33.16  3183.7  48.0% |  52.78   870.8  82.4% |  44.09  1895.7  67.2%
+    16   23  20  |      4.773     2.899  4.715    5.404       |  34.99  3358.8  50.6% |  53.06   862.2  82.9% |  45.26  1938.8  69.0%
+    64   23  18  |     18.366    11.291 18.800   21.685       |  36.21  3475.7  52.4% |  53.04   852.0  82.9% |  45.92  1961.4  70.0%
+   128   23  17  |     36.041    21.757 36.848   41.721       |  37.15  3566.9  53.7% |  54.67   876.4  85.4% |  47.24  2016.7  72.0%
+     4   24  23  |      2.529     1.515  2.367    2.710       |  33.19  3186.1  48.0% |  52.87   898.8  82.6% |  44.14  1912.9  67.3%
+     8   24  22  |      4.784     2.876  4.715    5.410       |  35.05  3364.3  50.7% |  53.03   874.9  82.8% |  45.28  1947.1  69.0%
+    16   24  21  |      9.301     5.687  9.408   10.789       |  35.82  3438.7  51.8% |  53.16   863.9  83.1% |  45.77  1960.7  69.7%
+    64   24  19  |     36.437    22.495 37.541   43.339       |  36.44  3498.2  52.7% |  53.10   853.0  83.0% |  46.08  1968.0  70.2%
+   128   24  18  |     71.438    43.472 73.648   83.386       |  37.38  3588.2  54.1% |  54.70   876.9  85.5% |  47.38  2022.6  72.2%
+    geomean % of bound over 25: tree expansion 44.8%, output layer 82.2%, whole DPF 64.7%
+roofs: 8  points: 34  OK: 34  FP_MISMATCH: 0  OOM_SKIP: 0
+ROOFLINE_DONE
+################ 3. both baselines over the tree shapes ################
+== gates
+gate widths=1,1,1,1,1,1,1,1,1,1,1,1 A=1: gpudpf fp=01e54e5ebef3a6bd halftree fp=01e54e5ebef3a6bd
+gate widths=2,2,2,2,2,2 A=1: gpudpf fp=9901719ff3d82601 halftree fp=9901719ff3d82601
+gate widths=1,2,3,4,2 A=1: gpudpf fp=7ca2adcec880a828 halftree fp=7ca2adcec880a828
+gate widths=5,6,1 A=1: gpudpf fp=7cdee3da0f2d2797 halftree fp=7cdee3da0f2d2797
+gate widths=4,4,1 A=8: gpudpf fp=2940e52ee1f40cfc halftree fp=2940e52ee1f40cfc
+gate widths=2,2,2,2 A=16: gpudpf fp=94d1c35618c026f0 halftree fp=94d1c35618c026f0
+gate widths=6,2 A=16: gpudpf fp=f888556cefebd95d halftree fp=f888556cefebd95d
+gate widths=4,4,2 A=4: gpudpf fp=60e627df9e2e2f40 halftree fp=60e627df9e2e2f40
+gate widths=3,3,3,1 A=4: gpudpf fp=b59a669a84651982 halftree fp=b59a669a84651982
+GATE=PASS
+SWEEP_DONE
+################ 4. network-chosen shapes ################
+Traceback (most recent call last):
+  File "/home/gong_ten_neu/pcg-square-gpudpf/PIM/tools/contention/baseline_compare.py", line 18, in <module>
+    from lanes import alpha_bw, CFG, gm
+  File "/home/gong_ten_neu/pcg-square-gpudpf/PIM/tools/contention/e2e/lanes.py", line 33, in <module>
+    for _l in open(os.path.join(REPO, "PIM/results/sim_ck/measured_cycles.txt")):
+FileNotFoundError: [Errno 2] No such file or directory: '/home/tkgong/pcg-square/PIM/results/sim_ck/measured_cycles.txt'
+shapes: 
+################ 5. report ################
+Traceback (most recent call last):
+  File "/home/gong_ten_neu/pcg-square-gpudpf/PIM/tools/contention/baseline_compare.py", line 18, in <module>
+    from lanes import alpha_bw, CFG, gm
+  File "/home/gong_ten_neu/pcg-square-gpudpf/PIM/tools/contention/e2e/lanes.py", line 33, in <module>
+    for _l in open(os.path.join(REPO, "PIM/results/sim_ck/measured_cycles.txt")):
+FileNotFoundError: [Errno 2] No such file or directory: '/home/tkgong/pcg-square/PIM/results/sim_ck/measured_cycles.txt'
+report failed
+gpudpf_baseline: rows 25  OK 25  FP_MISMATCH 0
+gpudpf_radix: rows 225  OK 223  FP_MISMATCH 0
+halftree_radix: rows 225  OK 223  FP_MISMATCH 0
+---- NODE-LEVEL co-tenancy AFTER ----
+     JOBID           USER                     NAME    STATE CPUS TRES_PER_NODE
+   2001551 mojtabam_aihub i2844-bore17-j1-a01-c2c2  RUNNING    8 gres/gpu:b200:1
+1989860_13    yc2352_yale            alt_expr_gwas  RUNNING    5 gres/gpu:b200:1
+1989860_13    yc2352_yale            alt_expr_gwas  RUNNING    5 gres/gpu:b200:1
+ 1997962_2    sg2768_yale    ar-beacon-eval-beacon  RUNNING   17 N/A
+   1988298   aadarwal_mit             b200-hold-1g  RUNNING   12 gres/gpu:b200:1
+ 1996589_0 hanlinzhang_hu                    h1b_w  RUNNING   16 gres/gpu:b200:1
+   1999270       na_w_neu            cl_V3_s16_e15  RUNNING   16 gres/gpu:b200:1
+   1992630   gong_ten_neu      pcg-gpudpf-baseline  RUNNING    8 gres/gpu:b200:1
+loadavg: 153.57 144.95 127.32 11/22128 3594879
+pid, used_gpu_memory [MiB]
+TOTAL WALL CLOCK: 2376 s

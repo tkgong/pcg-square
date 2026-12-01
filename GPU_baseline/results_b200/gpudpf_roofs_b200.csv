@@ -1,0 +1,9 @@
+gpu,kind,name,value,unit,ms
+NVIDIA B200,memory,copy_kernel,6846.90,GB/s,10.0366
+NVIDIA B200,memory,memcpy_d2d,6799.20,GB/s,10.1070
+NVIDIA B200,memory,memset,7392.96,GB/s,4.6476
+NVIDIA B200,memory,read_kernel_k64,6989.34,GB/s,4.9160
+NVIDIA B200,memory,read_kernel_k1024,7326.34,GB/s,4.6899
+NVIDIA B200,memory,read_kernel_k4096,7341.58,GB/s,4.6802
+NVIDIA B200,compute,chacha8,69.130,Gblocks/s,15.5323
+NVIDIA B200,compute,chacha8_convert,64.010,Gblocks/s,16.7747
