@@ -75,15 +75,15 @@ def radix(org):
         if sh not in T[k] or v[3] < T[k][sh][3]: T[k][sh] = v
     return T
 RL, RB = radix("l40s"), radix("b200")
-SH = [("binary, A = 1", "", 2, 1), ("4-ary, A = 1", "_r444444a1", 4, 1), ("4-ary, A = 8", "_r24444a8", 4, 8), ("4-ary, A = 16", "_r4444a16", 4, 16), ("16-ary, A = 16", "_r1616a16", 16, 16)]
+SH = [("binary, A = 1", "", 2, 1), ("binary, A = 16", "_r22222222a16", 2, 16), ("4-ary, A = 1", "_r444444a1", 4, 1), ("4-ary, A = 8", "_r24444a8", 4, 8), ("4-ary, A = 16", "_r4444a16", 4, 16), ("16-ary, A = 16", "_r1616a16", 16, 16)]
 def pick(T, k, m, A):   # the swept shape: bottom arity m on every level but a fix-up level on top
     c = [sh for sh in T.get(k, {}) if sh[1] == A and sh[0][-1] == m and all(x == m for x in sh[0][1:])]
     return min(c, key=lambda sh: T[k][sh][3]) if c else None
 def win(org, tag, d):
     return cyc(os.path.join(W, d, f"spu_{org}_chacha_x1_i16_n12_rmw_u16_sb{tag}_clk.out"))
+WDIR = {"": "win30_aimext", "_r22222222a16": "win30_radix_2a16", "_r444444a1": "win30_radix_4a1", "_r24444a8": "win30_radix_4a8", "_r4444a16": "win30_radix_4a16", "_r1616a16": "win30_radix_16a16"}
 def spu(m, tag, k):
-    org, tck, n, d = {"L40S": ("l40s", 0.444, 384, "win30_aimext" if not tag else "win30_radix_" + tag[2:].replace("444444", "4").replace("24444", "4").replace("4444", "4").replace("1616", "16")),
-                      "PRO 6000": ("rtx6k", 0.571, 1024, "pro6000_est")}[m]
+    org, tck, n, d = {"L40S": ("l40s", 0.444, 384, WDIR[tag]), "PRO 6000": ("rtx6k", 0.571, 1024, "pro6000_est"), "B200": ("b200", 0.500, 4096, WDIR[tag])}[m]
     c, t, lg = k; nsub = math.ceil(c * c * t * t * (2 * (1 << lg) // t) / n / 4096); return win(org, tag, d) / 16 * tck / 1e6 * nsub
 def gpu_pro_sh(k, sl, sb, ph, pc):
     vl, vb = RL[k][sl], RB[k][sb]; P = (ph, pc, pc); PB = (PHB, PCB, PCB)
@@ -98,9 +98,9 @@ L += ["", "Tree shapes, the same shape on both sides (arity m on every level but
 BEST = {}
 for name, tag, m, A in SH:
     ks = [k for k in cells if (m == 2 and A == 1) or (pick(RL, k, m, A) and pick(RB, k, m, A))]
-    lv = [k[2] + 1 - int(math.log2(k[1])) if m == 2 else len(pick(RL, k, m, A)[0]) for k in ks]
-    gl = [BL[k] if m == 2 else RL[k][pick(RL, k, m, A)][3] for k in ks]; sl = [spu("L40S", tag, k) for k in ks]; sp = [spu("PRO 6000", tag, k) for k in ks]
-    est = [[gpu_pro(k, ph, pc) if m == 2 else gpu_pro_sh(k, pick(RL, k, m, A), pick(RB, k, m, A), ph, pc) for k in ks] for ph, pc in ((PHB, PCB), (PHL, PCL), (PHL * 188 / 142, PCL * 188 / 142))]
+    lv = [k[2] + 1 - int(math.log2(k[1])) if (m, A) == (2, 1) else len(pick(RL, k, m, A)[0]) for k in ks]
+    gl = [BL[k] if (m, A) == (2, 1) else RL[k][pick(RL, k, m, A)][3] for k in ks]; sl = [spu("L40S", tag, k) for k in ks]; sp = [spu("PRO 6000", tag, k) for k in ks]
+    est = [[gpu_pro(k, ph, pc) if (m, A) == (2, 1) else gpu_pro_sh(k, pick(RL, k, m, A), pick(RB, k, m, A), ph, pc) for k in ks] for ph, pc in ((PHB, PCB), (PHL, PCL), (PHL * 188 / 142, PCL * 188 / 142))]
     rl = [a / b for a, b in zip(gl, sl)]; rp = [[a / b for a, b in zip(e, sp)] for e in est]
     nl = [max(a, net(v)) / max(b, net(v)) for a, b, v in zip(gl, sl, lv)]; npr = [max(a, net(v)) / max(b, net(v)) for a, b, v in zip(est[1], sp, lv)]
     L.append(f"  {name:15s} | {gm(gl):12.1f} {gm(sl):7.2f}   {gm(rl):5.2f}x ({min(rl):.2f} - {max(rl):5.2f}), {len(ks)} cells   {gm(nl):5.2f}x | {gm(est[0]):15.1f} .. {gm(est[2]):6.1f} {gm(sp):8.2f}   {gm(rp[0]):5.2f}x .. {gm(rp[2]):5.2f}x [{gm(rp[1]):5.2f}x, {min(rp[1]):.2f} - {max(rp[1]):5.2f}]"
@@ -110,7 +110,7 @@ for name, tag, m, A in SH:
 bl, bp = [], []
 for k in cells:
     v = BEST[k].values(); bl.append(min(x[3] for x in v) / min(x[2] for x in v)); bp.append(min(x[0] for x in v) / min(x[1] for x in v))
-L.append(f"  each side's best of the five shapes (DPF stage): L40S {gm(bl):.2f}x ({min(bl):.2f} - {max(bl):.2f}); PRO 6000 estimate [middle] {gm(bp):.2f}x ({min(bp):.2f} - {max(bp):.2f}); {len(bl)} cells")
+L.append(f"  each side's best of the six shapes (DPF stage): L40S {gm(bl):.2f}x ({min(bl):.2f} - {max(bl):.2f}); PRO 6000 estimate [middle] {gm(bp):.2f}x ({min(bp):.2f} - {max(bp):.2f}); {len(bl)} cells")
 L.append("  SPU windows of the wide-leaf and m-ary shapes: the per-op cycle counts are the generator's formula (gen_dpf_tree_trace.py --radix / --leaf-a), not RTL.")
 txt = "\n".join(L) + "\n"
 if len(sys.argv) > 1: open(sys.argv[1], "w").write(txt)
