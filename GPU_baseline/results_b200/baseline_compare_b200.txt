@@ -29,16 +29,16 @@ B200: GPU baseline (gpudpf: GPU-DPF breadth-first, half-tree construction) vs th
      ratio: geomean 0.925 (min 0.837, max 1.021) over 25; gpudpf not slower in 23; geomean ms half-tree 285.0, gpudpf 263.5
 
 2. Same shape on both sides (all measured shapes)
-     ratio: geomean 0.968 (min 0.809, max 1.157) over 223; gpudpf not slower in 139
-       leaf width  1, bottom arity  2: ratio: geomean 0.925 (min 0.837, max 1.021) over 25; gpudpf not slower in 23
-       leaf width  1, bottom arity  4: ratio: geomean 0.967 (min 0.874, max 1.075) over 24; gpudpf not slower in 16
+     ratio: geomean 0.970 (min 0.809, max 1.157) over 261; gpudpf not slower in 159
+       leaf width  1, bottom arity  2: ratio: geomean 0.921 (min 0.837, max 1.021) over 26; gpudpf not slower in 24
+       leaf width  1, bottom arity  4: ratio: geomean 0.967 (min 0.874, max 1.075) over 25; gpudpf not slower in 17
        leaf width  1, bottom arity 16: ratio: geomean 1.081 (min 1.018, max 1.157) over 24; gpudpf not slower in 0
        leaf width  8, bottom arity  2: ratio: geomean 0.959 (min 0.879, max 1.026) over 25; gpudpf not slower in 16
-       leaf width  8, bottom arity  4: ratio: geomean 0.981 (min 0.896, max 1.106) over 25; gpudpf not slower in 14
-       leaf width  8, bottom arity 16: ratio: geomean 0.999 (min 0.928, max 1.060) over 25; gpudpf not slower in 12
+       leaf width  8, bottom arity  4: ratio: geomean 0.975 (min 0.893, max 1.106) over 34; gpudpf not slower in 20
+       leaf width  8, bottom arity 16: ratio: geomean 1.004 (min 0.928, max 1.069) over 42; gpudpf not slower in 18
        leaf width 16, bottom arity  2: ratio: geomean 0.938 (min 0.812, max 1.056) over 25; gpudpf not slower in 18
        leaf width 16, bottom arity  4: ratio: geomean 0.936 (min 0.809, max 1.062) over 25; gpudpf not slower in 19
-       leaf width 16, bottom arity 16: ratio: geomean 0.939 (min 0.836, max 1.043) over 25; gpudpf not slower in 21
+       leaf width 16, bottom arity 16: ratio: geomean 0.948 (min 0.836, max 1.075) over 35; gpudpf not slower in 27
        gpudpf not slower: (2, 64, 24) [2 4x7 | A=16] ratio 0.809
        gpudpf not slower: (2, 64, 20) [2 4x5 | A=16] ratio 0.809
        gpudpf not slower: (2, 64, 24) [2x15 | A=16] ratio 0.812
@@ -48,43 +48,43 @@ B200: GPU baseline (gpudpf: GPU-DPF breadth-first, half-tree construction) vs th
        gpudpf not slower: (2, 128, 24) [2x18 | A=1] ratio 0.837
        gpudpf not slower: (2, 128, 23) [2x17 | A=1] ratio 0.839
        gpudpf not slower: (2, 128, 24) [4 16x3 | A=16] ratio 0.842
+       gpudpf not slower: (2, 128, 24) [4x8 2x2 | A=1] ratio 0.846
        gpudpf not slower: (2, 128, 22) [2x16 | A=1] ratio 0.846
        gpudpf not slower: (2, 64, 20) [8 16x2 | A=16] ratio 0.851
-       gpudpf not slower: (4, 16, 24) [2x17 | A=16] ratio 0.852
 
 3. Best shape per cell, compute only (DPF stage, ms)
      (c,t,logN)=(2, 64, 20): half-tree      16.5 [4x6 | A=8] | gpudpf      16.1 [4x6 | A=8] | 0.973
-     (c,t,logN)=(2, 64, 21): half-tree      30.7 [2 4x6 | A=8] | gpudpf      29.1 [2 4x6 | A=8] | 0.946
+     (c,t,logN)=(2, 64, 21): half-tree      30.4 [8x3 4x2 | A=8] | gpudpf      28.6 [8x3 4x2 | A=8] | 0.941
      (c,t,logN)=(2, 64, 22): half-tree      59.0 [4x7 | A=8] | gpudpf      55.4 [4x7 | A=8] | 0.939
-     (c,t,logN)=(2, 64, 23): half-tree     110.2 [2 4x7 | A=8] | gpudpf     105.1 [2 4x7 | A=8] | 0.954
-     (c,t,logN)=(2, 64, 24): half-tree     225.5 [4x8 | A=8] | gpudpf     202.2 [4x8 | A=8] | 0.897
-     (c,t,logN)=(2, 128, 20): half-tree      31.6 [2 4x5 | A=8] | gpudpf      31.7 [2 4x5 | A=8] | 1.002
+     (c,t,logN)=(2, 64, 23): half-tree     110.2 [2 4x7 | A=8] | gpudpf     103.9 [8x3 4x3 | A=8] | 0.943
+     (c,t,logN)=(2, 64, 24): half-tree     223.7 [2 8x3 4x3 | A=8] | gpudpf     200.9 [2 8x3 4x3 | A=8] | 0.898
+     (c,t,logN)=(2, 128, 20): half-tree      31.5 [4 8 4x3 | A=8] | gpudpf      31.5 [4 8 4x3 | A=8] | 0.999
      (c,t,logN)=(2, 128, 21): half-tree      58.5 [4x6 | A=8] | gpudpf      56.4 [4x6 | A=8] | 0.963
      (c,t,logN)=(2, 128, 22): half-tree     111.5 [2 4x6 | A=8] | gpudpf     104.6 [2 4x6 | A=8] | 0.938
      (c,t,logN)=(2, 128, 23): half-tree     216.3 [4x7 | A=8] | gpudpf     198.6 [4x7 | A=8] | 0.918
      (c,t,logN)=(2, 128, 24): half-tree     425.9 [2 4x7 | A=8] | gpudpf     381.9 [2 4x7 | A=8] | 0.896
-     (c,t,logN)=(4, 16, 20): half-tree      22.9 [4 16x3 | A=8] | gpudpf      23.5 [4 16x3 | A=8] | 1.025
+     (c,t,logN)=(4, 16, 20): half-tree      22.5 [8x2 16x2 | A=8] | gpudpf      23.0 [8x2 16x2 | A=8] | 1.024
      (c,t,logN)=(4, 16, 21): half-tree      41.4 [2 4x7 | A=8] | gpudpf      41.6 [2 4x7 | A=8] | 1.004
      (c,t,logN)=(4, 16, 22): half-tree      76.6 [4x8 | A=8] | gpudpf      77.9 [4x8 | A=8] | 1.016
-     (c,t,logN)=(4, 16, 23): half-tree     153.1 [2 16x4 | A=8] | gpudpf     145.7 [2 4x8 | A=8] | 0.952
+     (c,t,logN)=(4, 16, 23): half-tree     151.7 [16 32 16x2 | A=8] | gpudpf     145.7 [2 4x8 | A=8] | 0.961
      (c,t,logN)=(4, 16, 24): half-tree     283.7 [4 16x4 | A=8] | gpudpf     271.1 [4x9 | A=8] | 0.956
      (c,t,logN)=(8, 4, 20): half-tree      51.3 [16x4 | A=8] | gpudpf      51.6 [16x4 | A=8] | 1.005
      (c,t,logN)=(8, 4, 21): half-tree      88.3 [2 16x4 | A=8] | gpudpf      88.4 [2 16x4 | A=8] | 1.001
-     (c,t,logN)=(8, 4, 22): half-tree     156.4 [4 16x4 | A=8] | gpudpf     165.8 [4 16x4 | A=8] | 1.060
+     (c,t,logN)=(8, 4, 22): half-tree     155.6 [2 8x3 16x2 | A=8] | gpudpf     156.9 [2 8x3 16x2 | A=8] | 1.009
      (c,t,logN)=(8, 4, 23): half-tree     292.0 [2 4x9 | A=8] | gpudpf     302.1 [2 4x9 | A=8] | 1.034
-     (c,t,logN)=(8, 4, 24): half-tree     558.3 [4x10 | A=8] | gpudpf     577.9 [4x10 | A=8] | 1.035
+     (c,t,logN)=(8, 4, 24): half-tree     524.3 [4 8x4 4x3 | A=8] | gpudpf     534.8 [4 8x4 4x3 | A=8] | 1.020
      (c,t,logN)=(8, 8, 20): half-tree      64.1 [8 16x3 | A=8] | gpudpf      64.0 [8 16x3 | A=8] | 0.999
      (c,t,logN)=(8, 8, 21): half-tree     115.2 [4x8 | A=8] | gpudpf     117.7 [16x4 | A=8] | 1.021
-     (c,t,logN)=(8, 8, 22): half-tree     209.8 [2 16x4 | A=8] | gpudpf     210.6 [2 16x4 | A=8] | 1.004
-     (c,t,logN)=(8, 8, 23): half-tree     406.9 [4 16x4 | A=8] | gpudpf     390.4 [4x9 | A=8] | 0.960
+     (c,t,logN)=(8, 8, 22): half-tree     208.7 [2 4x4 16x2 | A=8] | gpudpf     210.6 [2 16x4 | A=8] | 1.009
+     (c,t,logN)=(8, 8, 23): half-tree     404.7 [2x10 16x2 | A=8] | gpudpf     390.4 [4x9 | A=8] | 0.965
      (c,t,logN)=(8, 8, 24): half-tree     757.1 [2 4x9 | A=8] | gpudpf     753.2 [2 4x9 | A=8] | 0.995
-     ratio: geomean 0.979 (min 0.896, max 1.060) over 25; gpudpf not slower in 14; geomean ms half-tree 113.7, gpudpf 111.3
+     ratio: geomean 0.976 (min 0.896, max 1.034) over 25; gpudpf not slower in 15; geomean ms half-tree 113.1, gpudpf 110.4
 
 4. With the network (DPF + fastest SM-only NTT; each side's best measured shape per network), ms geomean over the cells
      network                  |  serial: half-tree    gpudpf  ratio |  co-scheduled: half-tree    gpudpf  ratio | gpudpf not slower (serial / co-scheduled)
-     alpha = 500 us (paper)   |              121.2     119.1  0.983 |                    115.4     112.9  0.979 | 13 / 14 of 25
-     40 Gbps (paper)          |              120.7     118.4  0.981 |                    115.4     112.9  0.979 | 14 / 14 of 25
-     400 Mbps (paper)         |              328.0     324.2  0.988 |                    233.0     232.4  0.998 | 17 / 17 of 25
-     0.5 ms + 40 Gbps         |              126.8     124.5  0.982 |                    115.4     112.9  0.979 | 14 / 14 of 25
-     20 ms + 4 Gbps           |              324.9     324.6  0.999 |                    220.0     218.9  0.995 | 12 / 21 of 25
-     50 ms + 400 Mbps         |              838.7     839.1  1.000 |                    666.1     667.3  1.002 | 13 / 24 of 25
+     alpha = 500 us (paper)   |              120.4     118.0  0.980 |                    114.8     112.1  0.976 | 14 / 15 of 25
+     40 Gbps (paper)          |              120.3     117.7  0.978 |                    114.8     112.1  0.976 | 14 / 15 of 25
+     400 Mbps (paper)         |              327.0     323.3  0.989 |                    230.1     230.0  0.999 | 17 / 16 of 25
+     0.5 ms + 40 Gbps         |              126.2     123.6  0.979 |                    114.8     112.1  0.976 | 14 / 15 of 25
+     20 ms + 4 Gbps           |              322.5     321.4  0.997 |                    216.3     214.2  0.990 | 14 / 21 of 25
+     50 ms + 400 Mbps         |              834.9     834.6  1.000 |                    656.6     656.9  1.001 | 13 / 24 of 25

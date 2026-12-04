@@ -1,0 +1,1 @@
+gpu,rounds,t,logN,leaves,nodes,g_elems,hash_ms,level_ms,sum_ms,scatter_ms,kernel_ms,prf_Gblocks_s,prf_modp_Gblocks_s,memory_GB_s,fingerprint,status

@@ -1,0 +1,4 @@
+gpu: NVIDIA B200  arch sm_100  repo d57ce23ce38ad07ece73a2f94a1cbf5477a105aa
+index, name, driver_version, memory.total [MiB], memory.used [MiB], utilization.gpu [%]
+0, NVIDIA B200, 620.70.06, 183359 MiB, 0 MiB, 0 %
+pid, used_gpu_memory [MiB]
