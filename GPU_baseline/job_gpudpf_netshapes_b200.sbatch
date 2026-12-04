@@ -4,8 +4,10 @@
 # inputs, equal fingerprints required; then the comparison report.  Rows are appended to the sweep's csvs (measured rows
 # are skipped).  The plan is recomputed after each round until it is empty (at most 4 rounds).
 #   sbatch GPU_baseline/job_gpudpf_netshapes_b200.sbatch
-# Deliverables: GPU_baseline/results_b200/{gpudpf_radix_b200.csv, halftree_radix_b200.csv, baseline_compare_b200.txt}
-# and this job's .out ("NETSHAPES_DONE", "plan left: 0").
+# Before that: the baseline's kernels with the PRF's round count changed (gpudpf/run_rounds_sweep.sh): does a kernel's time
+# follow the PRF's work (bound by the computation) or not (bound by the memory).
+# Deliverables: GPU_baseline/results_b200/{gpudpf_rounds_b200.csv, .txt, .out, gpudpf_radix_b200.csv,
+# halftree_radix_b200.csv, baseline_compare_b200.txt} and this job's .out ("ROUNDS_DONE", "NETSHAPES_DONE", "plan left: 0").
 #SBATCH -p b200-batch
 #SBATCH -N 1
 #SBATCH --gres=gpu:b200:1
@@ -22,6 +24,9 @@ echo "job=${SLURM_JOB_ID:-} node=${SLURM_JOB_NODELIST:-}"; hostname; date -Is
 echo "commit: $(git -C "$HERE" rev-parse HEAD)  branch: $(git -C "$HERE" rev-parse --abbrev-ref HEAD)"
 echo "---- NODE-LEVEL co-tenancy BEFORE ----"; squeue -w "$(hostname -s)" -o "%.10i %.14u %.24j %.8T %.4C %b" 2>&1; echo "loadavg: $(cat /proc/loadavg)"
 nvidia-smi --query-gpu=index,name,driver_version,memory.total,memory.used,utilization.gpu --format=csv; nvidia-smi --query-compute-apps=pid,used_memory --format=csv
+echo "################ 1. round-count sweep of the baseline's kernels ################"
+./gpudpf/run_rounds_sweep.sh b200 0 || echo "rounds step failed"
+echo "################ 2. network-chosen shapes ################"
 PLAN="$ROOT/PIM/tools/contention/baseline_compare.py"
 for round in 1 2 3 4; do
   SH="$(python3 "$PLAN" b200 --plan)" || { echo "plan failed"; exit 1; }

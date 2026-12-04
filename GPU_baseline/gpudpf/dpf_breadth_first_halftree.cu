@@ -48,6 +48,9 @@ static const uint64_t PCG_OUT_DOMAIN = 0x6f75745f68617368ULL;  // "out_hash": no
 	a += b,  d ^= a,  d = ROTL_CHA(d, 8),	\
 	c += d,  b ^= c,  b = ROTL_CHA(b, 7))
 
+#ifndef CHACHA_ROUNDS
+#define CHACHA_ROUNDS 8
+#endif
 __host__ __device__ uint128_t_gpu chacha8_gpu(uint128_t_gpu seed, uint32_t pos, uint64_t nonce)
 {
 
@@ -77,8 +80,8 @@ __host__ __device__ uint128_t_gpu chacha8_gpu(uint128_t_gpu seed, uint32_t pos, 
 
   for (i = 0; i < 16; ++i)
     x[i] = in[i];
-  // 4 loops × 2 rounds/loop = 8 rounds
-  for (i = 0; i < 8; i += 2) {
+  // 4 loops × 2 rounds/loop = 8 rounds (CHACHA_ROUNDS: only run_rounds_sweep.sh builds with another value)
+  for (i = 0; i < CHACHA_ROUNDS; i += 2) {
     // Odd round
     QR_CHA(x[0], x[4], x[ 8], x[12]); // column 0
     QR_CHA(x[1], x[5], x[ 9], x[13]); // column 1
