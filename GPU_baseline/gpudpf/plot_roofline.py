@@ -60,9 +60,15 @@ for s in ("top", "right"): ax.spines[s].set_visible(False)
 ax.tick_params(length=0)
 ax.set_xlabel("Operation intensity (ChaCha8 blocks per byte moved)")
 ax.set_ylabel("Throughput (G ChaCha8 blocks/s)")
-side = {"memory" if max(p[i][0] for p in XY) * BW < (PH, PC, 3 / (1 / PH + 2 / PC))[i] else "compute" for i in range(3)}   # the roof above each stage
-ax.set_title(f"{gpu}: every stage of the GPU baseline's DPF sits under the {side.pop()} roof" if len(side) == 1 else f"{gpu}: the GPU baseline's DPF stages against the measured roofs",
-             fontsize=10, color=INK, loc="left", pad=22)
+# where each stage sits: within 1.25x of its ridge (compute roof / memory roof) = at the ridge, else under the roof on its side
+def where(i):
+    r = max(p[i][0] for p in XY) * BW / (PH, PC, 3 / (1 / PH + 2 / PC))[i]
+    return "at the ridge" if 0.8 < r < 1.25 else "under the memory roof" if r < 1 else "under the compute roof"
+W = [where(i) for i in range(3)]; G = {}
+for (name, _, _), w in zip(ST, W): G.setdefault(w, []).append(name.lower().replace("dpf", "DPF"))
+ttl = (f"every stage of the GPU baseline's DPF sits {W[0]}" if len(G) == 1 else
+       "; ".join(" and ".join(v) + " " + w for w, v in G.items()))
+ax.set_title(f"{gpu}: {ttl}", fontsize=10 if len(G) == 1 else 9.2, color=INK, loc="left", pad=22)
 ax.text(0, 1.035, "Roofs and points measured on this GPU; kernel-only time; one block of t² DPFs, 2²⁸ leaves, tree depth 16–24",
         transform=ax.transAxes, fontsize=7.6, color=INK2, ha="left", va="bottom")
 leg = ax.legend(loc="lower right", frameon=False, fontsize=8, handletextpad=0.3, borderaxespad=0.6)
