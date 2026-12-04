@@ -1,0 +1,49 @@
+ESTIMATE, not a measurement: A100 80 GB (HBM2e), DPF stage, one SPU per bank at 1 GHz; GPU side interpolated from the measured L40S and B200 (see the script's header for the method and the assumptions)
+
+measured roofs: L40S 732 GB/s, 79.2 G ChaCha8 blocks/s; B200 7393 GB/s, 69.1.  assumed for the A100: 1848 GB/s (2048 nominal x 0.902 (B200's share of its nominal 8192))
+simulated SPU window (16 subtrees of 2^12 leaves per SPU, SPU alone): L40S 5,888,582 CK x 0.444 ns = 2.615 ms, 384 SPUs, 9.6 G leaves/s; A100 4,267,961 CK x 0.625 ns = 2.667 ms, 1280 SPUs, 31.4 G leaves/s; B200 5,301,299 CK x 0.5 ns = 2.651 ms, 4096 SPUs, 101.3 G leaves/s
+
+DPF stage over the 22 cells measured on both GPUs, geomean: GPU baseline ms | SPU ms | GPU / SPU (min - max)
+  L40S (measured GPU, simulated SPU)                         |    541.0 |  245.35 |  2.20x (2.00 - 2.60)
+  A100 estimate, ChaCha8 rate = L40S's x SMs x clock / 2 (half the integer lanes per SM) (16.9 G blocks/s) |    701.9 |   75.17 |  9.34x (8.19 - 13.42)
+  A100 estimate, ChaCha8 rate = L40S's x SMs x clock (33.7 G blocks/s) |    423.0 |   75.17 |  5.63x (4.81 - 8.29)
+  A100 estimate, ChaCha8 rate = B200's (upper bound) (69.1 G blocks/s) |    286.7 |   75.17 |  3.81x (3.23 - 5.70)
+  B200 (measured GPU, simulated SPU)                         |    212.1 |   23.31 |  9.10x (6.70 - 17.46)
+
+A100 estimate per cell (ChaCha8 rate = L40S's x SMs x clock): GPU ms (kernels, of which bound by memory | outside the kernels) | SPU ms | GPU / SPU
+  (c,t,logN)=(2, 64, 20)  :     86.1 (    82.8,  27% |    3.3) |   17.17 |  5.02x
+  (c,t,logN)=(2, 64, 21)  :    169.8 (   164.7,  27% |    5.2) |   34.18 |  4.97x
+  (c,t,logN)=(2, 64, 22)  :    335.0 (   327.0,  28% |    8.0) |   68.35 |  4.90x
+  (c,t,logN)=(2, 64, 23)  :    666.1 (   650.8,  28% |   15.3) |  136.71 |  4.87x
+  (c,t,logN)=(2, 128, 20) :    169.6 (   163.0,  27% |    6.7) |   34.18 |  4.96x
+  (c,t,logN)=(2, 128, 21) :    331.2 (   322.4,  28% |    8.8) |   68.35 |  4.84x
+  (c,t,logN)=(2, 128, 22) :    657.2 (   643.7,  28% |   13.5) |  136.71 |  4.81x
+  (c,t,logN)=(4, 16, 20)  :     96.4 (    86.4,  24% |   10.0) |   17.17 |  5.62x
+  (c,t,logN)=(4, 16, 21)  :    183.9 (   167.9,  25% |   16.0) |   34.18 |  5.38x
+  (c,t,logN)=(4, 16, 22)  :    357.3 (   329.3,  26% |   28.0) |   68.35 |  5.23x
+  (c,t,logN)=(4, 16, 23)  :    701.9 (   650.7,  27% |   51.2) |  136.71 |  5.13x
+  (c,t,logN)=(4, 16, 24)  :   1397.5 (  1294.5,  27% |  103.0) |  273.25 |  5.11x
+  (c,t,logN)=(8, 4, 20)   :    142.4 (   106.2,  17% |   36.2) |   17.17 |  8.29x
+  (c,t,logN)=(8, 4, 21)   :    248.9 (   187.2,  21% |   61.7) |   34.18 |  7.28x
+  (c,t,logN)=(8, 4, 22)   :    456.9 (   355.0,  24% |  101.9) |   68.35 |  6.68x
+  (c,t,logN)=(8, 4, 23)   :    870.4 (   681.6,  26% |  188.8) |  136.71 |  6.37x
+  (c,t,logN)=(8, 4, 24)   :   1724.6 (  1322.1,  26% |  402.5) |  273.25 |  6.31x
+  (c,t,logN)=(8, 8, 20)   :    224.1 (   186.1,  21% |   38.0) |   34.18 |  6.56x
+  (c,t,logN)=(8, 8, 21)   :    412.2 (   348.6,  23% |   63.6) |   68.35 |  6.03x
+  (c,t,logN)=(8, 8, 22)   :    781.2 (   673.5,  25% |  107.7) |  136.71 |  5.71x
+  (c,t,logN)=(8, 8, 23)   :   1519.0 (  1318.3,  26% |  200.7) |  273.25 |  5.56x
+  (c,t,logN)=(8, 8, 24)   :   3010.3 (  2604.7,  27% |  405.6) |  546.33 |  5.51x
+
+Tree shapes, the same shape on both sides (arity m on every level but a fix-up level on top, leaf width A); DPF stage, geomean over the cells measured on both GPUs
+  binary row: the baseline program (as above); other rows: the baseline's arity / wide-leaf variants (gpudpf_radix)
+  per-stage rule against the per-kernel rule on the binary tree (baseline program, both rules): 1.016x (22 cells)
+  A100 GPU: estimate with the three ChaCha8 rates above, slowest .. fastest GPU, [middle = the second]; 'with network' = max(DPF, 0.5 ms x (levels + 2)) on both sides, no NTT lane
+  shape           | L40S: GPU ms  SPU ms   GPU / SPU (min - max)      with network | target: GPU ms               SPU ms   GPU / SPU                               with network [middle]
+  binary, A = 1   |        541.0  245.35    2.20x (2.00 -  2.60), 22 cells    2.20x |           701.9 ..  286.7    75.17    9.34x ..  3.81x [ 5.63x, 4.81 -  8.29]    5.63x (0 cells bound by the network)
+  binary, A = 16  |        169.4   34.25    4.94x (2.96 - 10.06), 22 cells    4.93x |           503.7 ..  131.3    11.57   43.55x .. 11.35x [21.78x, 12.98 - 53.25]   17.42x (8 cells bound by the network)
+  4-ary, A = 1    |        480.8  157.75    3.05x (2.59 -  4.13), 20 cells    3.05x |           741.7 ..  248.2    48.54   15.28x ..  5.11x [ 7.85x, 6.00 - 13.84]    7.85x (0 cells bound by the network)
+  4-ary, A = 8    |        164.0   32.18    5.10x (3.36 -  9.29), 22 cells    5.10x |           403.0 ..  108.5    10.90   36.98x ..  9.96x [18.51x, 10.60 - 47.38]   16.99x (6 cells bound by the network)
+  4-ary, A = 16   |        149.8   29.33    5.11x (3.18 - 10.11), 22 cells    5.11x |           477.4 ..  123.0     9.98   47.84x .. 12.33x [23.92x, 14.63 - 53.71]   21.72x (4 cells bound by the network)
+  16-ary, A = 16  |        151.0   29.24    5.16x (3.40 -  9.48), 22 cells    5.16x |           476.4 ..  122.0     9.96   47.84x .. 12.26x [23.92x, 15.05 - 49.31]   23.23x (3 cells bound by the network)
+  each side's best of the six shapes (DPF stage): L40S 5.03x (3.19 - 9.48); A100 estimate [middle] 20.21x (11.61 - 49.31); 22 cells
+  SPU windows of the wide-leaf and m-ary shapes: the per-op cycle counts are the generator's formula (gen_dpf_tree_trace.py --radix / --leaf-a), not RTL.

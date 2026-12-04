@@ -1,6 +1,6 @@
 ESTIMATE, not a measurement: RTX PRO 6000 (96 GB GDDR7), DPF stage, one SPU per bank at 1 GHz; GPU side interpolated from the measured L40S and B200 (see the script's header for the method and the assumptions)
 
-measured roofs: L40S 732 GB/s, 79.2 G ChaCha8 blocks/s; B200 7393 GB/s, 69.1.  assumed for the PRO 6000: 1518 GB/s (1792 nominal x 0.847)
+measured roofs: L40S 732 GB/s, 79.2 G ChaCha8 blocks/s; B200 7393 GB/s, 69.1.  assumed for the PRO 6000: 1518 GB/s (1792 nominal x 0.847 (L40S's share of its nominal 864))
 simulated SPU window (16 subtrees of 2^12 leaves per SPU, SPU alone): L40S 5,888,582 CK x 0.444 ns = 2.615 ms, 384 SPUs, 9.6 G leaves/s; PRO 6000 4,599,675 CK x 0.571 ns = 2.626 ms, 1024 SPUs, 25.6 G leaves/s; B200 5,301,299 CK x 0.5 ns = 2.651 ms, 4096 SPUs, 101.3 G leaves/s
 
 DPF stage over the 22 cells measured on both GPUs, geomean: GPU baseline ms | SPU ms | GPU / SPU (min - max)
@@ -37,8 +37,8 @@ PRO 6000 estimate per cell (ChaCha8 rate = L40S's): GPU ms (kernels, of which bo
 Tree shapes, the same shape on both sides (arity m on every level but a fix-up level on top, leaf width A); DPF stage, geomean over the cells measured on both GPUs
   binary row: the baseline program (as above); other rows: the baseline's arity / wide-leaf variants (gpudpf_radix)
   per-stage rule against the per-kernel rule on the binary tree (baseline program, both rules): 0.949x (22 cells)
-  PRO 6000 GPU: estimate with the ChaCha8 rate = B200's .. L40S's x 188/142, [middle = L40S's]; 'with network' = max(DPF, 0.5 ms x (levels + 2)) on both sides, no NTT lane
-  shape           | L40S: GPU ms  SPU ms   GPU / SPU (min - max)      with network | PRO 6000: GPU ms             SPU ms   GPU / SPU                               with network [middle]
+  PRO 6000 GPU: estimate with the three ChaCha8 rates above, slowest .. fastest GPU, [middle = the second]; 'with network' = max(DPF, 0.5 ms x (levels + 2)) on both sides, no NTT lane
+  shape           | L40S: GPU ms  SPU ms   GPU / SPU (min - max)      with network | target: GPU ms               SPU ms   GPU / SPU                               with network [middle]
   binary, A = 1   |        541.0  245.35    2.20x (2.00 -  2.60), 22 cells    2.20x |           315.9 ..  286.6    92.38    3.42x ..  3.10x [ 3.27x, 2.83 -  4.55]    3.27x (0 cells bound by the network)
   binary, A = 16  |        169.4   34.25    4.94x (2.96 - 10.06), 22 cells    4.93x |           134.7 ..   93.9    13.37   10.07x ..  7.02x [ 8.75x, 5.44 - 19.68]    7.38x (7 cells bound by the network)
   4-ary, A = 1    |        480.8  157.75    3.05x (2.59 -  4.13), 20 cells    3.05x |           275.2 ..  234.3    59.55    4.62x ..  3.93x [ 4.29x, 3.60 -  5.97]    4.29x (0 cells bound by the network)
