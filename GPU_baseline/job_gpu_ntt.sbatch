@@ -17,7 +17,8 @@
 #SBATCH -J pcg-gpu-ntt
 #SBATCH -o GPU_baseline/job_gpu_ntt_%j.out
 set -u
-ROOT="${SLURM_SUBMIT_DIR:-$PWD}"; HERE="$ROOT/GPU_baseline"; cd "$HERE"; T0=$(date +%s); TAG="${TAG:-a100}"
+ROOT="${SLURM_SUBMIT_DIR:-$PWD}"; HERE="$ROOT/GPU_baseline"; [ -d "$HERE/gpudpf" ] || { echo "submit from the repository root"; exit 1; }
+cd "$HERE"; T0=$(date +%s); TAG="${TAG:-a100}"
 # compiler: NVCC if exported, else the cluster's cuda module (CUDA_MODULE, default "cuda"), else nvcc on the PATH
 if [ -z "${NVCC:-}" ]; then
   type module >/dev/null 2>&1 || { [ -f /etc/profile.d/modules.sh ] && . /etc/profile.d/modules.sh; } || true

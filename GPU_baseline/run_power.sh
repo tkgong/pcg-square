@@ -2,7 +2,8 @@
 # GPU board power per phase on one idle GPU (L40S or B200), for the system-energy estimate (reviewer D):
 #   idle (no process), idle (CUDA context held), the DPF phase per (c,t) at logN 22 (dpf_real_bench: expand +
 #   conversion, one block), the GPU-NTT merge poly-mul (baseline NTT) and the four-step SM lane f4g_sm (PCG^2's
-#   NTT on B200) at logN 20/22/24 x batch 4/16/64.
+#   NTT on B200) at logN 20/22/24 x batch 4/16/64, and the DPF phase of the current GPU baseline (gpudpf_baseline,
+#   one block per (c,t) at logN 22).  TAG=<name> overrides the result directory's tag (default: from the GPU's name).
 # Two independent readings per phase: (1) nvidia-smi samples power.draw (1 s average) and, where the driver has
 # it, power.draw.instant every 100 ms for the whole session -> mean over [start+1 s, end-0.5 s]; (2) the NVML
 # cumulative energy counter (nvmlDeviceGetTotalEnergyConsumption, mJ) read before/after each phase when pynvml
@@ -17,7 +18,7 @@ GPUNTT_INC="${GPUNTT_INC:-$HOME/.local/include/GPUNTT-1.0}"
 GPUNTT_LIB="${GPUNTT_LIB:-$HOME/.local/lib}"
 ls "$GPUNTT_LIB"/libntt-1.0.* >/dev/null 2>&1 || GPUNTT_LIB=$(dirname "$(find "$HOME" -maxdepth 6 -name 'libntt-1.0.*' 2>/dev/null | head -1)")
 NAME=$(nvidia-smi --query-gpu=name --format=csv,noheader -i "$GPU" | head -1)
-case "$NAME" in *B200*) TAG=b200;; *L40S*) TAG=l40s;; *) TAG=$(echo "$NAME" | tr -c 'A-Za-z0-9\n' '_' | tr 'A-Z' 'a-z');; esac
+if [ -z "${TAG:-}" ]; then case "$NAME" in *B200*) TAG=b200;; *L40S*) TAG=l40s;; *) TAG=$(echo "$NAME" | tr -c 'A-Za-z0-9\n' '_' | tr 'A-Z' 'a-z');; esac; fi
 OUT="${OUT:-$HERE/results_${TAG}/power}"
 mkdir -p "$OUT" "$HERE/bin" "$HERE/fused4/bin"
 CAP=$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader -i "$GPU" | head -1 | tr -d ' .'); ARCH="sm_${CAP}"
@@ -61,6 +62,17 @@ for ct in 8:4 4:16 8:8 2:64 2:128; do
   it=$(python3 -c "import math; print(max(3, math.ceil($SECS*1000/$ms)))")
   phase "dpf_c${c}t${t}" "logN 22 n=$n B=$B $it iters" env PCG_RTT_US=0 "$DP" --n $n --B $B --t $t --iters $it
 done
+# the GPU baseline of the DPF stage (gpudpf_baseline, GPU-DPF modified to the half-tree DPF), one block per (c,t) at logN 22
+GD="$HERE/gpudpf/bin/gpudpf_baseline_$ARCH"; mkdir -p "$HERE/gpudpf/bin"
+[ -x "$GD" ] || "$NVCC" -O3 -std=c++17 -arch=$ARCH -I"$HERE/gpudpf" "$HERE/gpudpf/gpudpf_baseline.cu" -o "$GD" 2> "$OUT/gpudpf_build.log" || echo "gpudpf_baseline build failed (see gpudpf_build.log)"
+if [ -x "$GD" ]; then for ct in 8:4 4:16 8:8 2:64 2:128; do
+  c=${ct%%:*}; t=${ct##*:}
+  "$GD" --c 1 --t $t --logN 22 --iters 2 > "$OUT/gpudpf_c${c}t${t}_probe.log" 2>&1
+  ms=$(grep '^RESULT' "$OUT/gpudpf_c${c}t${t}_probe.log" | grep -oP '(?<= mean_total=)[0-9.]+' | head -1)
+  [ -n "$ms" ] || { echo "  [gpudpf_c${c}t${t}] skipped: $(grep -o 'STATUS=[A-Z_]*' "$OUT/gpudpf_c${c}t${t}_probe.log" | head -1)"; continue; }
+  it=$(python3 -c "import math; print(max(3, math.ceil($SECS*1000/$ms)))")
+  phase "gpudpf_c${c}t${t}" "GPU baseline DPF, one block, logN 22, $it iters" "$GD" --c 1 --t $t --logN 22 --iters $it
+done; fi
 for what in merge f4g_sm; do for lg in 20 22 24; do for b in 4 16 64; do
   phase "ntt_${what}_lg${lg}_b${b}" "$what poly-mul" "$NP" --what $what --logN $lg --batch $b --secs "$SECS"
 done; done; done
