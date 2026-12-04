@@ -125,6 +125,52 @@ for k in cells:
     v = BEST[k].values(); bl.append(min(x[3] for x in v) / min(x[2] for x in v)); bp.append(min(x[0] for x in v) / min(x[1] for x in v))
 L.append(f"  each side's best of the six shapes (DPF stage): L40S {gm(bl):.2f}x ({min(bl):.2f} - {max(bl):.2f}); {TN} estimate [middle] {gm(bp):.2f}x ({min(bp):.2f} - {max(bp):.2f}); {len(bl)} cells")
 L.append("  SPU windows of the wide-leaf and m-ary shapes: the per-op cycle counts are the generator's formula (gen_dpf_tree_trace.py --radix / --leaf-a), not RTL.")
+
+# ---- end to end (aim_ext.py's rule): baseline = max(GPU DPF + SM-only NTT, network), PCG^2 = max(SPU x slowdown, NTT x slowdown, network) --------
+# The target has no NTT measurement and no co-simulation: its NTT (the baseline's and the SM lane of PCG^2, with the co-run
+# slowdowns) is taken from a measured GPU's cell, as it is or scaled; the cases bracket it.
+import glob, io, json, contextlib
+sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, "e2e"))
+with contextlib.redirect_stdout(io.StringIO()):
+    from lanes import alpha_bw
+    from fig8 import BETA
+PER_MUL = ("merge", "cheddar", "f4c_full"); PER_OUT = ("ole", "ole_t", "olep", "olepb", "tpf", "tptf", "tpcf", "mpf", "strmf")
+def sm_ntt(org):
+    t = {}
+    for p_ in sorted(glob.glob(os.path.join(GB, f"results_{org}", f"cheddar_bigN_{org}*.csv"))):
+        for r in csv.DictReader(l for l in open(p_) if not l.startswith("#")):
+            d = r.get("design")
+            if d not in PER_MUL + PER_OUT or r.get("mismatches") != "0": continue
+            k = (int(r["logN"]), int(r["batch"])); v = float(r["ms_per_poly"]) * k[1] * (2 if d in PER_MUL else 1); t[k] = min(t.get(k, 1e30), v)
+    return t
+def winrows(d, org): return {(r["c"], r["t"], r["logN"]): r for r in json.load(open(os.path.join(W, d, "e2e.json"))) if r["org"] == org and r["design"] == "olepb" and r["tier"] == "fast"}
+NTTG = {"l40s": sm_ntt("l40s"), "b200": sm_ntt("b200")}
+TIERS = (("500us", "alpha = 500 us"), ("fast", "40 Gbps"), ("slow", "400 Mbps"))
+def nic(k, lv, tier): return (lv + 2) * (0.5 if tier == "500us" else alpha_bw(k[0], k[1], BETA[tier]))
+NCASE = {"pro6000": [("NTT as on L40S", "l40s", 1.0), ("NTT as on B200", "b200", 1.0)],
+         "a100": [(f"NTT = L40S's x {1 / A100_F:.2f} (SMs x clock)", "l40s", 1 / A100_F), ("NTT as on L40S", "l40s", 1.0), ("NTT as on B200", "b200", 1.0)]}[GPU_ARG]
+def e2e(ks, gdpf, spums, lv, src, sc, wd, tier):
+    """per cell: baseline / PCG^2, and whether the NTT lane or the network bounds PCG^2"""
+    Wn = winrows(wd, src); out = []
+    for k, g, s_, v in zip(ks, gdpf, spums, lv):
+        r = Wn[k]; nk = nic(k, v, tier); ntt = sc * r["ntt_ms"] * r["ntt_slow"]; spu_ = s_ * r["spu_slow"]
+        out.append((max(g + sc * NTTG[src][(k[2], k[0] ** 2)], nk) / max(spu_, ntt, nk), ntt >= max(spu_, nk), nk >= max(spu_, ntt)))
+    return out
+L += ["", "End to end (aim_ext.py's rule: baseline = max(GPU DPF + fastest SM-only NTT, network), PCG^2 = max(SPU lane x slowdown, NTT lane x slowdown, network)), geomean over the cells",
+      f"  the {TN} has no NTT measurement and no co-simulation: its NTT (baseline NTT, SM lane, both co-run slowdowns) is a measured GPU's, as it is or scaled",
+      "  check, measured GPUs with this code (aim_ext_gpudpf.txt: L40S 2.22 / 2.22 / 1.92, 22 cells; B200 8.22 / 8.83 / 3.00 over its 25 cells):"]
+for org, m, BX in (("l40s", "L40S", BL), ("b200", "B200", BB)):
+    ks = [k for k in cells if k in winrows("win30_aimext", org)]; lv = [k[2] + 1 - int(math.log2(k[1])) for k in ks]
+    L.append(f"    {m}: " + " / ".join(f"{gm([x[0] for x in e2e(ks, [BX[k] for k in ks], [spu(m, '', k) for k in ks], lv, org, 1.0, 'win30_aimext', t_)]):.2f}" for t_, _ in TIERS) + f" ({len(ks)} cells)")
+for name, tag, m, A in [x for x in SH if x[0] in ("binary, A = 1", "4-ary, A = 16")]:
+    ks = [k for k in cells if ((m, A) == (2, 1) or (pick(RL, k, m, A) and pick(RB, k, m, A))) and k in winrows(WDIR[tag], "l40s") and k in winrows(WDIR[tag], "b200")]
+    lv = [k[2] + 1 - int(math.log2(k[1])) if (m, A) == (2, 1) else len(pick(RL, k, m, A)[0]) for k in ks]; sp = [spu(TN, tag, k) for k in ks]
+    L.append(f"  {name}, {len(ks)} cells: alpha = 500 us / 40 Gbps / 400 Mbps (cells of PCG^2 bound by the NTT lane, by the network at alpha = 500 us)")
+    for pn, ph, pc in TG["P"]:
+        g = [gpu_pro(k, ph, pc) if (m, A) == (2, 1) else gpu_pro_sh(k, pick(RL, k, m, A), pick(RB, k, m, A), ph, pc) for k in ks]
+        for nn, src, sc in NCASE:
+            R3 = [e2e(ks, g, sp, lv, src, sc, WDIR[tag], t_) for t_, _ in TIERS]
+            L.append(f"    {pn} ({ph:.1f} G blocks/s); {nn}: " + " / ".join(f"{gm([x[0] for x in r_]):5.2f}x" for r_ in R3) + f"   ({sum(x[1] for x in R3[0])} NTT, {sum(x[2] for x in R3[0])} network)")
 txt = "\n".join(L) + "\n"
 if len(sys.argv) > 1: open(sys.argv[1], "w").write(txt)
 print(txt)

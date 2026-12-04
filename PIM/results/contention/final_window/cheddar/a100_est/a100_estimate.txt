@@ -47,3 +47,29 @@ Tree shapes, the same shape on both sides (arity m on every level but a fix-up l
   16-ary, A = 16  |        151.0   29.24    5.16x (3.40 -  9.48), 22 cells    5.16x |           476.4 ..  122.0     9.96   47.84x .. 12.26x [23.92x, 15.05 - 49.31]   23.23x (3 cells bound by the network)
   each side's best of the six shapes (DPF stage): L40S 5.03x (3.19 - 9.48); A100 estimate [middle] 20.21x (11.61 - 49.31); 22 cells
   SPU windows of the wide-leaf and m-ary shapes: the per-op cycle counts are the generator's formula (gen_dpf_tree_trace.py --radix / --leaf-a), not RTL.
+
+End to end (aim_ext.py's rule: baseline = max(GPU DPF + fastest SM-only NTT, network), PCG^2 = max(SPU lane x slowdown, NTT lane x slowdown, network)), geomean over the cells
+  the A100 has no NTT measurement and no co-simulation: its NTT (baseline NTT, SM lane, both co-run slowdowns) is a measured GPU's, as it is or scaled
+  check, measured GPUs with this code (aim_ext_gpudpf.txt: L40S 2.22 / 2.22 / 1.92, 22 cells; B200 8.22 / 8.83 / 3.00 over its 25 cells):
+    L40S: 2.22 / 2.22 / 1.92 (22 cells)
+    B200: 8.46 / 9.16 / 3.29 (22 cells)
+  binary, A = 1, 22 cells: alpha = 500 us / 40 Gbps / 400 Mbps (cells of PCG^2 bound by the NTT lane, by the network at alpha = 500 us)
+    ChaCha8 rate = L40S's x SMs x clock / 2 (half the integer lanes per SM) (16.9 G blocks/s); NTT = L40S's x 2.35 (SMs x clock):  9.44x /  9.44x /  5.18x   (0 NTT, 0 network)
+    ChaCha8 rate = L40S's x SMs x clock / 2 (half the integer lanes per SM) (16.9 G blocks/s); NTT as on L40S:  9.37x /  9.37x /  5.14x   (0 NTT, 0 network)
+    ChaCha8 rate = L40S's x SMs x clock / 2 (half the integer lanes per SM) (16.9 G blocks/s); NTT as on B200:  9.35x /  9.35x /  5.13x   (0 NTT, 0 network)
+    ChaCha8 rate = L40S's x SMs x clock (33.7 G blocks/s); NTT = L40S's x 2.35 (SMs x clock):  5.73x /  5.73x /  3.42x   (0 NTT, 0 network)
+    ChaCha8 rate = L40S's x SMs x clock (33.7 G blocks/s); NTT as on L40S:  5.67x /  5.67x /  3.38x   (0 NTT, 0 network)
+    ChaCha8 rate = L40S's x SMs x clock (33.7 G blocks/s); NTT as on B200:  5.64x /  5.64x /  3.36x   (0 NTT, 0 network)
+    ChaCha8 rate = B200's (upper bound) (69.1 G blocks/s); NTT = L40S's x 2.35 (SMs x clock):  3.92x /  3.92x /  2.56x   (0 NTT, 0 network)
+    ChaCha8 rate = B200's (upper bound) (69.1 G blocks/s); NTT as on L40S:  3.86x /  3.86x /  2.52x   (0 NTT, 0 network)
+    ChaCha8 rate = B200's (upper bound) (69.1 G blocks/s); NTT as on B200:  3.83x /  3.83x /  2.51x   (0 NTT, 0 network)
+  4-ary, A = 16, 22 cells: alpha = 500 us / 40 Gbps / 400 Mbps (cells of PCG^2 bound by the NTT lane, by the network at alpha = 500 us)
+    ChaCha8 rate = L40S's x SMs x clock / 2 (half the integer lanes per SM) (16.9 G blocks/s); NTT = L40S's x 2.35 (SMs x clock): 32.67x / 34.56x /  9.90x   (10 NTT, 2 network)
+    ChaCha8 rate = L40S's x SMs x clock / 2 (half the integer lanes per SM) (16.9 G blocks/s); NTT as on L40S: 41.87x / 45.45x / 11.84x   (4 NTT, 3 network)
+    ChaCha8 rate = L40S's x SMs x clock / 2 (half the integer lanes per SM) (16.9 G blocks/s); NTT as on B200: 43.15x / 47.44x / 12.13x   (0 NTT, 4 network)
+    ChaCha8 rate = L40S's x SMs x clock (33.7 G blocks/s); NTT = L40S's x 2.35 (SMs x clock): 16.60x / 17.56x /  5.59x   (10 NTT, 2 network)
+    ChaCha8 rate = L40S's x SMs x clock (33.7 G blocks/s); NTT as on L40S: 21.08x / 22.88x /  6.63x   (4 NTT, 3 network)
+    ChaCha8 rate = L40S's x SMs x clock (33.7 G blocks/s); NTT as on B200: 21.65x / 23.80x /  6.77x   (0 NTT, 4 network)
+    ChaCha8 rate = B200's (upper bound) (69.1 G blocks/s); NTT = L40S's x 2.35 (SMs x clock):  8.81x /  9.32x /  3.44x   (10 NTT, 2 network)
+    ChaCha8 rate = B200's (upper bound) (69.1 G blocks/s); NTT as on L40S: 11.01x / 11.94x /  4.02x   (4 NTT, 3 network)
+    ChaCha8 rate = B200's (upper bound) (69.1 G blocks/s); NTT as on B200: 11.23x / 12.35x /  4.08x   (0 NTT, 4 network)
