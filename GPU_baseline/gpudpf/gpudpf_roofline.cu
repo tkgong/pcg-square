@@ -7,6 +7,8 @@
 //                 elements each); the roof is the largest of these
 //       compute : ChaCha8 blocks per second of the baseline's own PRF with no memory traffic (inputs made in registers,
 //                 one 16-B write per thread and 256 blocks): H = chacha8_gpu, and H' + mod p = pcg_convert
+//   --compute                  the device's SM count and resident threads, and the PRF kernels' block rate against the
+//       number of thread blocks launched (saturation of the compute units)
 //   --t T --logN L [--iters I]  one point: one block of t^2 DPFs of 2N/t leaves (gpudpf_baseline.cu's flow, same inputs,
 //       same fingerprint as `gpudpf_baseline --c 1 --t T --logN L`), with the GPU synchronised around every kernel:
 //       kernel-only time per kernel family (level hash, level children, output sums, output scatter); the host side of
@@ -110,23 +112,51 @@ static int roofs(int iters) {
   return 0;
 }
 
+// --compute: are all of the GPU's compute units busy?  The device's SM count and resident-thread capacity, then the PRF
+// kernels of --roofs launched with 1, 2, 4, .. thread blocks of 256 threads (no memory traffic): the block rate must
+// stop growing once every SM is occupied.
+static int compute_use(int iters) {
+  cudaDeviceProp pr; CKC(cudaGetDeviceProperties(&pr, 0));
+  const int TPB = DPF_BREADTH_PARALLEL_THREADS_PER_BLOCK; const long cap = (long)pr.multiProcessorCount * pr.maxThreadsPerMultiProcessor;
+  std::printf("DEVICE name=%s sm_count=%d max_threads_per_sm=%d resident_threads=%ld resident_blocks_of_%d=%ld regs_per_sm=%d clock_khz=%d\n",
+              pr.name, pr.multiProcessorCount, pr.maxThreadsPerMultiProcessor, cap, TPB, cap / TPB, pr.regsPerMultiprocessor, pr.clockRate);
+  const size_t TMAX = (size_t)1 << 24; uint128_t_gpu* a = nullptr; uint64_t* o = nullptr;
+  CKC(cudaMalloc(&a, TMAX * 16)); CKC(cudaMalloc(&o, TMAX * 8));
+  for (size_t nb = 1; nb * TPB <= TMAX; nb *= 2) {
+    const size_t T = nb * TPB; const int K = (int)std::min<size_t>(16384, std::max<size_t>(256, ((size_t)1 << 30) / T));
+    double h = 1e30, hp = 1e30;
+    for (int it = 0; it < iters + 1; ++it) {
+      auto t0 = now(); roof_chacha_kernel<<<(unsigned)nb, TPB>>>(a, K); CKC(cudaGetLastError()); CKC(cudaDeviceSynchronize());
+      auto t1 = now(); roof_convert_kernel<<<(unsigned)nb, TPB>>>(o, K); CKC(cudaGetLastError()); CKC(cudaDeviceSynchronize());
+      auto t2 = now(); if (it) { h = std::min(h, ms(t0, t1)); hp = std::min(hp, ms(t1, t2)); }
+    }
+    const double blocks = (double)T * K;
+    std::printf("SAT thread_blocks=%zu threads=%zu K=%d chacha8_Gblocks_per_s=%.3f convert_Gblocks_per_s=%.3f\n", nb, T, K, blocks / h / 1e6, blocks / hp / 1e6);
+  }
+  return 0;
+}
+
 int main(int argc, char** argv) {
-  int t = 16, logN = 23, iters = 5; bool do_roofs = false;
+  int t = 16, logN = 23, iters = 5, target_blocks = 4096; bool do_roofs = false, do_compute = false;
   for (int i = 1; i < argc; ++i) {
     if (!strcmp(argv[i], "--roofs")) { do_roofs = true; continue; }
+    if (!strcmp(argv[i], "--compute")) { do_compute = true; continue; }
     if (i + 1 >= argc) { std::printf("missing value for %s\n", argv[i]); return 2; }
     if (!strcmp(argv[i], "--t")) t = atoi(argv[++i]); else if (!strcmp(argv[i], "--logN")) logN = atoi(argv[++i]);
     else if (!strcmp(argv[i], "--iters")) iters = atoi(argv[++i]);
+    else if (!strcmp(argv[i], "--target-blocks")) target_blocks = atoi(argv[++i]);
     else { std::printf("unknown argument %s\n", argv[i]); return 2; }
   }
   cudaFree(0);
   if (do_roofs) return roofs(iters);
+  if (do_compute) return compute_use(iters);
   int tlog = 0; while ((1 << tlog) < t) ++tlog;
   const int n = logN + 1 - tlog, B = t * t; const size_t D = (size_t)1 << n; const int gN = (int)(t * (D / 2));
   size_t freeb = 0, totb = 0; cudaMemGetInfo(&freeb, &totb);
   const double need_gb = ((double)B * D * 16 * 2.5 + (double)gN * 8) / (1ull << 30);
-  // thread blocks per DPF, as gpudpf_baseline.cu
-  const int DPF_TARGET_BLOCKS = 4096, PT = std::max(1, DPF_TARGET_BLOCKS / B);
+  // thread blocks per DPF, as gpudpf_baseline.cu (4096 thread blocks in a launch; --target-blocks: another count, for the
+  // check that more thread blocks do not make the kernels faster)
+  const int DPF_TARGET_BLOCKS = target_blocks, PT = std::max(1, DPF_TARGET_BLOCKS / B);
   auto parts = [&](size_t nodes) { return (int)std::min<size_t>((size_t)PT, std::max<size_t>(1, (nodes + DPF_BREADTH_PARALLEL_THREADS_PER_BLOCK - 1) / DPF_BREADTH_PARALLEL_THREADS_PER_BLOCK)); };
   uint128_t_gpu *dsum = nullptr, *dcw = nullptr; uint64_t *os = nullptr, *ocw = nullptr, *dg = nullptr;
   auto mk = [](auto& p, size_t bytes) { return cudaMalloc(&p, std::max<size_t>(bytes, 16)) == cudaSuccess; };
@@ -177,7 +207,7 @@ int main(int argc, char** argv) {
   }
   uint64_t fp = 0; for (int i = 0; i < gN; ++i) fp = fp * 0x9E3779B97F4A7C15ULL + g[i];
   const double leaves = (double)B * (double)D, nodes = (double)B * (double)(D - 1);
-  std::printf("POINT t=%d logN=%d B=%d n=%d leaves=%.0f nodes=%.0f g_elems=%d hash_ms=%.4f level_ms=%.4f sum_ms=%.4f scatter_ms=%.4f kernel_ms=%.4f wall_ms=%.4f fp=%016llx STATUS=OK\n",
-              t, logN, B, n, leaves, nodes, gN, bh, bl, bs, bc, best, bw, (unsigned long long)fp);
+  std::printf("POINT t=%d logN=%d B=%d n=%d leaves=%.0f nodes=%.0f g_elems=%d hash_ms=%.4f level_ms=%.4f sum_ms=%.4f scatter_ms=%.4f kernel_ms=%.4f wall_ms=%.4f fp=%016llx tblocks=%d STATUS=OK\n",
+              t, logN, B, n, leaves, nodes, gN, bh, bl, bs, bc, best, bw, (unsigned long long)fp, DPF_TARGET_BLOCKS);
   return 0;
 }
