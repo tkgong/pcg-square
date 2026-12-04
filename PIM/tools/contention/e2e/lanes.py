@@ -15,7 +15,7 @@ All sources are CSVs in the repo; nothing is written into the repo.
 import csv, math, os
 from collections import defaultdict
 
-REPO = "/home/tkgong/pcg-square"
+REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", ".."))
 GPU = os.path.join(REPO, "GPU_baseline")
 
 # ---- PIM anchors ---------------------------------------------------------

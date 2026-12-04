@@ -12,6 +12,14 @@ l40s: NVIDIA L40S, roofline of the GPU baseline's DPF stage (gpudpf), all values
      8   24  22  |     13.567    27.349  5.969   11.674       |   6.56   629.8  86.1% |  30.43   502.1  68.6% |  13.75   591.3  80.8%
      4   25  24  |     13.761    27.634  5.979   12.099       |   6.48   622.5  85.1% |  29.70   504.9  69.0% |  13.54   586.8  80.2%
     geomean % of bound over 5: tree expansion 84.8%, output layer 77.5%, whole DPF 82.6%
+    each kernel against its own bound: G blocks/s (children: GB/s), % of bound, the roof that bounds it
+    t   logN  n  |   level hash           |   children             |   sums                 |   scatter
+    64   21  16  |    19.20  84.0% mem |   605.41  82.7% mem |    45.06  98.5% mem |    37.80  83.3% mem
+    32   22  18  |    19.00  83.1% mem |   616.66  84.3% mem |    45.28  99.0% mem |    33.86  75.2% mem
+    16   23  20  |    19.53  85.4% mem |   627.60  85.8% mem |    44.69  97.7% mem |    28.11  63.4% mem
+     8   24  22  |    19.79  86.5% mem |   628.16  85.8% mem |    44.97  98.3% mem |    22.99  53.4% mem
+     4   25  24  |    19.51  85.3% mem |   621.70  85.0% mem |    44.90  98.2% mem |    22.19  54.6% mem
+    geomean % of bound over 5: level hash 84.9%, children 84.7%, sums 98.4%, scatter 65.0%
 
   one block of t^2 DPFs, 2^30 leaves, tree depth n = 18 .. 24: kernel-only; G blocks/s, GB/s, % of the stage's bound
     t   logN  n  | level hash  children   sums  scatter  (ms) |   tree expansion        |   output layer          |   whole DPF            
@@ -20,6 +28,13 @@ l40s: NVIDIA L40S, roofline of the GPU baseline's DPF stage (gpudpf), all values
     16   25  22  |     55.236   110.961 23.690   45.958       |   6.46   620.2  84.8% |  30.83   501.0  68.5% |  13.66   585.0  79.9%
      8   26  24  |     55.455   111.704 23.581   48.469       |   6.42   616.7  84.3% |  29.81   491.8  67.2% |  13.47   579.0  79.1%
     geomean % of bound over 4: tree expansion 83.8%, output layer 74.9%, whole DPF 81.3%
+    each kernel against its own bound: G blocks/s (children: GB/s), % of bound, the roof that bounds it
+    t   logN  n  |   level hash           |   children             |   sums                 |   scatter
+    64   23  18  |    18.90  82.6% mem |   608.40  83.1% mem |    45.56  99.6% mem |    33.92  74.8% mem
+    32   24  20  |    18.90  82.6% mem |   612.66  83.7% mem |    45.61  99.7% mem |    30.25  67.2% mem
+    16   25  22  |    19.44  85.0% mem |   619.31  84.6% mem |    45.32  99.1% mem |    23.36  52.7% mem
+     8   26  24  |    19.36  84.7% mem |   615.19  84.1% mem |    45.53  99.6% mem |    22.15  51.5% mem
+    geomean % of bound over 4: level hash 83.7%, children 83.9%, sums 99.5%, scatter 60.7%
 
   one block of every (t, logN) of the suite: kernel-only; G blocks/s, GB/s, % of the stage's bound
     t   logN  n  | level hash  children   sums  scatter  (ms) |   tree expansion        |   output layer          |   whole DPF            
@@ -46,4 +61,29 @@ l40s: NVIDIA L40S, roofline of the GPU baseline's DPF stage (gpudpf), all values
      8   24  22  |     13.571    27.342  5.978   11.680       |   6.56   629.9  86.1% |  30.40   501.7  68.6% |  13.75   591.2  80.8%
     16   24  21  |     27.558    55.079 11.811   21.175       |   6.50   623.7  85.2% |  32.55   529.0  72.3% |  13.93   596.7  81.5%
     geomean % of bound over 22: tree expansion 87.3%, output layer 83.0%, whole DPF 86.0%
+    each kernel against its own bound: G blocks/s (children: GB/s), % of bound, the roof that bounds it
+    t   logN  n  |   level hash           |   children             |   sums                 |   scatter
+     4   20  19  |    23.48 102.7% mem |   753.40 103.0% mem |    34.14  74.7% mem |    35.88  88.3% mem
+     8   20  18  |    21.91  95.8% mem |   700.60  95.7% mem |    36.39  79.6% mem |    41.81  97.1% mem
+    16   20  17  |    20.21  88.4% mem |   661.90  90.5% mem |    40.58  88.7% mem |    43.11  97.2% mem
+    64   20  15  |    19.35  84.6% mem |   619.04  84.6% mem |    44.76  97.9% mem |    42.46  93.6% mem
+   128   20  14  |    19.24  84.1% mem |   619.93  84.7% mem |    45.66  99.8% mem |    45.05  98.9% mem
+     4   21  20  |    21.62  94.5% mem |   700.19  95.7% mem |    36.44  79.7% mem |    40.35  99.3% mem
+     8   21  19  |    20.82  91.1% mem |   671.09  91.7% mem |    40.54  88.7% mem |    40.45  94.0% mem
+    16   21  18  |    20.16  88.2% mem |   640.54  87.5% mem |    42.50  92.9% mem |    40.89  92.2% mem
+    64   21  16  |    19.17  83.8% mem |   605.27  82.7% mem |    45.45  99.4% mem |    37.77  83.2% mem
+   128   21  15  |    19.16  83.8% mem |   611.94  83.6% mem |    45.79 100.1% mem |    39.80  87.4% mem
+     4   22  21  |    19.80  86.6% mem |   638.30  87.2% mem |    38.03  83.1% mem |    29.76  73.2% mem
+     8   22  20  |    20.28  88.7% mem |   650.51  88.9% mem |    43.00  94.0% mem |    31.99  74.3% mem
+    16   22  19  |    19.67  86.0% mem |   633.68  86.6% mem |    44.19  96.6% mem |    32.24  72.7% mem
+    64   22  17  |    18.76  82.1% mem |   604.91  82.7% mem |    45.55  99.6% mem |    34.58  76.2% mem
+   128   22  16  |    19.03  83.2% mem |   598.15  81.7% mem |    45.70  99.9% mem |    31.89  70.0% mem
+     4   23  22  |    19.25  84.2% mem |   617.66  84.4% mem |    40.25  88.0% mem |    22.58  55.5% mem
+     8   23  21  |    20.06  87.7% mem |   635.98  86.9% mem |    44.22  96.7% mem |    26.04  60.5% mem
+    16   23  20  |    19.60  85.7% mem |   628.06  85.8% mem |    44.79  97.9% mem |    27.62  62.3% mem
+    64   23  18  |    18.91  82.7% mem |   607.20  83.0% mem |    45.53  99.6% mem |    33.50  73.8% mem
+     4   24  23  |    19.69  86.1% mem |   628.52  85.9% mem |    44.26  96.8% mem |    22.27  54.8% mem
+     8   24  22  |    19.78  86.5% mem |   628.34  85.9% mem |    44.90  98.2% mem |    22.98  53.4% mem
+    16   24  21  |    19.48  85.2% mem |   623.82  85.3% mem |    45.46  99.4% mem |    25.35  57.2% mem
+    geomean % of bound over 22: level hash 87.2%, children 87.3%, sums 92.9%, scatter 76.3%
     not measured: (t=128, logN=23) OOM_SKIP, (t=64, logN=24) OOM_SKIP, (t=128, logN=24) OOM_SKIP

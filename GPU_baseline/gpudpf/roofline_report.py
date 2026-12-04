@@ -8,6 +8,9 @@ ChaCha8 blocks and bytes per kernel family as the kernels' code moves them (gpud
 Roofs: memory = the largest measured bandwidth; compute = the measured block rate of the baseline's PRF without memory
 traffic (H for the tree, H' + mod p for the output layer, the block-weighted harmonic mean of the two for the whole DPF).
 bound(stage) = min(compute roof, memory roof x blocks per byte).
+A stage is two kernels with different intensities, so the report also puts each kernel against its own bound:
+  level hash 1 block / 32 B per node, children 0 blocks / 64 B per node (bound = memory roof, GB/s),
+  sums 1 block / 16 B per leaf, scatter 1 block per leaf / 16 B per leaf + 16 B per element of g.
 Usage: roofline_report.py TAG"""
 import csv, math, os, sys
 tag = sys.argv[1]; D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", f"results_{tag}")
@@ -41,5 +44,19 @@ for kind, title in (("const_leaves", "one block of t^2 DPFs, 2^28 leaves, tree d
             f = R[i][0] / min(PK[i], BW * R[i][2]); acc[i].append(f); cells.append(f"{R[i][0]:6.2f} {R[i][1]:7.1f} {100 * f:5.1f}%")
         print(f"   {int(r['t']):3d}  {int(r['logN']):3d}  {int(r['n']):2d}  | {float(r['hash_ms']):10.3f} {float(r['level_ms']):9.3f} {float(r['sum_ms']):6.3f} {float(r['scatter_ms']):8.3f}       | " + " | ".join(cells))
     if rr: print(f"    geomean % of bound over {len(rr)}: tree expansion {100 * gm(acc[0]):.1f}%, output layer {100 * gm(acc[1]):.1f}%, whole DPF {100 * gm(acc[2]):.1f}%")
+    if rr:
+        print("    each kernel against its own bound: G blocks/s (children: GB/s), % of bound, the roof that bounds it")
+        print("    t   logN  n  |   level hash           |   children             |   sums                 |   scatter")
+        acc = [[], [], [], []]; which = [""] * 4
+        for r in rr:
+            lv, nd, ge = float(r["leaves"]), float(r["nodes"]), float(r["g_elems"]); ms = [float(r[k]) for k in ("hash_ms", "level_ms", "sum_ms", "scatter_ms")]
+            # (work done, bound in the same unit, roof)
+            K = [(nd, min(PH, BW / 32)), (nd * 64, BW), (lv, min(PC, BW / 16)), (lv, min(PC, BW * lv / (16 * lv + 16 * ge)))]
+            which = ["mem" if BW / 32 < PH else "cmp", "mem", "mem" if BW / 16 < PC else "cmp", "mem" if BW * lv / (16 * lv + 16 * ge) < PC else "cmp"]
+            cells = []
+            for i in range(4):
+                v = K[i][0] / ms[i] / 1e6; acc[i].append(v / K[i][1]); cells.append(f"{v:8.2f} {100 * v / K[i][1]:5.1f}% {which[i]}")
+            print(f"   {int(r['t']):3d}  {int(r['logN']):3d}  {int(r['n']):2d}  | " + " | ".join(cells))
+        print(f"    geomean % of bound over {len(rr)}: level hash {100 * gm(acc[0]):.1f}%, children {100 * gm(acc[1]):.1f}%, sums {100 * gm(acc[2]):.1f}%, scatter {100 * gm(acc[3]):.1f}%")
     bad = [r for r in pts if r["kind"] == kind and r["status"] != "OK"]
     if bad: print("    not measured: " + ", ".join(f"(t={r['t']}, logN={r['logN']}) {r['status']}" for r in bad))

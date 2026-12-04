@@ -12,6 +12,14 @@ b200: NVIDIA B200, roofline of the GPU baseline's DPF stage (gpudpf), all values
      8   24  22  |      4.785     2.878  4.716    5.412       |  35.03  3363.0  50.7% |  53.01   874.7  82.8% |  45.27  1946.4  69.0%
      4   25  24  |      4.813     2.892  4.715    5.403       |  34.84  3344.4  50.4% |  53.06   902.0  82.9% |  45.18  1957.9  68.8%
     geomean % of bound over 5: tree expansion 50.5%, output layer 82.8%, whole DPF 68.9%
+    each kernel against its own bound: G blocks/s (children: GB/s), % of bound, the roof that bounds it
+    t   logN  n  |   level hash           |   children             |   sums                 |   scatter
+    64   21  16  |    55.89  80.8% cmp |  5875.58  79.5% mem |    56.87  88.8% cmp |    49.65  77.6% cmp
+    32   22  18  |    56.27  81.4% cmp |  5937.38  80.3% mem |    56.91  88.9% cmp |    49.64  77.5% cmp
+    16   23  20  |    56.16  81.2% cmp |  5898.26  79.8% mem |    56.86  88.8% cmp |    49.69  77.6% cmp
+     8   24  22  |    56.10  81.2% cmp |  5969.79  80.7% mem |    56.92  88.9% cmp |    49.60  77.5% cmp
+     4   25  24  |    55.77  80.7% cmp |  5940.69  80.4% mem |    56.93  88.9% cmp |    49.68  77.6% cmp
+    geomean % of bound over 5: level hash 81.1%, children 80.1%, sums 88.9%, scatter 77.6%
 
   one block of t^2 DPFs, 2^30 leaves, tree depth n = 18 .. 24: kernel-only; G blocks/s, GB/s, % of the stage's bound
     t   logN  n  | level hash  children   sums  scatter  (ms) |   tree expansion        |   output layer          |   whole DPF            
@@ -20,6 +28,13 @@ b200: NVIDIA B200, roofline of the GPU baseline's DPF stage (gpudpf), all values
     16   25  22  |     18.334    11.214 18.786   21.552       |  36.34  3488.6  52.6% |  53.24   865.1  83.2% |  46.09  1974.3  70.2%
      8   26  24  |     18.353    11.123 18.791   21.561       |  36.43  3497.0  52.7% |  53.22   878.1  83.1% |  46.13  1983.6  70.3%
     geomean % of bound over 4: tree expansion 52.5%, output layer 83.1%, whole DPF 70.1%
+    each kernel against its own bound: G blocks/s (children: GB/s), % of bound, the roof that bounds it
+    t   logN  n  |   level hash           |   children             |   sums                 |   scatter
+    64   23  18  |    58.46  84.6% cmp |  6080.59  82.2% mem |    57.13  89.3% cmp |    49.55  77.4% cmp
+    32   24  20  |    58.54  84.7% cmp |  6098.69  82.5% mem |    57.16  89.3% cmp |    49.63  77.5% cmp
+    16   25  22  |    58.57  84.7% cmp |  6128.06  82.9% mem |    57.16  89.3% cmp |    49.82  77.8% cmp
+     8   26  24  |    58.50  84.6% cmp |  6177.92  83.6% mem |    57.14  89.3% cmp |    49.80  77.8% cmp
+    geomean % of bound over 4: level hash 84.7%, children 82.8%, sums 89.3%, scatter 77.6%
 
   one block of every (t, logN) of the suite: kernel-only; G blocks/s, GB/s, % of the stage's bound
     t   logN  n  | level hash  children   sums  scatter  (ms) |   tree expansion        |   output layer          |   whole DPF            
@@ -49,3 +64,31 @@ b200: NVIDIA B200, roofline of the GPU baseline's DPF stage (gpudpf), all values
     64   24  19  |     36.437    22.495 37.541   43.339       |  36.44  3498.2  52.7% |  53.10   853.0  83.0% |  46.08  1968.0  70.2%
    128   24  18  |     71.438    43.472 73.648   83.386       |  37.38  3588.2  54.1% |  54.70   876.9  85.5% |  47.38  2022.6  72.2%
     geomean % of bound over 25: tree expansion 44.8%, output layer 82.2%, whole DPF 64.7%
+    each kernel against its own bound: G blocks/s (children: GB/s), % of bound, the roof that bounds it
+    t   logN  n  |   level hash           |   children             |   sums                 |   scatter
+     4   20  19  |    25.28  36.6% cmp |  2329.15  31.5% mem |    49.75  77.7% cmp |    45.91  71.7% cmp
+     8   20  18  |    35.05  50.7% cmp |  3473.76  47.0% mem |    53.16  83.0% cmp |    47.89  74.8% cmp
+    16   20  17  |    44.35  64.2% cmp |  4564.22  61.7% mem |    55.13  86.1% cmp |    48.96  76.5% cmp
+    64   20  15  |    53.43  77.3% cmp |  5661.53  76.6% mem |    56.62  88.5% cmp |    49.61  77.5% cmp
+   128   20  14  |    53.94  78.0% cmp |  5923.73  80.1% mem |    57.75  90.2% cmp |    51.37  80.3% cmp
+     4   21  20  |    34.54  50.0% cmp |  3414.12  46.2% mem |    53.09  82.9% cmp |    47.78  74.7% cmp
+     8   21  19  |    42.83  62.0% cmp |  4298.40  58.1% mem |    55.09  86.1% cmp |    48.69  76.1% cmp
+    16   21  18  |    49.64  71.8% cmp |  5172.15  70.0% mem |    56.10  87.6% cmp |    49.33  77.1% cmp
+    64   21  16  |    55.94  80.9% cmp |  5886.85  79.6% mem |    56.87  88.8% cmp |    49.56  77.4% cmp
+   128   21  15  |    56.85  82.2% cmp |  6135.15  83.0% mem |    58.03  90.7% cmp |    51.47  80.4% cmp
+     4   22  21  |    42.00  60.8% cmp |  4343.61  58.8% mem |    54.93  85.8% cmp |    48.68  76.0% cmp
+     8   22  20  |    48.57  70.3% cmp |  5056.47  68.4% mem |    56.07  87.6% cmp |    49.18  76.8% cmp
+    16   22  19  |    53.46  77.3% cmp |  5589.85  75.6% mem |    56.67  88.5% cmp |    49.48  77.3% cmp
+    64   22  17  |    57.48  83.1% cmp |  6016.89  81.4% mem |    57.04  89.1% cmp |    49.60  77.5% cmp
+   128   22  16  |    58.62  84.8% cmp |  6253.61  84.6% mem |    58.21  90.9% cmp |    51.48  80.4% cmp
+     4   23  22  |    48.66  70.4% cmp |  5150.46  69.7% mem |    56.17  87.7% cmp |    49.23  76.9% cmp
+     8   23  21  |    53.23  77.0% cmp |  5631.26  76.2% mem |    56.65  88.5% cmp |    49.40  77.2% cmp
+    16   23  20  |    56.24  81.4% cmp |  5925.52  80.2% mem |    56.93  88.9% cmp |    49.67  77.6% cmp
+    64   23  18  |    58.46  84.6% cmp |  6086.25  82.3% mem |    57.12  89.2% cmp |    49.51  77.4% cmp
+   128   23  17  |    59.58  86.2% cmp |  6316.95  85.4% mem |    58.28  91.0% cmp |    51.47  80.4% cmp
+     4   24  23  |    53.08  76.8% cmp |  5668.43  76.7% mem |    56.70  88.6% cmp |    49.53  77.4% cmp
+     8   24  22  |    56.11  81.2% cmp |  5973.74  80.8% mem |    56.94  89.0% cmp |    49.62  77.5% cmp
+    16   24  21  |    57.72  83.5% cmp |  6041.48  81.7% mem |    57.06  89.1% cmp |    49.76  77.7% cmp
+    64   24  19  |    58.94  85.3% cmp |  6109.74  82.6% mem |    57.20  89.4% cmp |    49.55  77.4% cmp
+   128   24  18  |    60.12  87.0% cmp |  6323.09  85.5% mem |    58.32  91.1% cmp |    51.51  80.5% cmp
+    geomean % of bound over 25: level hash 72.4%, children 70.4%, sums 87.8%, scatter 77.4%
