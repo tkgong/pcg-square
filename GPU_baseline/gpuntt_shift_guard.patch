@@ -1,0 +1,51 @@
+diff --git a/src/include/gpuntt/common/modular_arith.cuh b/src/include/gpuntt/common/modular_arith.cuh
+index 333ddfb..daade45 100644
+--- a/src/include/gpuntt/common/modular_arith.cuh
++++ b/src/include/gpuntt/common/modular_arith.cuh
+@@ -214,6 +214,23 @@ namespace modular_operation_gpu
+             {
+                 uint128_t result;
+ 
++                // Guard against shift >= 64 (and shift == 0): the unguarded
++                // form below computes `value.x >> (64 - shift)`, which is
++                // undefined behavior for shift >= 64. This bites any modulus
++                // whose bit-length makes a Barrett shift reach 64 (>= 61-bit
++                // primes); GPU-NTT's own test moduli stay <= 60-bit so upstream
++                // never triggers it.
++                if (shift == 0)
++                {
++                    result.value = value;
++                    return result;
++                }
++                if (shift >= 64)
++                {
++                    result.value.y = value.x << (shift - 64);
++                    result.value.x = 0;
++                    return result;
++                }
+                 result.value.y = value.y << shift;
+                 result.value.y = (value.x >> (64 - shift)) | result.value.y;
+                 result.value.x = value.x << shift;
+@@ -226,6 +243,22 @@ namespace modular_operation_gpu
+             {
+                 uint128_t result;
+ 
++                // Guard against shift >= 64 (and shift == 0): the unguarded
++                // form below computes `value.y << (64 - shift)`, which is
++                // undefined behavior for shift >= 64. OPERATOR_GPU::mult does
++                // `w >> (modulus.bit + 3)`, so a 62-bit modulus shifts by 65
++                // and silently corrupts every multiply without this guard.
++                if (shift == 0)
++                {
++                    result.value = value;
++                    return result;
++                }
++                if (shift >= 64)
++                {
++                    result.value.x = value.y >> (shift - 64);
++                    result.value.y = 0;
++                    return result;
++                }
+                 result.value.x = value.x >> shift;
+                 result.value.x = (value.y << (64 - shift)) | result.value.x;
+                 result.value.y = value.y >> shift;
