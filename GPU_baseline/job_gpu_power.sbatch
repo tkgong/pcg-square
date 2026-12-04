@@ -21,6 +21,7 @@ cd "$HERE"; T0=$(date +%s); TAG="${TAG:-a100}"
 if [ -z "${NVCC:-}" ]; then
   type module >/dev/null 2>&1 || { [ -f /etc/profile.d/modules.sh ] && . /etc/profile.d/modules.sh; } || true
   type module >/dev/null 2>&1 && module load "${CUDA_MODULE:-cuda}" 2>&1 | tail -2
+  for m in ${EXTRA_MODULES:-}; do module load "$m" 2>&1 | tail -2; done      # e.g. EXTRA_MODULES=cmake
   NVCC="$(command -v nvcc || true)"
 fi
 [ -x "${NVCC:-}" ] || { echo "no nvcc: export NVCC=/path/to/nvcc or CUDA_MODULE=<module name>"; exit 1; }

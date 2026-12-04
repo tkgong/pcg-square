@@ -6,6 +6,8 @@
 # on the DRU (tpc, tp) beside olepb; (4) the output pipeline timed beside the stream / row-burst / sleep-only aggressors
 # (interference).  A size that does not fit the GPU's memory is reported and skipped.
 #   sbatch GPU_baseline/job_gpu_ntt.sbatch                       (from the repository root, after prepare_third_party.sh)
+#   --export=ALL,STEPS="1 4"  runs only those steps (step 1 keeps step 2's rows of the csv);  EXTRA_MODULES="cmake ..."
+#   loads more modules (the GPU-NTT build needs cmake >= 3.26 on the PATH)
 # Deliverables: GPU_baseline/results_$TAG/{cheddar_bigN_$TAG.csv, cheddar_bigN_$TAG.txt, cheddar_bigN_${TAG}_tpc.csv,
 # cheddar_interfere_ole_$TAG.csv, cheddar_interfere_ole_$TAG.txt} and this job's .out (GPUNTT_READY, NTT_JOB_DONE).
 #SBATCH -p gpu
@@ -23,6 +25,7 @@ cd "$HERE"; T0=$(date +%s); TAG="${TAG:-a100}"
 if [ -z "${NVCC:-}" ]; then
   type module >/dev/null 2>&1 || { [ -f /etc/profile.d/modules.sh ] && . /etc/profile.d/modules.sh; } || true
   type module >/dev/null 2>&1 && module load "${CUDA_MODULE:-cuda}" 2>&1 | tail -2
+  for m in ${EXTRA_MODULES:-}; do module load "$m" 2>&1 | tail -2; done      # e.g. EXTRA_MODULES=cmake
   NVCC="$(command -v nvcc || true)"
 fi
 [ -x "${NVCC:-}" ] || { echo "no nvcc: export NVCC=/path/to/nvcc or CUDA_MODULE=<module name>"; exit 1; }
@@ -38,14 +41,16 @@ echo "################ 0. GPU-NTT library ################"
 S=$(./setup_gpuntt.sh "${GPUNTT_PREFIX:-$HERE/third_party/gpuntt_install}") || { echo "$S"; echo "GPU-NTT build failed"; exit 1; }
 echo "$S"; export GPUNTT_INC=$(echo "$S" | grep '^GPUNTT_INC=' | cut -d= -f2) GPUNTT_LIB=$(echo "$S" | grep '^GPUNTT_LIB=' | cut -d= -f2)
 export OUT="../results_$TAG" TAG GPUS="$GI" CUDA_VISIBLE_DEVICES="$GI"; cd cheddar
+# STEPS: the steps to run (default all); a step that is not listed is skipped, the results already on disk stay
+STEPS=" ${STEPS:-1 2 3 4} "; on() { case "$STEPS" in *" $1 "*) return 0;; esac; echo "(step $1 not in STEPS:$STEPS)"; return 1; }
 echo "################ 1. NTT per multiply: Cheddar, four-step on Cheddar's kernels, merge ################"
-LOGNS="20 21 22 23 24" ./run_cheddar_bigN.sh || echo "bigN step failed"
+on 1 && { LOGNS="20 21 22 23 24" ./run_cheddar_bigN.sh || echo "bigN step failed"; }
 echo "################ 2. PCG output pipelines on the SMs alone ################"
-LOGNS="20 21 22 23 24" DESIGNS=ole,olep,olepb ./run_cheddar_ole.sh || echo "ole step failed"
+on 2 && { LOGNS="20 21 22 23 24" DESIGNS=ole,olep,olepb ./run_cheddar_ole.sh || echo "ole step failed"; }
 echo "################ 3. pipelines with the transposes on the DRU ################"
-LOGNS="20 21 22 23 24" REGCAPS="0" DESIGNS=tpc,tp,olepb SUF=_tpc ./run_cheddar_ole.sh || echo "tpc step failed"
-echo "################ 4. interference ################"
-LOGNS="20 21 22 23 24" BLOCKS=8,16,32,64,96,128 ./run_cheddar_interfere_ole.sh || echo "interference step failed"
+on 3 && { LOGNS="20 21 22 23 24" REGCAPS="0" DESIGNS=tpc,tp,olepb SUF=_tpc ./run_cheddar_ole.sh || echo "tpc step failed"; }
+echo "################ 4. interference (needs step 2's rows) ################"
+on 4 && { LOGNS="20 21 22 23 24" BLOCKS=8,16,32,64,96,128 ./run_cheddar_interfere_ole.sh || echo "interference step failed"; }
 cd "$HERE"
 for f in "cheddar_bigN_$TAG" "cheddar_bigN_${TAG}_tpc" "cheddar_interfere_ole_$TAG"; do c="results_$TAG/$f.csv"; [ -s "$c" ] && echo "$f: rows $(($(wc -l < "$c") - 1))  mismatch rows $(awk -F, 'NR==1{for(i=1;i<=NF;i++)if($i=="mismatches")m=i} NR>1&&m&&$m!="0"{n++} END{print n+0}' "$c")" || echo "$f: MISSING"; done
 echo "---- co-tenancy AFTER ----"; nvidia-smi --query-gpu=index,name,memory.used,utilization.gpu --format=csv; nvidia-smi --query-compute-apps=gpu_uuid,pid,used_memory --format=csv; echo "loadavg: $(cat /proc/loadavg)"

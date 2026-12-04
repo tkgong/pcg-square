@@ -37,7 +37,7 @@ worker() {
 for gi in "${!G[@]}"; do worker "$gi" "${G[$gi]}" & done
 wait
 CSV="$OUT/cheddar_bigN_$TAG$SUF.csv"
-[ -n "$SUF" ] && [ ! -s "$CSV" ] && head -1 "bin/ole_${LOGNS%% *}_r${REGCAPS%% *}.csv" > "$CSV"
+[ -s "$CSV" ] || echo "logN,batch,design,P1,P2,M1,B1,M2,maxrreg,ms_per_poly,mismatches" > "$CSV"   # a new file (SUF, or no run_cheddar_bigN.sh rows before this) starts with the header
 for L in $LOGNS; do for R in $REGCAPS; do tail -n +2 "bin/ole_${L}_r$R.csv" >> "$CSV"; done; done
 [ -z "$SUF" ] && python3 summarize_bigN.py "$TAG"
 true

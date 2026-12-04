@@ -16,17 +16,23 @@ git -C cheddar-fhe checkout -q "$COMMIT"
 mkdir -p gen bin "$OUT"
 ./extract.sh cheddar-fhe gen/cheddar_ntt_kernels.cuh
 ./extract_contig.sh gen/cheddar_ntt_kernels.cuh gen/cheddar_ntt_contig.cuh
+python3 extract_acc.py gen/cheddar_ntt_kernels.cuh gen/cheddar_ntt_acc.cuh   # cheddar_bigN_bench.cu includes it (the PCG-output kernels)
 FLAGS=(-O3 -std=c++17 -arch="$ARCH" --expt-relaxed-constexpr -diag-suppress 177 -Ishim -Icheddar-fhe/include -I. -I.. -I"$GPUNTT_INC")
 for L in $LOGNS; do for R in $REGCAPS; do   # one binary per (logN, register cap), built in parallel
   CAP=(); [ "$R" -gt 0 ] && CAP=(-maxrregcount="$R")
   "$NVCC" "${FLAGS[@]}" "${CAP[@]}" -DBIGN_LOGN=$L -DBIGN_MAXRREG=$R cheddar_bigN_bench.cu -L"$GPUNTT_LIB" -lntt-1.0 -o "bin/cheddar_bigN_${L}_r${R}_$ARCH" &
 done; done
 wait
-CSV="$OUT/cheddar_bigN_$TAG.csv"; : > "$CSV"
+# the file is rewritten: the header, this script's rows, then the rows of the PCG-output designs already in it
+# (run_cheddar_ole.sh appends them to the same file; they survive a rerun of this script, with or without a header line)
+CSV="$OUT/cheddar_bigN_$TAG.csv"; KEEP="bin/bigN_keep_$TAG.csv"; : > "$KEEP"
+[ -s "$CSV" ] && awk -F, '$3 ~ /^(ole|ole_t|ole_r|olep|olepb|tp|tpt|tpc)$/' "$CSV" > "$KEEP"
+echo "logN,batch,design,P1,P2,M1,B1,M2,maxrreg,ms_per_poly,mismatches" | tee "$CSV"
 for L in $LOGNS; do for R in $REGCAPS; do
   B="4,16,64"; [ "$L" -ge 27 ] && B="4,16"       # batch 64 does not fit at 2^27 and 2^28 (4 arrays of batch x N words)
   # a failing size is reported and the next one still runs
   "./bin/cheddar_bigN_${L}_r${R}_$ARCH" --batch "$B" > "bin/bigN_${L}_r$R.csv" || echo "logN $L maxrregcount $R: bench exited with $?" >&2
-  if [ -s "$CSV" ]; then tail -n +2 "bin/bigN_${L}_r$R.csv"; else cat "bin/bigN_${L}_r$R.csv"; fi | tee -a "$CSV"
+  tail -n +2 "bin/bigN_${L}_r$R.csv" | tee -a "$CSV"
 done; done
+echo "kept rows of the PCG-output designs: $(wc -l < "$KEEP")" >&2; cat "$KEEP" >> "$CSV"
 python3 summarize_bigN.py "$TAG"
