@@ -1,0 +1,35 @@
+ESTIMATE, not a measurement: RTX PRO 6000 (96 GB GDDR7), DPF stage, one SPU per bank at 1 GHz; GPU side interpolated from the measured L40S and B200 (see the script's header for the method and the assumptions)
+
+measured roofs: L40S 732 GB/s, 79.2 G ChaCha8 blocks/s; B200 7393 GB/s, 69.1.  assumed for the PRO 6000: 1518 GB/s (1792 nominal x 0.847)
+simulated SPU window (16 subtrees of 2^12 leaves per SPU, SPU alone): L40S 5,888,582 CK x 0.444 ns = 2.615 ms, 384 SPUs, 9.6 G leaves/s; PRO 6000 4,599,675 CK x 0.571 ns = 2.626 ms, 1024 SPUs, 25.6 G leaves/s; B200 5,301,299 CK x 0.5 ns = 2.651 ms, 4096 SPUs, 101.3 G leaves/s
+
+DPF stage over the 22 cells measured on both GPUs, geomean: GPU baseline ms | SPU ms | GPU / SPU (min - max)
+  L40S (measured GPU, simulated SPU)                         |    541.0 |  245.35 |  2.20x (2.00 - 2.60)
+  PRO 6000 estimate, ChaCha8 rate = B200's (69.1 G blocks/s) |    315.9 |   92.38 |  3.42x (2.97 - 4.85)
+  PRO 6000 estimate, ChaCha8 rate = L40S's (79.2 G blocks/s) |    302.0 |   92.38 |  3.27x (2.83 - 4.55)
+  PRO 6000 estimate, ChaCha8 rate = L40S's x 188/142 (104.9 G blocks/s) |    286.6 |   92.38 |  3.10x (2.63 - 4.15)
+  B200 (measured GPU, simulated SPU)                         |    212.1 |   23.31 |  9.10x (6.70 - 17.46)
+
+PRO 6000 estimate per cell (ChaCha8 rate = L40S's): GPU ms (kernels, of which bound by memory | outside the kernels) | SPU ms | GPU / SPU
+  (c,t,logN)=(2, 64, 20)  :     60.6 (    57.3,  70% |    3.3) |   21.01 |  2.88x
+  (c,t,logN)=(2, 64, 21)  :    121.1 (   115.9,  71% |    5.2) |   42.02 |  2.88x
+  (c,t,logN)=(2, 64, 22)  :    241.0 (   233.0,  71% |    8.0) |   84.05 |  2.87x
+  (c,t,logN)=(2, 64, 23)  :    479.6 (   464.3,  71% |   15.3) |  168.09 |  2.85x
+  (c,t,logN)=(2, 128, 20) :    120.3 (   113.7,  71% |    6.7) |   42.02 |  2.86x
+  (c,t,logN)=(2, 128, 21) :    237.5 (   228.7,  71% |    8.8) |   84.05 |  2.83x
+  (c,t,logN)=(2, 128, 22) :    476.4 (   462.9,  71% |   13.5) |  168.09 |  2.83x
+  (c,t,logN)=(4, 16, 20)  :     65.3 (    55.3,  68% |   10.0) |   21.01 |  3.11x
+  (c,t,logN)=(4, 16, 21)  :    127.9 (   111.9,  69% |   16.0) |   42.02 |  3.04x
+  (c,t,logN)=(4, 16, 22)  :    253.7 (   225.8,  70% |   28.0) |   84.05 |  3.02x
+  (c,t,logN)=(4, 16, 23)  :    506.4 (   455.2,  86% |   51.2) |  168.09 |  3.01x
+  (c,t,logN)=(4, 16, 24)  :   1030.8 (   927.8,  86% |  103.0) |  336.18 |  3.07x
+  (c,t,logN)=(8, 4, 20)   :     95.7 (    59.5,  37% |   36.2) |   21.01 |  4.55x
+  (c,t,logN)=(8, 4, 21)   :    172.1 (   110.5,  43% |   61.7) |   42.02 |  4.10x
+  (c,t,logN)=(8, 4, 22)   :    328.2 (   226.3,  69% |  101.9) |   84.05 |  3.91x
+  (c,t,logN)=(8, 4, 23)   :    667.1 (   478.3,  87% |  188.8) |  168.09 |  3.97x
+  (c,t,logN)=(8, 4, 24)   :   1348.3 (   945.8,  86% |  402.5) |  336.18 |  4.01x
+  (c,t,logN)=(8, 8, 20)   :    148.0 (   110.0,  43% |   38.0) |   42.02 |  3.52x
+  (c,t,logN)=(8, 8, 21)   :    282.1 (   218.5,  68% |   63.6) |   84.05 |  3.36x
+  (c,t,logN)=(8, 8, 22)   :    551.8 (   444.1,  69% |  107.7) |  168.09 |  3.28x
+  (c,t,logN)=(8, 8, 23)   :   1110.8 (   910.1,  86% |  200.7) |  336.18 |  3.30x
+  (c,t,logN)=(8, 8, 24)   :   2282.9 (  1877.3,  86% |  405.6) |  672.36 |  3.40x
