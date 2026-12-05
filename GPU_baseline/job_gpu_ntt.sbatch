@@ -10,6 +10,7 @@
 #   loads more modules (the GPU-NTT build needs cmake >= 3.26 on the PATH)
 # Deliverables: GPU_baseline/results_$TAG/{cheddar_bigN_$TAG.csv, cheddar_bigN_$TAG.txt, cheddar_bigN_${TAG}_tpc.csv,
 # cheddar_interfere_ole_$TAG.csv, cheddar_interfere_ole_$TAG.txt} and this job's .out (GPUNTT_READY, NTT_JOB_DONE).
+# Without Slurm: TAG=<tag> GPU=<index> bash GPU_baseline/run_gpu_jobs.sh runs the three jobs one after another on one GPU.
 #SBATCH -p gpu
 #SBATCH -N 1
 #SBATCH --gres=gpu:a100:1
@@ -31,6 +32,7 @@ fi
 [ -x "${NVCC:-}" ] || { echo "no nvcc: export NVCC=/path/to/nvcc or CUDA_MODULE=<module name>"; exit 1; }
 export NVCC PATH="$(dirname "$NVCC"):$PATH"
 GI="${CUDA_VISIBLE_DEVICES:-0}"; GI="${GI%%,*}"       # the one GPU of this job
+export CUDA_DEVICE_ORDER=PCI_BUS_ID                  # CUDA numbers the GPUs as nvidia-smi does (a machine with several different cards)
 CAP=$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader -i "$GI" | head -1 | tr -d " ."); export ARCH="sm_$CAP"
 echo "job=${SLURM_JOB_ID:-} node=${SLURM_JOB_NODELIST:-} tag=$TAG gpu_index=$GI arch=$ARCH"; hostname; date -Is
 echo "commit: $(git -C "$HERE" rev-parse HEAD)  branch: $(git -C "$HERE" rev-parse --abbrev-ref HEAD)"; "$NVCC" --version | tail -2

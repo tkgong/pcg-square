@@ -13,6 +13,7 @@
 # Deliverables: GPU_baseline/results_$TAG/{gpudpf_baseline_*, halftree_ref_*, gpudpf_vs_halftree_*, gpudpf_roofs_*,
 # gpudpf_roofline_*, gpudpf_compute_*, gpudpf_rounds_*, gpudpf_radix_*, halftree_radix_*, baseline_compare_*} and this
 # job's .out ("GATE=PASS" twice, BASELINE_DONE, ROOFLINE_DONE, COMPUTE_DONE, ROUNDS_DONE, SWEEP_DONE, "plan left: 0", DPF_JOB_DONE).
+# Without Slurm: TAG=<tag> GPU=<index> bash GPU_baseline/run_gpu_jobs.sh runs the three jobs one after another on one GPU.
 #SBATCH -p gpu
 #SBATCH -N 1
 #SBATCH --gres=gpu:a100:1
@@ -34,6 +35,7 @@ fi
 [ -x "${NVCC:-}" ] || { echo "no nvcc: export NVCC=/path/to/nvcc or CUDA_MODULE=<module name>"; exit 1; }
 export NVCC PATH="$(dirname "$NVCC"):$PATH"
 GI="${CUDA_VISIBLE_DEVICES:-0}"; GI="${GI%%,*}"       # the one GPU of this job
+export CUDA_DEVICE_ORDER=PCI_BUS_ID                  # CUDA numbers the GPUs as nvidia-smi does (a machine with several different cards)
 CAP=$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader -i "$GI" | head -1 | tr -d " ."); export ARCH="sm_$CAP"
 echo "job=${SLURM_JOB_ID:-} node=${SLURM_JOB_NODELIST:-} tag=$TAG gpu_index=$GI arch=$ARCH"; hostname; date -Is
 echo "commit: $(git -C "$HERE" rev-parse HEAD)  branch: $(git -C "$HERE" rev-parse --abbrev-ref HEAD)"; "$NVCC" --version | tail -2

@@ -171,6 +171,16 @@ for name, tag, m, A in [x for x in SH if x[0] in ("binary, A = 1", "4-ary, A = 1
         for nn, src, sc in NCASE:
             R3 = [e2e(ks, g, sp, lv, src, sc, WDIR[tag], t_) for t_, _ in TIERS]
             L.append(f"    {pn} ({ph:.1f} G blocks/s); {nn}: " + " / ".join(f"{gm([x[0] for x in r_]):5.2f}x" for r_ in R3) + f"   ({sum(x[1] for x in R3[0])} NTT, {sum(x[2] for x in R3[0])} network)")
+# ---- GGM throughput against Ironman (aim_ext.py's section 2: simulation only, no GPU figure) --------------------------------
+# units x 8 lanes x f / 155 cycles x 3 leaves per block for the revision's array (2 banks per unit at the DRAM clock), scaled by
+# the simulated speed of this array (1 unit per bank at 1 GHz) against that array on the same memory (ref_2bank: the revision's
+# window trace).  Ironman: one core per channel, one leaf per cycle, at 1 GHz like the units.
+REF = os.path.join(W, TG["dir"], "ref_2bank", f"spu_{TG['org']}_chacha_x1_i16_n12_rmw_clk.out")
+if os.path.exists(REF):
+    t0, t1 = cyc(REF), SIM[TN][0]; F0 = 1 / TG["tck"]; CH = TG["nspu"] // 16; thr0 = CH * 8 * 8 * F0 / 155 * 3; sc = 2 * t0 / t1
+    L += ["", f"GGM throughput against Ironman ({TN}; simulation only, no GPU figure; every Ironman core at 1 GHz, one core per channel)",
+          f"  reference window (the revision's array: 2 banks per unit at the DRAM clock, {F0:.2f} GHz) {t0:,} CK; this array (1 unit per bank, 1 GHz) {t1:,} CK -> array speed {sc:.3f}x (clock ratio alone: {2 / F0:.3f}x)",
+          f"  GGM throughput {thr0 * sc:.0f} G leaves/s vs Ironman {CH} G ({CH} cores) -> {thr0 * sc / CH:.2f}x  (Ironman's cores at the DRAM clock: {CH * F0:.0f} G, {thr0 * sc / (CH * F0):.2f}x)"]
 txt = "\n".join(L) + "\n"
 if len(sys.argv) > 1: open(sys.argv[1], "w").write(txt)
 print(txt)

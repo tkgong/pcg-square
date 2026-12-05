@@ -67,3 +67,7 @@ End to end (aim_ext.py's rule: baseline = max(GPU DPF + fastest SM-only NTT, net
     ChaCha8 rate = L40S's (79.2 G blocks/s); NTT as on B200:  8.81x /  9.48x /  3.55x   (0 NTT, 3 network)
     ChaCha8 rate = L40S's x 188/142 (104.9 G blocks/s); NTT as on L40S:  7.02x /  7.52x /  3.03x   (4 NTT, 3 network)
     ChaCha8 rate = L40S's x 188/142 (104.9 G blocks/s); NTT as on B200:  6.97x /  7.49x /  3.00x   (0 NTT, 3 network)
+
+GGM throughput against Ironman (PRO 6000; simulation only, no GPU figure; every Ironman core at 1 GHz, one core per channel)
+  reference window (the revision's array: 2 banks per unit at the DRAM clock, 1.75 GHz) 2,690,004 CK; this array (1 unit per bank, 1 GHz) 4,599,675 CK -> array speed 1.170x (clock ratio alone: 1.142x)
+  GGM throughput 162 G leaves/s vs Ironman 64 G (64 cores) -> 2.54x  (Ironman's cores at the DRAM clock: 112 G, 1.45x)

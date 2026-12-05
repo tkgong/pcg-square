@@ -10,7 +10,8 @@ RES = os.path.join(HERE, "..", f"results_{TAG}")
 # peak = the card's nominal bandwidth; shares = the SPUs' share of it the report interpolates at (L40S, B200: from the
 # co-simulation; a card without one: a grid, the curves themselves are in the csv)
 CARD = {"l40s": dict(peak=864.0, shares=(0.15,)), "b200": dict(peak=8000.0, shares=(0.127, 0.164, 0.205)),
-        "a100": dict(peak=2048.0, shares=(0.05, 0.10, 0.15, 0.20))}.get(TAG) or dict(peak=float(os.environ.get("PEAK_GBPS", "1000")), shares=(0.05, 0.10, 0.15, 0.20))
+        "a100": dict(peak=2048.0, shares=(0.05, 0.10, 0.15, 0.20)),
+        "pro6000": dict(peak=1792.0, shares=(0.05, 0.10, 0.15, 0.20))}.get(TAG) or dict(peak=float(os.environ.get("PEAK_GBPS", "1000")), shares=(0.05, 0.10, 0.15, 0.20))
 rows = list(csv.DictReader(open(f"{RES}/cheddar_interfere_ole_{TAG}.csv")))
 chp = f"{RES}/cheddar_interfere_cfg_{TAG}.csv"
 chp = chp if os.path.exists(chp) else f"{RES}/cheddar_interfere_{TAG}.csv"      # Cheddar's old algorithm: optional (not measured on every card)
