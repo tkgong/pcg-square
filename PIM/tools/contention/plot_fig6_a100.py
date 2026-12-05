@@ -5,8 +5,8 @@ style (plot_fig8_paper_style.py), with the CURRENT configuration on both: one SP
 GPU baseline = max(measured GPU DPF (GPU_baseline/gpudpf) + fastest measured SM-only NTT, network), PCG^2 =
 max(SPU lane, NTT lane (olepb on the SMs), network)  (aim_ext.py's rule).
   L40S: SPU lane from the simulated window, both lanes with the co-simulated window's co-run slowdowns (win30_aimext).
-  A100: GPU measured (the Explorer jobs' reports), SPU lane from the simulated window (SPU alone); NO co-simulation of the
-        A100 exists, so no co-run slowdown is applied (a100_measured.py: another GPU's slowdowns move the result < 0.2 %).
+  A100: GPU measured (the Explorer jobs' reports), SPU lane from the simulated window, both lanes with the co-run slowdowns
+        of the A100's own co-simulated window (win30_aimext_a100).
 Usage: plot_fig6_a100.py [OUT_BASENAME]   -> OUT.png, OUT.pdf (default: results/contention/final_window/cheddar/fig6_l40s_a100)"""
 import csv, glob, io, contextlib, json, math, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, "e2e")); sys.path.insert(0, os.path.dirname(HERE))

@@ -5,8 +5,9 @@ GPU side: MEASURED on an A100-SXM4-80GB (Explorer jobs 12402942 / 12402943 / 124
   so only what the reports print is used: the baseline program's DPF time per cell, the best time per NTT design, the
   kernel times of the rounds sweep, the report's geomeans with the network).
 PIM side: SIMULATED (Ramulator2, HBM2E_A100 / HBM2E_3200, 80 pseudo-channels x 16 banks, the window traces of
-  e2e_window.py), SPU alone (a100_est/).  NO co-simulation of the A100 exists (no NTT traffic in the SPU windows): the
-  co-run slowdowns of the two lanes are a measured GPU's co-simulated windows (L40S or B200), or none.
+  e2e_window.py), SPU alone (a100_est/); the co-run slowdowns of the two lanes from the A100's co-simulated windows
+  (win30_aimext_a100: the SPU trace beside the olepb pipeline's memory traffic, sized from the A100's measured times),
+  beside another GPU's windows (L40S, B200) and none, for comparison.
 End to end, aim_ext.py's rule: baseline = max(GPU DPF + fastest SM-only NTT, network), PCG^2 = max(SPU lane x slowdown,
   NTT lane x slowdown, network); NTT lane of PCG^2 = the olepb pipeline on the SMs (as in the co-simulated windows).
 Usage: a100_measured.py [OUT_TXT]"""
@@ -60,14 +61,16 @@ def radix_levels(org):   # the swept shapes' levels per cell (the sweep is the s
     return T
 LV = radix_levels("b200")
 def levels(k, m, A): return (2,) * (k[2] + 1 - int(math.log2(k[1]))) if (m, A) == (2, 1) else LV[k].get((m, A))
-def slow(org):     # co-run slowdowns of the two lanes in a measured GPU's co-simulated window (binary tree), per cell
-    return {(r["c"], r["t"], r["logN"]): (r["spu_slow"], r["ntt_slow"]) for r in json.load(open(os.path.join(W, "win30_aimext", "e2e.json")))
+def slow(org, d="win30_aimext"):     # co-run slowdowns of the two lanes in a co-simulated window (binary tree), per cell
+    p = os.path.join(W, d, "e2e.json")
+    return {(r["c"], r["t"], r["logN"]): (r["spu_slow"], r["ntt_slow"]) for r in (json.load(open(p)) if os.path.exists(p) else [])
             if r["org"] == org and r["design"] == "olepb" and r["tier"] == "fast"}
-SL = {"none": {}, "L40S's": slow("l40s"), "B200's": slow("b200")}
+SL = {"none": {}, "A100's": slow("a100", "win30_aimext_a100"), "L40S's": slow("l40s"), "B200's": slow("b200")}
+SL = {k: v for k, v in SL.items() if v or k == "none"}
 
 cells = sorted(G); bw = RND[8][2]; ph, pc = RND[8][0], RND[8][1]; lv28 = float(1 << 28)
 L = ["A100-SXM4-80GB: GPU MEASURED (reports of the Explorer jobs, GPU_baseline/results_a100/*.txt); SPUs SIMULATED, one per bank: 1280 SPUs at 1 GHz, SPU alone (a100_est/).",
-     "Not available for the A100: a co-simulation with the NTT's memory traffic (the co-run slowdowns below are a measured GPU's), the interference measurement (job killed at its time limit), power (job failed).", ""]
+     "Not available for the A100 yet: the interference measurement on the GPU (job killed at its time limit; it would check the co-simulation's NTT traffic model), power (job failed).", ""]
 L.append("1. Where the GPU baseline's DPF stage sits (rounds sweep, one block, t = 16, logN = 23, 2^28 leaves, 8 rounds)")
 L.append(f"   measured roofs: memory {bw:.0f} GB/s, ChaCha8 {ph:.2f} G blocks/s (with mod p {pc:.2f}); ridge {ph / bw:.4f} blocks/B = {bw / ph:.0f} B per block (L40S 9, B200 107)")
 h, ch, su, sc = RND[8][3:]; g_el = lv28 / 32      # 2 t leaves per element of g, t = 16
@@ -101,7 +104,8 @@ for sn, sl in SL.items():
     for name, rtt, beta in SCEN[:3]:
         v = [e2e(k, name, rtt, beta, sl) for k in ks]; cnt = collections.Counter(x[1] for x in v); row.append(f"{gm(x[0] for x in v):5.2f}x ({cnt['SPU']} / {cnt['NTT']} / {cnt['net']})")
     L.append(f"   {sn + (' co-simulated window' if sl else ' (the lanes alone)'):39s} | " + " | ".join(f"{x:^26s}" for x in row) + f"   [{len(ks)} cells]")
-L.append("   contention = the difference between the first row and the other two (their slowdowns are another GPU's memory, not the A100's)")
+if "A100's" in SL:
+    v = SL["A100's"]; L.append(f"   contention on the A100 (its co-simulated window, {len(v)} cells): SPU lane x {gm(x[0] for x in v.values()):.4f} (max {max(x[0] for x in v.values()):.4f}), NTT lane x {gm(x[1] for x in v.values()):.3f} (max {max(x[1] for x in v.values()):.3f})")
 L.append("   before the measurement (a100_estimate.txt): 3.8x .. 9.4x (middle 5.7x) / the same / 2.5x .. 5.2x (middle 3.4x); measured L40S 2.22 / 2.22 / 1.92, B200 8.46 / 9.16 / 3.29 (22 cells)")
 
 L += ["", "4. Communication-aware scheduling and tree shape (no co-run slowdown), geomean: baseline ms | PCG^2 ms | speedup",
@@ -127,6 +131,22 @@ for name, rtt, beta in SCEN:
     L.append(f"   {name:24s} | " + " | ".join(row) + "   SPU shapes picked: " + ", ".join(f"{a} x{b}" for a, b in pick.most_common(3)))
 L.append(f"   binary columns: {len(cells)} cells (the baseline program's cells); best-shape column: {len(c25)} cells (the report's)")
 L.append("   SPU windows of the wide-leaf and m-ary shapes: the per-op cycle counts are the generator's formula (gen_dpf_tree_trace.py --radix / --leaf-a), not RTL.")
+# ---- 5. Ironman (aim_ext.py's section 2, the revision's method) ---------------------------------------------------------------
+# GGM-only throughput, 4-ary expansion: units x 8 lanes x f / 155 cycles x 3 leaves per block for the revision's array (2 banks
+# per unit at the DRAM clock), scaled by the simulated speed of this array (1 unit per bank at 1 GHz) against that array on
+# the same memory.  Ironman as in the revision: one core per (pseudo-)channel, one leaf per DRAM clock cycle.
+t0 = cyc(os.path.join(W, "a100_est", "ref_2bank", "spu_a100_chacha_x1_i16_n12_rmw_clk.out")); t1 = WIN[""]
+t1n = cyc(os.path.join(W, "win30_aimext_a100", "spu_a100_chacha_x1_i16_n12_rmw_u16_sb_nom.out")) if os.path.exists(os.path.join(W, "win30_aimext_a100", "spu_a100_chacha_x1_i16_n12_rmw_u16_sb_nom.out")) else None
+F0, CH = 1.6, 80; thr0 = CH * 8 * 8 * F0 / 155 * 3; sc = 2 * t0 / t1; thr = thr0 * sc; iron = CH * F0
+SPU_MM2 = 0.253776; ARX = SPU_MM2 * 24.993 / 251.120; INC = SPU_MM2 * 36.05 / 82.83; IRON_MM2 = 0.0052   # aim_ext.py's constants
+L += ["", "5. GGM throughput and footprint ADP against Ironman (aim_ext.py's method; Ironman: one core per pseudo-channel at the DRAM clock, 1.6 GHz)",
+      f"   simulated array speed vs the revision's array (2 banks per unit, DRAM clock) on HBM2E_A100: 1 unit/bank at 1 GHz {sc:.3f}x" + (f", at the DRAM clock {2 * t0 / t1n:.3f}x" if t1n else "") + f" (clock ratio alone: {2 / F0:.3f}x)",
+      f"   GGM throughput {thr:.0f} G leaves/s vs Ironman {iron:.0f} G ({CH} cores) -> {thr / iron:.2f}x  (the revision's array: {thr0:.0f} G, {thr0 / iron:.2f}x; with Ironman's cores also at 1 GHz: {thr / CH:.2f}x)",
+      "   footprint ADP per stack footprint (one die's area), as the revision's B200 row (64 SPUs and 32 Ironman cores on 121 mm2): an HBM2e stack = 16 pseudo-channels, 256 banks on 8 dies",
+      "   -> 32 SPUs on a die's area, 16 Ironman cores; the 8-die stack and the die area are ASSUMPTIONS (not in the revision): 92 and 121 mm2"]
+for name, a in (("ARX logic only (Table III Compute share)", ARX), ("ChaCha-specific increment over an AiM unit (RTL share)", INC), ("whole SPU", SPU_MM2)):
+    g = [thr / iron * (die + 16 * IRON_MM2) / (die + 32 * a) for die in (92.0, 121.0)]
+    L.append(f"      added area = {name:54s}: {a * 1e3:6.2f}e-3 mm2/unit x 32 = {32 * a:6.3f} mm2 -> ADP gain {g[0]:.2f}x (92 mm2) .. {g[1]:.2f}x (121 mm2)")
 txt = "\n".join(L) + "\n"
 if len(sys.argv) > 1: open(sys.argv[1], "w").write(txt)
 print(txt)

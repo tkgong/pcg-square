@@ -23,8 +23,9 @@ with contextlib.redirect_stdout(io.StringIO()):
     from fig8 import BETA
 PIM = os.path.dirname(os.path.dirname(HERE))
 GEN = os.path.join(PIM, "tools", "gen_dpf_tree_trace.py")
-YAML = {"l40s": os.path.join(PIM, "sim/test/gddr6_dpf_24ch.yaml"), "b200": os.path.join(PIM, "sim/test/hbm3e_dpf_b200d.yaml")}
-FNOM = {"l40s": 2.25, "b200": 2.0}; MACH = {"l40s": "L40S", "b200": "B200"}
+YAML = {"l40s": os.path.join(PIM, "sim/test/gddr6_dpf_24ch.yaml"), "b200": os.path.join(PIM, "sim/test/hbm3e_dpf_b200d.yaml"), "a100": os.path.join(PIM, "sim/test/hbm2e_dpf_a100.yaml")}
+FNOM = {"l40s": 2.25, "b200": 2.0, "a100": 1.6}; MACH = {"l40s": "L40S", "b200": "B200", "a100": "A100"}
+NO_LANES = ("a100",)   # GPUs outside e2e/lanes.py (their GPU baseline is read elsewhere, a100_measured.py): PIM side and co-run slowdowns only, baseline figures nan
 NSPU = {o: 8 * d["ch"] for o, d in DEV.items()}          # 8 SPUs per channel (192 on L40S, 2048 on B200)
 KERNEL_MIN_CK = 20000
 
@@ -184,7 +185,7 @@ def main():
     cells, work = {}, []
     SPU_MS, X0 = {}, {}
     for org in orgs:
-        LN = L_(MACH[base(org)])
+        LN = {} if base(org) in NO_LANES else L_(MACH[base(org)])
         for (c, t) in CFG:
             for lg in LOGN:
                 L = LN.get((c, t, lg))

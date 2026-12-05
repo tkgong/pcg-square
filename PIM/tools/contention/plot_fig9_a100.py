@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The paper's SPU-budget figure and its SPU-network co-scheduling figure for the L40S and the A100, CURRENT configuration
-(e2e_l40s_a100.py: one SPU per bank at 1 GHz, no DRU; A100 GPU measured, SPU lanes simulated, no co-simulation of the A100).
+(e2e_l40s_a100.py: one SPU per bank at 1 GHz, no DRU; A100 GPU measured, SPU lanes simulated, co-run slowdowns from each card's co-simulated window).
  1. Runtime against the SPU budget under six network latencies (plot_fig9_budget.py's model): per cell
     max(SPU lane with N SPUs, NTT lane, (n + 2) alpha), geomean over the cells; ceiling = one SPU per bank (L40S 384,
     A100 1280); star = the smallest budget within 2 % of the 8192-SPU runtime.  Area = N x 0.253970 mm^2 (the paper's SPU).

@@ -13,7 +13,7 @@ Bytes and floors are per real channel (device bytes / channels) times `scale`.
 """
 import csv, os
 HERE = os.path.dirname(os.path.abspath(__file__))
-DEV = {"l40s": dict(ch=24, tck=0.444), "b200": dict(ch=256, tck=0.500)}
+DEV = {"l40s": dict(ch=24, tck=0.444), "b200": dict(ch=256, tck=0.500), "a100": dict(ch=80, tck=0.625)}   # a100: HBM2e, 80 pseudo-channels
 # Channel-count sweep (Q7): B200's HBM3e channels/timing/kernels with a hypothetical channel count;
 # bytes per channel scale with 256/ch, kernel compute floors stay (same SMs), SPUs = 8 per channel.
 for _ch in (8, 16, 32, 48, 96, 128, 192, 512):
@@ -33,10 +33,40 @@ _B200 = {(20, 4): (.1291, .1251, .1422), (20, 16): (.1251, .1213, .1409), (20, 6
          (24, 4): (2.4100, 2.2850, 2.5838), (24, 16): (2.4015, 2.2766, 2.5695), (24, 64): (2.4008, 2.2769, 2.5678)}
 
 
+def report_rows(dev):
+    """rows of results_<dev>/cheddar_bigN_<dev>.csv, or, while a GPU's csv is not in the repository, the best row per
+    design and (logN, batch) from the job's report cheddar_bigN_<dev>.txt (summarize_bigN.py's tables: every consumer
+    here takes the minimum per design, and the report prints that row's time and config)"""
+    res = os.path.abspath(os.path.join(HERE, "..", "..", "..", "GPU_baseline", f"results_{dev}"))
+    path = os.path.join(res, f"cheddar_bigN_{dev}.csv")
+    if os.path.exists(path): return [r for r in csv.DictReader(l for l in open(path) if not l.startswith("#"))]
+    rows, sec = [], 0; txt = os.path.join(res, f"cheddar_bigN_{dev}.txt")
+    if not os.path.exists(txt): return rows
+    def cell(f):   # "0.2003 (9+11 M3/3 B2 R64)" -> (ms, P1) ; "nan (-)" -> None
+        w = f.split(); m = __import__("re").match(r"\((\d+)\+", w[1]) if len(w) > 1 else None
+        return None if w[0] == "nan" else (float(w[0]), int(m.group(1)) if m else 0)
+    for l in open(txt):
+        if l.startswith("PCG output"): sec = 1
+        f = [x.strip() for x in l.split("|")]; h = f[0].split()
+        if not h or not all(x.isdigit() for x in h): continue
+        cols = (("merge", 1), ("cheddar", 2), ("f4c_sm", 3), ("f4c_full", 4)) if sec == 0 and len(h) == 2 and len(f) >= 5 else \
+               (("ole", 2), ("ole_t", 3), ("olep", 4), ("olepb", 5), ("tp", 6), ("tpt", 7), ("tpc", 8)) if sec == 1 and len(h) == 3 else ()
+        for d, i in cols:
+            v = cell(f[i])
+            if v: rows.append(dict(logN=h[0], batch=h[1], design=d, P1=str(v[1]), ms_per_poly=repr(v[0]), mismatches="0"))
+    return rows
+
+
 def ntt_table(dev):
     dev = base(dev)
     if dev == "b200":
         return dict(_B200)
+    if dev != "l40s":   # no fused4 bench on this GPU: merge per multiply from the Cheddar bench's rows, no four-step on GPU-NTT's kernels
+        t = {}
+        for r in report_rows(dev):
+            if r["design"] == "merge" and int(r["mismatches"]) == 0:
+                k = (int(r["logN"]), int(r["batch"])); t[k] = (min(float(r["ms_per_poly"]), t.get(k, (1e9,))[0]), float("nan"), float("nan"))
+        return t
     lines = open(os.path.join(HERE, "ntt_l40s_fused4.csv")).read().splitlines()
     rows = csv.DictReader([lines[0]] + [l for l in lines if not l.startswith(("gpu,", "#"))])
     t = {}
@@ -72,7 +102,7 @@ def cheddar_table(dev):
     if not os.path.exists(path) or not {20, 21, 22, 23, 24} <= {int(r["logN"]) for r in csv.DictReader(open(path)) if r["design"] == "f4c_sm"}:
         path = os.path.join(res, f"cheddar_f4dru_{dev}.csv")
     t = {}
-    for r in csv.DictReader(l for l in open(path) if not l.startswith("#")):
+    for r in (csv.DictReader(l for l in open(path) if not l.startswith("#")) if os.path.exists(path) else report_rows(dev)):
         if r["design"] not in ("cheddar", "f4c_sm", "f4c_full") or int(r["mismatches"]) != 0: continue
         k = (int(r["logN"]), int(r["batch"])); i = ("cheddar", "f4c_sm", "f4c_full").index(r["design"])
         v = list(t.get(k, (1e9, 1e9, 1e9))); v[i] = min(v[i], float(r["ms_per_poly"])); t[k] = tuple(v)
@@ -98,10 +128,9 @@ _OLE = {}
 def ole_table(dev):
     dev = base(dev)
     if dev in _OLE: return _OLE[dev]
-    path = os.path.abspath(os.path.join(HERE, "..", "..", "..", "GPU_baseline", f"results_{dev}", f"cheddar_bigN_{dev}.csv"))
     t = {}
-    if os.path.exists(path):
-        for r in csv.DictReader(l for l in open(path) if not l.startswith("#")):
+    if True:
+        for r in report_rows(dev):
             if r["design"] not in OLE or int(r["mismatches"]) != 0: continue
             k = (int(r["logN"]), int(r["batch"])); i = OLE.index(r["design"]); ms = float(r["ms_per_poly"]) * k[1]
             v = list(t.get(k, ((1e9, 0),) * len(OLE)))

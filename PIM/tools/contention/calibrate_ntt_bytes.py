@@ -8,7 +8,7 @@ import argparse, concurrent.futures as cf, json, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from ntt_jobs import DEV, ntt_table, ole_table, OLE, mul_ms, phases, write_jobs
 PIM = os.path.dirname(os.path.dirname(HERE))
-YAML = {"l40s": os.path.join(PIM, "sim/test/gddr6_dpf_24ch.yaml"), "b200": os.path.join(PIM, "sim/test/hbm3e_dpf_b200d.yaml")}
+YAML = {"l40s": os.path.join(PIM, "sim/test/gddr6_dpf_24ch.yaml"), "b200": os.path.join(PIM, "sim/test/hbm3e_dpf_b200d.yaml"), "a100": os.path.join(PIM, "sim/test/hbm2e_dpf_a100.yaml")}
 ap = argparse.ArgumentParser(); ap.add_argument("--sim", required=True); ap.add_argument("--out", required=True)
 ap.add_argument("--devs", default="l40s,b200"); ap.add_argument("--designs", default="merge,f4dru"); ap.add_argument("--jobs", type=int, default=60)
 a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
