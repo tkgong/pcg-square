@@ -1,0 +1,87 @@
+A100: GPU baseline (gpudpf: GPU-DPF breadth-first, half-tree construction) vs the archived half-tree baseline, same job, same shapes, bit-equal outputs. ratio = gpudpf / half-tree (> 1: gpudpf slower).
+
+1. Starting point: binary tree, A = 1 (DPF stage, ms)
+     (c,t,logN)=(2, 64, 20): half-tree      99.9 | gpudpf      92.6 | 0.927
+     (c,t,logN)=(2, 64, 21): half-tree     194.3 | gpudpf     174.4 | 0.898
+     (c,t,logN)=(2, 64, 22): half-tree     385.0 | gpudpf     337.8 | 0.877
+     (c,t,logN)=(2, 64, 23): half-tree     773.1 | gpudpf     670.0 | 0.867
+     (c,t,logN)=(2, 128, 20): half-tree     196.0 | gpudpf     194.1 | 0.990
+     (c,t,logN)=(2, 128, 21): half-tree     384.8 | gpudpf     352.9 | 0.917
+     (c,t,logN)=(2, 128, 22): half-tree     768.8 | gpudpf     670.3 | 0.872
+     (c,t,logN)=(4, 16, 20): half-tree     140.0 | gpudpf     122.5 | 0.875
+     (c,t,logN)=(4, 16, 21): half-tree     214.7 | gpudpf     200.0 | 0.931
+     (c,t,logN)=(4, 16, 22): half-tree     409.1 | gpudpf     380.2 | 0.929
+     (c,t,logN)=(4, 16, 23): half-tree     797.2 | gpudpf     739.5 | 0.928
+     (c,t,logN)=(4, 16, 24): half-tree    1544.0 | gpudpf    1492.8 | 0.967
+     (c,t,logN)=(8, 4, 20): half-tree     166.7 | gpudpf     193.1 | 1.158
+     (c,t,logN)=(8, 4, 21): half-tree     296.5 | gpudpf     351.2 | 1.185
+     (c,t,logN)=(8, 4, 22): half-tree     560.7 | gpudpf     576.9 | 1.029
+     (c,t,logN)=(8, 4, 23): half-tree    1058.1 | gpudpf    1054.9 | 0.997
+     (c,t,logN)=(8, 4, 24): half-tree    2068.0 | gpudpf    2033.9 | 0.984
+     (c,t,logN)=(8, 8, 20): half-tree     295.1 | gpudpf     278.0 | 0.942
+     (c,t,logN)=(8, 8, 21): half-tree     473.7 | gpudpf     482.1 | 1.018
+     (c,t,logN)=(8, 8, 22): half-tree     897.8 | gpudpf     881.5 | 0.982
+     (c,t,logN)=(8, 8, 23): half-tree    1741.2 | gpudpf    1685.9 | 0.968
+     (c,t,logN)=(8, 8, 24): half-tree    3420.0 | gpudpf    3257.9 | 0.953
+     ratio: geomean 0.960 (min 0.867, max 1.185) over 22; gpudpf not slower in 18; geomean ms half-tree 499.2, gpudpf 479.3
+
+2. Same shape on both sides (all measured shapes)
+     ratio: geomean 0.956 (min 0.737, max 1.439) over 242; gpudpf not slower in 168
+       leaf width  1, bottom arity  2: ratio: geomean 0.960 (min 0.867, max 1.185) over 22; gpudpf not slower in 18
+       leaf width  1, bottom arity  4: ratio: geomean 0.959 (min 0.895, max 1.034) over 22; gpudpf not slower in 21
+       leaf width  1, bottom arity 16: ratio: geomean 1.029 (min 0.956, max 1.106) over 22; gpudpf not slower in 6
+       leaf width  8, bottom arity  2: ratio: geomean 1.012 (min 0.894, max 1.439) over 25; gpudpf not slower in 13
+       leaf width  8, bottom arity  4: ratio: geomean 0.981 (min 0.903, max 1.215) over 35; gpudpf not slower in 23
+       leaf width  8, bottom arity 16: ratio: geomean 0.977 (min 0.919, max 1.316) over 31; gpudpf not slower in 24
+       leaf width 16, bottom arity  2: ratio: geomean 0.920 (min 0.762, max 1.110) over 25; gpudpf not slower in 18
+       leaf width 16, bottom arity  4: ratio: geomean 0.909 (min 0.760, max 1.193) over 26; gpudpf not slower in 19
+       leaf width 16, bottom arity 16: ratio: geomean 0.889 (min 0.737, max 1.080) over 34; gpudpf not slower in 26
+       gpudpf not slower: (8, 4, 23) [2x10 16x2 | A=16] ratio 0.737
+       gpudpf not slower: (2, 64, 24) [8 16x3 | A=16] ratio 0.743
+       gpudpf not slower: (2, 128, 24) [4 16x3 | A=16] ratio 0.755
+       gpudpf not slower: (8, 8, 21) [8 16x3 | A=16] ratio 0.759
+       gpudpf not slower: (2, 128, 24) [4x7 | A=16] ratio 0.760
+       gpudpf not slower: (2, 128, 24) [2x14 | A=16] ratio 0.762
+       gpudpf not slower: (2, 64, 24) [2 4x7 | A=16] ratio 0.765
+       gpudpf not slower: (2, 128, 23) [2 4x6 | A=16] ratio 0.780
+       gpudpf not slower: (2, 64, 23) [4x7 | A=16] ratio 0.781
+       gpudpf not slower: (2, 128, 23) [2 16x3 | A=16] ratio 0.782
+       gpudpf not slower: (2, 64, 24) [2x15 | A=16] ratio 0.783
+       gpudpf not slower: (2, 128, 23) [2x13 | A=16] ratio 0.783
+
+3. Best shape per cell, compute only (DPF stage, ms)
+     (c,t,logN)=(2, 64, 20): half-tree      41.5 [4x6 | A=8] | gpudpf      41.0 [4x6 | A=8] | 0.986
+     (c,t,logN)=(2, 64, 21): half-tree      80.1 [2 4x6 | A=8] | gpudpf      74.6 [4x6 | A=16] | 0.931
+     (c,t,logN)=(2, 64, 22): half-tree     157.2 [4x7 | A=8] | gpudpf     140.3 [2 4x6 | A=16] | 0.893
+     (c,t,logN)=(2, 64, 23): half-tree     306.7 [8x3 4x3 | A=8] | gpudpf     271.2 [4x7 | A=16] | 0.884
+     (c,t,logN)=(2, 64, 24): half-tree     625.2 [4x8 | A=8] | gpudpf     531.8 [2 4x7 | A=16] | 0.851
+     (c,t,logN)=(2, 128, 20): half-tree      82.1 [2 4x5 | A=8] | gpudpf      89.0 [4 8 4x3 | A=8] | 1.085
+     (c,t,logN)=(2, 128, 21): half-tree     157.1 [4x6 | A=8] | gpudpf     153.3 [2 4x5 | A=16] | 0.976
+     (c,t,logN)=(2, 128, 22): half-tree     304.1 [2 4x6 | A=8] | gpudpf     284.5 [8x3 4x2 | A=8] | 0.936
+     (c,t,logN)=(2, 128, 23): half-tree     597.2 [4x7 | A=8] | gpudpf     527.6 [2 4x6 | A=16] | 0.884
+     (c,t,logN)=(2, 128, 24): half-tree    1178.8 [2 4x7 | A=8] | gpudpf    1021.2 [4x7 | A=16] | 0.866
+     (c,t,logN)=(4, 16, 20): half-tree      51.5 [4x7 | A=8] | gpudpf      54.6 [4 16x3 | A=8] | 1.060
+     (c,t,logN)=(4, 16, 21): half-tree      97.4 [2 4x7 | A=8] | gpudpf      95.4 [2 4x7 | A=8] | 0.979
+     (c,t,logN)=(4, 16, 22): half-tree     189.8 [4x8 | A=8] | gpudpf     179.2 [2 8x3 4x3 | A=8] | 0.944
+     (c,t,logN)=(4, 16, 23): half-tree     377.3 [2 4x8 | A=8] | gpudpf     349.1 [16x4 | A=16] | 0.925
+     (c,t,logN)=(4, 16, 24): half-tree     738.7 [4x9 | A=8] | gpudpf     659.2 [2 4x8 | A=16] | 0.892
+     (c,t,logN)=(8, 4, 20): half-tree      97.4 [4x8 | A=8] | gpudpf     100.6 [16x4 | A=8] | 1.033
+     (c,t,logN)=(8, 4, 21): half-tree     174.8 [4 8x3 4x3 | A=8] | gpudpf     179.2 [8 16x2 4x3 | A=8] | 1.025
+     (c,t,logN)=(8, 4, 22): half-tree     329.1 [4x9 | A=8] | gpudpf     334.7 [4x9 | A=8] | 1.017
+     (c,t,logN)=(8, 4, 23): half-tree     633.3 [2 4x9 | A=8] | gpudpf     639.2 [4x5 16x2 | A=16] | 1.009
+     (c,t,logN)=(8, 4, 24): half-tree    1206.2 [4x10 | A=8] | gpudpf    1211.1 [2 4x9 | A=16] | 1.004
+     (c,t,logN)=(8, 8, 20): half-tree     133.5 [2 4x7 | A=8] | gpudpf     139.4 [8 16x3 | A=8] | 1.045
+     (c,t,logN)=(8, 8, 21): half-tree     246.9 [4x8 | A=8] | gpudpf     256.1 [2 4x7 | A=16] | 1.037
+     (c,t,logN)=(8, 8, 22): half-tree     475.3 [2 4x8 | A=8] | gpudpf     464.7 [2 4x8 | A=8] | 0.978
+     (c,t,logN)=(8, 8, 23): half-tree     978.6 [2 4x8 | A=16] | gpudpf     871.3 [2 4x8 | A=16] | 0.890
+     (c,t,logN)=(8, 8, 24): half-tree    1722.9 [2 4x9 | A=8] | gpudpf    1569.3 [4 16x4 | A=16] | 0.911
+     ratio: geomean 0.959 (min 0.851, max 1.085) over 25; gpudpf not slower in 16; geomean ms half-tree 273.4, gpudpf 262.3
+
+4. With the network (DPF + fastest SM-only NTT; each side's best measured shape per network), ms geomean over the cells
+     network                  |  serial: half-tree    gpudpf  ratio |  co-scheduled: half-tree    gpudpf  ratio | gpudpf not slower (serial / co-scheduled)
+     alpha = 500 us (paper)   |              284.5     272.1  0.957 |                    277.1     266.0  0.960 | 16 / 16 of 25
+     40 Gbps (paper)          |              282.1     271.5  0.963 |                    277.1     266.0  0.960 | 16 / 16 of 25
+     400 Mbps (paper)         |              521.6     515.9  0.989 |                    380.4     370.3  0.973 | 14 / 17 of 25
+     0.5 ms + 40 Gbps         |              289.4     277.8  0.960 |                    277.1     266.0  0.960 | 16 / 16 of 25
+     20 ms + 4 Gbps           |              515.3     492.7  0.956 |                    341.6     328.4  0.961 | 20 / 20 of 25
+     50 ms + 400 Mbps         |             1062.1    1039.1  0.978 |                    747.9     738.5  0.987 | 21 / 22 of 25

@@ -116,10 +116,12 @@ static int roofs(int iters) {
 // kernels of --roofs launched with 1, 2, 4, .. thread blocks of 256 threads (no memory traffic): the block rate must
 // stop growing once every SM is occupied.
 static int compute_use(int iters) {
-  cudaDeviceProp pr; CKC(cudaGetDeviceProperties(&pr, 0));
-  const int TPB = DPF_BREADTH_PARALLEL_THREADS_PER_BLOCK; const long cap = (long)pr.multiProcessorCount * pr.maxThreadsPerMultiProcessor;
-  std::printf("DEVICE name=%s sm_count=%d max_threads_per_sm=%d resident_threads=%ld resident_blocks_of_%d=%ld regs_per_sm=%d clock_khz=%d\n",
-              pr.name, pr.multiProcessorCount, pr.maxThreadsPerMultiProcessor, cap, TPB, cap / TPB, pr.regsPerMultiprocessor, pr.clockRate);
+  // device attributes, not cudaDeviceProp's fields: CUDA 13.0 removed several of those (the B200 job's build of this file
+  // failed with clockRate / regsPerMultiprocessor printed here); cudaDeviceProp is read for the name only
+  cudaDeviceProp pr; CKC(cudaGetDeviceProperties(&pr, 0)); int sms = 0, tps = 0;
+  CKC(cudaDeviceGetAttribute(&sms, cudaDevAttrMultiProcessorCount, 0)); CKC(cudaDeviceGetAttribute(&tps, cudaDevAttrMaxThreadsPerMultiProcessor, 0));
+  const int TPB = DPF_BREADTH_PARALLEL_THREADS_PER_BLOCK; const long cap = (long)sms * tps;
+  std::printf("DEVICE name=%s sm_count=%d max_threads_per_sm=%d resident_threads=%ld resident_blocks_of_%d=%ld\n", pr.name, sms, tps, cap, TPB, cap / TPB);
   const size_t TMAX = (size_t)1 << 24; uint128_t_gpu* a = nullptr; uint64_t* o = nullptr;
   CKC(cudaMalloc(&a, TMAX * 16)); CKC(cudaMalloc(&o, TMAX * 8));
   for (size_t nb = 1; nb * TPB <= TMAX; nb *= 2) {

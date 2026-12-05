@@ -1,0 +1,8 @@
+a100: NVIDIA A100-SXM4-80GB, the GPU baseline's kernels with the PRF at R rounds (8 = the baseline; other R: same bytes, not the PCG's function); one block, t = 16, logN = 23, 268,435,456 leaves; kernel-only ms, best of 5; (x) = time / time at 8 rounds
+   R  | PRF alone, G blocks/s (with mod p) | memory roof GB/s |  level hash        children          sums              scatter           | all kernels
+    2 |     446.63 ( 311.61)          |       1883.5     |    5.333 (0.62x)    10.413 (1.01x)     2.481 (0.29x)     5.373 (0.53x) |   23.601 (0.63x)
+    4 |      96.03 (  94.66)          |       1870.7     |    5.388 (0.63x)    10.377 (1.01x)     3.843 (0.45x)     5.675 (0.56x) |   25.284 (0.67x)
+    8 |      34.76 (  32.90)          |       1883.3     |    8.564 (1.00x)    10.276 (1.00x)     8.561 (1.00x)    10.216 (1.00x) |   37.617 (1.00x)
+   16 |      17.81 (  17.21)          |       1877.0     |   16.003 (1.87x)    10.366 (1.01x)    15.946 (1.86x)    17.931 (1.76x) |   60.245 (1.60x)
+   32 |       9.01 (   8.81)          |       1877.6     |   30.947 (3.61x)    10.282 (1.00x)    30.814 (3.60x)    33.504 (3.28x) |  105.547 (2.81x)
+  from 2 to 32 rounds the PRF alone slows by 49.6x; the kernels' time grows by: level hash 5.80x, children 0.99x, sums 12.42x, scatter 6.24x

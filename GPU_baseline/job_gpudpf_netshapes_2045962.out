@@ -1,0 +1,136 @@
+job=2045962 node=b0016
+b0016
+2026-12-04T03:14:32-05:00
+commit: d57ce23ce38ad07ece73a2f94a1cbf5477a105aa  branch: b200-gpudpf-netshapes-2026-12-03
+---- NODE-LEVEL co-tenancy BEFORE ----
+     JOBID           USER                     NAME    STATE CPUS TRES_PER_NODE
+   2031672   cbalfour_wpi                rlrl-b200  RUNNING    8 gres/gpu:1
+ 2045225_0       czn97_bu          mace_ladder_mon  RUNNING   16 N/A
+ 2045225_1       czn97_bu          mace_ladder_mon  RUNNING   16 N/A
+   2047295 zhang_boyua_ne rs_p6_l_distill_cool2_a1  RUNNING   16 gres/gpu:1
+   2047285 zhang_boyua_ne rs_p6_l_distill_cool1_a1  RUNNING   16 gres/gpu:1
+   2029215       na_w_neu                X2_s14_e5  RUNNING   16 gres/gpu:b200:1
+   2029213       na_w_neu               X2_s14_ect  RUNNING   16 gres/gpu:b200:1
+   2045962   gong_ten_neu     pcg-gpudpf-netshapes  RUNNING    8 gres/gpu:b200:1
+loadavg: 14.84 16.10 16.54 16/2764 1985543
+index, name, driver_version, memory.total [MiB], memory.used [MiB], utilization.gpu [%]
+0, NVIDIA B200, 620.70.06, 183359 MiB, 0 MiB, 0 %
+pid, used_gpu_memory [MiB]
+################ 0. are all compute units busy ################
+BUILD FAILED: gpudpf_roofline
+compute-use step failed
+################ 1. round-count sweep of the baseline's kernels ################
+BUILD FAILED: rounds 2
+rounds step failed
+################ 2. network-chosen shapes ################
+round 1 shapes (38): 2:128:20:2;3;2;2;2:8 2:128:22:3;3;3;2;2:8 2:128:24:2;2;2;2;2;2;2;2;1;1:1 2:64:21:3;3;3;2;2:8 2:64:22:3;3;4;4:8 2:64:23:3;3;3;2;2;2:8 2:64:23:3;3;4;4:16 2:64:24:1;3;3;3;2;2;2:8 2:64:24:4;4;4;2;2:8 4:16:20:1;1;1;1;1;1;1;1;1;1;1;1;1;2;2:1 4:16:20:1;1;1;1;1;1;4;4:8 4:16:20:3;3;4;4:8 4:16:20:5;4;4:16 4:16:21:3;3;4;4:16 4:16:21:6;4;4:16 4:16:22:1;1;1;1;1;1;1;1;1;1;1;1;2;2:8 4:16:23:1;1;1;1;1;1;1;1;1;4;4:8 4:16:23:4;5;4;4:8 4:16:24:1;1;1;1;1;1;1;1;1;1;4;4:8 4:16:24:2;2;2;2;2;4;4:8 4:16:24:3;3;3;4;4:16 8:4:20:1;1;1;1;1;1;1;1;4;4:8 8:4:21:1;1;1;1;1;1;1;1;1;4;4:8 8:4:22:1;1;1;1;1;1;1;1;1;1;4;4:8 8:4:22:1;3;3;3;4;4:8 8:4:22:3;3;4;4;4:8 8:4:22:4;5;4;4:16 8:4:23:5;5;4;4:16 8:4:24:2;3;3;3;3;2;2;2:8 8:8:20:1;1;1;1;1;1;1;1;1;1;1;2;2:8 8:8:20:1;1;1;1;1;1;1;4;4:8 8:8:20:3;3;4;4:16 8:8:20:6;4;4:16 8:8:21:1;1;1;1;1;1;1;1;4;4:8 8:8:22:1;1;1;1;1;1;1;1;1;4;4:8 8:8:22:1;2;2;2;2;4;4:8 8:8:23:1;1;1;1;1;1;1;1;1;1;4;4:8 8:8:23:3;3;3;4;4:16
+SHAPES_DONE
+round 2 shapes (0): 
+plan left: 0
+B200: GPU baseline (gpudpf: GPU-DPF breadth-first, half-tree construction) vs the archived half-tree baseline, same job, same shapes, bit-equal outputs. ratio = gpudpf / half-tree (> 1: gpudpf slower).
+
+1. Starting point: binary tree, A = 1 (DPF stage, ms)
+     (c,t,logN)=(2, 64, 20): half-tree      48.1 | gpudpf      43.7 | 0.907
+     (c,t,logN)=(2, 64, 21): half-tree      93.4 | gpudpf      82.8 | 0.887
+     (c,t,logN)=(2, 64, 22): half-tree     183.7 | gpudpf     159.6 | 0.869
+     (c,t,logN)=(2, 64, 23): half-tree     362.1 | gpudpf     314.5 | 0.868
+     (c,t,logN)=(2, 64, 24): half-tree     684.0 | gpudpf     622.8 | 0.911
+     (c,t,logN)=(2, 128, 20): half-tree      95.0 | gpudpf      85.0 | 0.895
+     (c,t,logN)=(2, 128, 21): half-tree     184.7 | gpudpf     159.3 | 0.862
+     (c,t,logN)=(2, 128, 22): half-tree     362.7 | gpudpf     306.9 | 0.846
+     (c,t,logN)=(2, 128, 23): half-tree     715.6 | gpudpf     600.2 | 0.839
+     (c,t,logN)=(2, 128, 24): half-tree    1421.1 | gpudpf    1189.0 | 0.837
+     (c,t,logN)=(4, 16, 20): half-tree      58.0 | gpudpf      54.2 | 0.934
+     (c,t,logN)=(4, 16, 21): half-tree     106.0 | gpudpf      97.9 | 0.924
+     (c,t,logN)=(4, 16, 22): half-tree     198.0 | gpudpf     185.1 | 0.935
+     (c,t,logN)=(4, 16, 23): half-tree     373.8 | gpudpf     354.0 | 0.947
+     (c,t,logN)=(4, 16, 24): half-tree     732.0 | gpudpf     699.0 | 0.955
+     (c,t,logN)=(8, 4, 20): half-tree      97.2 | gpudpf      99.3 | 1.021
+     (c,t,logN)=(8, 4, 21): half-tree     161.5 | gpudpf     164.0 | 1.015
+     (c,t,logN)=(8, 4, 22): half-tree     281.9 | gpudpf     263.0 | 0.933
+     (c,t,logN)=(8, 4, 23): half-tree     538.3 | gpudpf     517.4 | 0.961
+     (c,t,logN)=(8, 4, 24): half-tree    1018.6 | gpudpf    1012.2 | 0.994
+     (c,t,logN)=(8, 8, 20): half-tree     143.7 | gpudpf     136.6 | 0.950
+     (c,t,logN)=(8, 8, 21): half-tree     243.0 | gpudpf     235.7 | 0.970
+     (c,t,logN)=(8, 8, 22): half-tree     451.5 | gpudpf     431.4 | 0.956
+     (c,t,logN)=(8, 8, 23): half-tree     840.8 | gpudpf     819.7 | 0.975
+     (c,t,logN)=(8, 8, 24): half-tree    1659.1 | gpudpf    1595.2 | 0.961
+     ratio: geomean 0.925 (min 0.837, max 1.021) over 25; gpudpf not slower in 23; geomean ms half-tree 285.0, gpudpf 263.5
+
+2. Same shape on both sides (all measured shapes)
+     ratio: geomean 0.970 (min 0.809, max 1.157) over 261; gpudpf not slower in 159
+       leaf width  1, bottom arity  2: ratio: geomean 0.921 (min 0.837, max 1.021) over 26; gpudpf not slower in 24
+       leaf width  1, bottom arity  4: ratio: geomean 0.967 (min 0.874, max 1.075) over 25; gpudpf not slower in 17
+       leaf width  1, bottom arity 16: ratio: geomean 1.081 (min 1.018, max 1.157) over 24; gpudpf not slower in 0
+       leaf width  8, bottom arity  2: ratio: geomean 0.959 (min 0.879, max 1.026) over 25; gpudpf not slower in 16
+       leaf width  8, bottom arity  4: ratio: geomean 0.975 (min 0.893, max 1.106) over 34; gpudpf not slower in 20
+       leaf width  8, bottom arity 16: ratio: geomean 1.004 (min 0.928, max 1.069) over 42; gpudpf not slower in 18
+       leaf width 16, bottom arity  2: ratio: geomean 0.938 (min 0.812, max 1.056) over 25; gpudpf not slower in 18
+       leaf width 16, bottom arity  4: ratio: geomean 0.936 (min 0.809, max 1.062) over 25; gpudpf not slower in 19
+       leaf width 16, bottom arity 16: ratio: geomean 0.948 (min 0.836, max 1.075) over 35; gpudpf not slower in 27
+       gpudpf not slower: (2, 64, 24) [2 4x7 | A=16] ratio 0.809
+       gpudpf not slower: (2, 64, 20) [2 4x5 | A=16] ratio 0.809
+       gpudpf not slower: (2, 64, 24) [2x15 | A=16] ratio 0.812
+       gpudpf not slower: (2, 128, 24) [2x14 | A=16] ratio 0.827
+       gpudpf not slower: (2, 128, 24) [4x7 | A=16] ratio 0.832
+       gpudpf not slower: (2, 64, 24) [8 16x3 | A=16] ratio 0.836
+       gpudpf not slower: (2, 128, 24) [2x18 | A=1] ratio 0.837
+       gpudpf not slower: (2, 128, 23) [2x17 | A=1] ratio 0.839
+       gpudpf not slower: (2, 128, 24) [4 16x3 | A=16] ratio 0.842
+       gpudpf not slower: (2, 128, 24) [4x8 2x2 | A=1] ratio 0.846
+       gpudpf not slower: (2, 128, 22) [2x16 | A=1] ratio 0.846
+       gpudpf not slower: (2, 64, 20) [8 16x2 | A=16] ratio 0.851
+
+3. Best shape per cell, compute only (DPF stage, ms)
+     (c,t,logN)=(2, 64, 20): half-tree      16.5 [4x6 | A=8] | gpudpf      16.1 [4x6 | A=8] | 0.973
+     (c,t,logN)=(2, 64, 21): half-tree      30.4 [8x3 4x2 | A=8] | gpudpf      28.6 [8x3 4x2 | A=8] | 0.941
+     (c,t,logN)=(2, 64, 22): half-tree      59.0 [4x7 | A=8] | gpudpf      55.4 [4x7 | A=8] | 0.939
+     (c,t,logN)=(2, 64, 23): half-tree     110.2 [2 4x7 | A=8] | gpudpf     103.9 [8x3 4x3 | A=8] | 0.943
+     (c,t,logN)=(2, 64, 24): half-tree     223.7 [2 8x3 4x3 | A=8] | gpudpf     200.9 [2 8x3 4x3 | A=8] | 0.898
+     (c,t,logN)=(2, 128, 20): half-tree      31.5 [4 8 4x3 | A=8] | gpudpf      31.5 [4 8 4x3 | A=8] | 0.999
+     (c,t,logN)=(2, 128, 21): half-tree      58.5 [4x6 | A=8] | gpudpf      56.4 [4x6 | A=8] | 0.963
+     (c,t,logN)=(2, 128, 22): half-tree     111.5 [2 4x6 | A=8] | gpudpf     104.6 [2 4x6 | A=8] | 0.938
+     (c,t,logN)=(2, 128, 23): half-tree     216.3 [4x7 | A=8] | gpudpf     198.6 [4x7 | A=8] | 0.918
+     (c,t,logN)=(2, 128, 24): half-tree     425.9 [2 4x7 | A=8] | gpudpf     381.9 [2 4x7 | A=8] | 0.896
+     (c,t,logN)=(4, 16, 20): half-tree      22.5 [8x2 16x2 | A=8] | gpudpf      23.0 [8x2 16x2 | A=8] | 1.024
+     (c,t,logN)=(4, 16, 21): half-tree      41.4 [2 4x7 | A=8] | gpudpf      41.6 [2 4x7 | A=8] | 1.004
+     (c,t,logN)=(4, 16, 22): half-tree      76.6 [4x8 | A=8] | gpudpf      77.9 [4x8 | A=8] | 1.016
+     (c,t,logN)=(4, 16, 23): half-tree     151.7 [16 32 16x2 | A=8] | gpudpf     145.7 [2 4x8 | A=8] | 0.961
+     (c,t,logN)=(4, 16, 24): half-tree     283.7 [4 16x4 | A=8] | gpudpf     271.1 [4x9 | A=8] | 0.956
+     (c,t,logN)=(8, 4, 20): half-tree      51.3 [16x4 | A=8] | gpudpf      51.6 [16x4 | A=8] | 1.005
+     (c,t,logN)=(8, 4, 21): half-tree      88.3 [2 16x4 | A=8] | gpudpf      88.4 [2 16x4 | A=8] | 1.001
+     (c,t,logN)=(8, 4, 22): half-tree     155.6 [2 8x3 16x2 | A=8] | gpudpf     156.9 [2 8x3 16x2 | A=8] | 1.009
+     (c,t,logN)=(8, 4, 23): half-tree     292.0 [2 4x9 | A=8] | gpudpf     302.1 [2 4x9 | A=8] | 1.034
+     (c,t,logN)=(8, 4, 24): half-tree     524.3 [4 8x4 4x3 | A=8] | gpudpf     534.8 [4 8x4 4x3 | A=8] | 1.020
+     (c,t,logN)=(8, 8, 20): half-tree      64.1 [8 16x3 | A=8] | gpudpf      64.0 [8 16x3 | A=8] | 0.999
+     (c,t,logN)=(8, 8, 21): half-tree     115.2 [4x8 | A=8] | gpudpf     117.7 [16x4 | A=8] | 1.021
+     (c,t,logN)=(8, 8, 22): half-tree     208.7 [2 4x4 16x2 | A=8] | gpudpf     210.6 [2 16x4 | A=8] | 1.009
+     (c,t,logN)=(8, 8, 23): half-tree     404.7 [2x10 16x2 | A=8] | gpudpf     390.4 [4x9 | A=8] | 0.965
+     (c,t,logN)=(8, 8, 24): half-tree     757.1 [2 4x9 | A=8] | gpudpf     753.2 [2 4x9 | A=8] | 0.995
+     ratio: geomean 0.976 (min 0.896, max 1.034) over 25; gpudpf not slower in 15; geomean ms half-tree 113.1, gpudpf 110.4
+
+4. With the network (DPF + fastest SM-only NTT; each side's best measured shape per network), ms geomean over the cells
+     network                  |  serial: half-tree    gpudpf  ratio |  co-scheduled: half-tree    gpudpf  ratio | gpudpf not slower (serial / co-scheduled)
+     alpha = 500 us (paper)   |              120.4     118.0  0.980 |                    114.8     112.1  0.976 | 14 / 15 of 25
+     40 Gbps (paper)          |              120.3     117.7  0.978 |                    114.8     112.1  0.976 | 14 / 15 of 25
+     400 Mbps (paper)         |              327.0     323.3  0.989 |                    230.1     230.0  0.999 | 17 / 16 of 25
+     0.5 ms + 40 Gbps         |              126.2     123.6  0.979 |                    114.8     112.1  0.976 | 14 / 15 of 25
+     20 ms + 4 Gbps           |              322.5     321.4  0.997 |                    216.3     214.2  0.990 | 14 / 21 of 25
+     50 ms + 400 Mbps         |              834.9     834.6  1.000 |                    656.6     656.9  1.001 | 13 / 24 of 25
+
+gpudpf_radix: rows 263  OK 261  FP_MISMATCH 0  OOM_SKIP 2
+halftree_radix: rows 263  OK 261  FP_MISMATCH 0  OOM_SKIP 2
+---- NODE-LEVEL co-tenancy AFTER ----
+     JOBID           USER                     NAME    STATE CPUS TRES_PER_NODE
+   2031672   cbalfour_wpi                rlrl-b200  RUNNING    8 gres/gpu:1
+ 2045225_0       czn97_bu          mace_ladder_mon  RUNNING   16 N/A
+ 2045225_1       czn97_bu          mace_ladder_mon  RUNNING   16 N/A
+   2047295 zhang_boyua_ne rs_p6_l_distill_cool2_a1  RUNNING   16 gres/gpu:1
+   2047285 zhang_boyua_ne rs_p6_l_distill_cool1_a1  RUNNING   16 gres/gpu:1
+   2029215       na_w_neu                X2_s14_e5  RUNNING   16 gres/gpu:b200:1
+   2029213       na_w_neu               X2_s14_ect  RUNNING   16 gres/gpu:b200:1
+   2045962   gong_ten_neu     pcg-gpudpf-netshapes  RUNNING    8 gres/gpu:b200:1
+loadavg: 16.53 16.15 16.41 11/2844 1990162
+pid, used_gpu_memory [MiB]
+TOTAL WALL CLOCK: 273 s
+NETSHAPES_DONE

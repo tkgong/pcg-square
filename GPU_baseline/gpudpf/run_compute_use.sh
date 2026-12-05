@@ -9,7 +9,7 @@ set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$HERE/.." && pwd)"; TAG="$1"; export CUDA_VISIBLE_DEVICES="${2:-0}"
 CAP=$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader -i "$CUDA_VISIBLE_DEVICES" | head -1 | tr -d ' .')
 NVCC="${NVCC:-/usr/local/cuda/bin/nvcc}"; mkdir -p "$HERE/bin"; R="$HERE/bin/gpudpf_roofline_sm_$CAP"; G="$HERE/bin/gpudpf_baseline_sm_$CAP"
-"$NVCC" -O3 -std=c++17 -arch=sm_$CAP -I"$HERE" "$HERE/gpudpf_roofline.cu" -o "$R" 2> "$HERE/bin/gpudpf_roofline.build.log" || { echo "BUILD FAILED: gpudpf_roofline"; exit 1; }
+"$NVCC" -O3 -std=c++17 -arch=sm_$CAP -I"$HERE" "$HERE/gpudpf_roofline.cu" -o "$R" 2> "$HERE/bin/gpudpf_roofline.build.log" || { echo "BUILD FAILED: gpudpf_roofline"; tail -8 "$HERE/bin/gpudpf_roofline.build.log"; exit 1; }
 "$NVCC" -O3 -std=c++17 -arch=sm_$CAP -I"$HERE" "$HERE/gpudpf_baseline.cu" -o "$G" 2> "$HERE/bin/gpudpf_baseline.build.log" || { echo "BUILD FAILED: gpudpf_baseline"; exit 1; }
 OUT="$ROOT/results_$TAG"; mkdir -p "$OUT"; TXT="$OUT/gpudpf_compute_$TAG.txt"; LOG="$OUT/gpudpf_compute_$TAG.out"
 { echo "repo $(git -C "$HERE" rev-parse HEAD 2>/dev/null)"; nvidia-smi --query-gpu=index,name,driver_version,memory.used,utilization.gpu,clocks.max.sm --format=csv; nvidia-smi --query-compute-apps=pid,used_memory --format=csv; } > "$LOG"

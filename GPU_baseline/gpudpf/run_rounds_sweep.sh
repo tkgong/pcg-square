@@ -17,7 +17,7 @@ echo "gpu,rounds,t,logN,leaves,nodes,g_elems,hash_ms,level_ms,sum_ms,scatter_ms,
 BASEFP=$("$G" --c 1 --t $T --logN $LG --iters 1 2>&1 | grep '^RESULT' | tail -1 | grep -oP '(?<= fp=)[0-9a-f]+')
 for R in $RS; do
   B="$HERE/bin/gpudpf_roofline_r${R}_sm_$CAP"
-  "$NVCC" -O3 -std=c++17 -arch=sm_$CAP -DCHACHA_ROUNDS=$R -I"$HERE" "$HERE/gpudpf_roofline.cu" -o "$B" 2> "$HERE/bin/gpudpf_roofline_r$R.build.log" || { echo "BUILD FAILED: rounds $R"; exit 1; }
+  "$NVCC" -O3 -std=c++17 -arch=sm_$CAP -DCHACHA_ROUNDS=$R -I"$HERE" "$HERE/gpudpf_roofline.cu" -o "$B" 2> "$HERE/bin/gpudpf_roofline_r$R.build.log" || { echo "BUILD FAILED: rounds $R"; tail -8 "$HERE/bin/gpudpf_roofline_r$R.build.log"; exit 1; }
   ro=$("$B" --roofs --iters 5 2>&1 | tee -a "$LOG"); r=$("$B" --t $T --logN $LG --iters 5 2>&1 | tee -a "$LOG" | grep '^POINT' | tail -1)
   f() { echo "$r" | grep -oP "(?<= $1=)[^ ]+" | head -1; }
   pk() { echo "$ro" | grep "name=$1 " | grep -oP '(?<=Gblocks_per_s=)[^ ]+'; }

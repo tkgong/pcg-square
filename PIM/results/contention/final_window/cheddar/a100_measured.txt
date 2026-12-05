@@ -1,0 +1,65 @@
+A100-SXM4-80GB: GPU MEASURED (reports of the Explorer jobs, GPU_baseline/results_a100/*.txt); SPUs SIMULATED, one per bank: 1280 SPUs at 1 GHz, SPU alone (a100_est/).
+Not available for the A100: a co-simulation with the NTT's memory traffic (the co-run slowdowns below are a measured GPU's), the interference measurement (job killed at its time limit), power (job failed).
+
+1. Where the GPU baseline's DPF stage sits (rounds sweep, one block, t = 16, logN = 23, 2^28 leaves, 8 rounds)
+   measured roofs: memory 1883 GB/s, ChaCha8 34.76 G blocks/s (with mod p 32.90); ridge 0.0185 blocks/B = 54 B per block (L40S 9, B200 107)
+   level hash   8.564 ms      31.3 G blocks/s =  90% of its bound (compute roof);  time at 2 / 32 rounds: 0.62x / 3.61x
+   children    10.276 ms    1671.8 GB/s       =  89% of its bound (memory roof);  time at 2 / 32 rounds: 1.01x / 1.00x
+   sums         8.561 ms      31.4 G blocks/s =  95% of its bound (compute roof);  time at 2 / 32 rounds: 0.29x / 3.60x
+   scatter     10.216 ms      26.3 G blocks/s =  80% of its bound (compute roof);  time at 2 / 32 rounds: 0.53x / 3.28x
+   kernels bound by the compute roof: 73% of the kernel time; the PRF alone at 2 / 32 rounds: 12.8x / 0.26x its rate at 8
+
+2. DPF stage, binary tree, A = 1: GPU baseline ms (measured: expand, output layer, total) | 1280 SPUs ms (simulated, alone) | GPU / SPU
+   SPU window: 4,267,961 CK x 0.625 ns = 2.667 ms per 16 subtrees of 2^12 leaves per SPU = 31.4 G leaves/s
+   (c,t,logN)=(2, 64, 20)  :    43.1    51.0    94.0 |   17.17 |  5.47x
+   (c,t,logN)=(2, 64, 21)  :    77.9    81.3   159.2 |   34.18 |  4.66x
+   (c,t,logN)=(2, 64, 22)  :   153.0   161.6   314.6 |   68.35 |  4.60x
+   (c,t,logN)=(2, 64, 23)  :   301.8   322.9   624.7 |  136.71 |  4.57x
+   (c,t,logN)=(2, 128, 20) :    83.0    77.7   160.7 |   34.18 |  4.70x
+   (c,t,logN)=(2, 128, 21) :   157.5   154.4   311.9 |   68.35 |  4.56x
+   (c,t,logN)=(2, 128, 22) :   306.2   307.6   613.9 |  136.71 |  4.49x
+   (c,t,logN)=(4, 16, 20)  :    44.3    50.0    94.3 |   17.17 |  5.49x
+   (c,t,logN)=(4, 16, 21)  :    81.9    97.6   179.6 |   34.18 |  5.25x
+   (c,t,logN)=(4, 16, 22)  :   156.5   197.1   353.6 |   68.35 |  5.17x
+   (c,t,logN)=(4, 16, 23)  :   305.0   395.1   700.1 |  136.71 |  5.12x
+   (c,t,logN)=(4, 16, 24)  :   602.5   772.9  1375.3 |  273.25 |  5.03x
+   (c,t,logN)=(8, 4, 20)   :    65.8    88.2   154.0 |   17.17 |  8.97x
+   (c,t,logN)=(8, 4, 21)   :   105.3   165.0   270.3 |   34.18 |  7.91x
+   (c,t,logN)=(8, 4, 22)   :   181.9   333.5   515.4 |   68.35 |  7.54x
+   (c,t,logN)=(8, 4, 23)   :   331.7   666.5   998.2 |  136.71 |  7.30x
+   (c,t,logN)=(8, 4, 24)   :   629.0  1286.0  1915.0 |  273.25 |  7.01x
+   (c,t,logN)=(8, 8, 20)   :   103.2   123.1   226.3 |   34.18 |  6.62x
+   (c,t,logN)=(8, 8, 21)   :   180.6   243.6   424.3 |   68.35 |  6.21x
+   (c,t,logN)=(8, 8, 22)   :   328.9   475.7   804.6 |  136.71 |  5.89x
+   (c,t,logN)=(8, 8, 23)   :   628.1   970.8  1598.9 |  273.25 |  5.85x
+   (c,t,logN)=(8, 8, 24)   :  1221.4  1925.4  3146.8 |  546.33 |  5.76x
+   geomean over 22 cells: GPU 429.3 ms, SPU 75.17 ms, GPU / SPU 5.71x (min 4.49, max 8.97)
+     (c,t)=(2,64): 4.81x
+     (c,t)=(2,128): 4.58x
+     (c,t)=(4,16): 5.21x
+     (c,t)=(8,4): 7.72x
+     (c,t)=(8,8): 6.06x
+   before the measurement (a100_estimate.txt, GPU interpolated from L40S and B200): 3.81x .. 9.34x, middle 5.63x; measured L40S 2.20x, B200 9.10x
+
+3. End to end, binary tree, A = 1, 22 cells, geomean (cells of PCG^2 bound by the SPU lane / the NTT lane / the network)
+   baseline NTT = fastest SM-only design of the report (geomean 3.51 ms; DPF 429.3 ms); NTT lane of PCG^2 = olepb (geomean 3.51 ms)
+   co-run slowdowns of the two lanes       |   alpha = 500 us (paper)   |      40 Gbps (paper)       |      400 Mbps (paper)     
+   none (the lanes alone)                  |     5.77x (22 / 0 / 0)     |     5.77x (22 / 0 / 0)     |     3.46x (12 / 0 / 10)      [22 cells]
+   L40S's co-simulated window              |     5.76x (22 / 0 / 0)     |     5.76x (22 / 0 / 0)     |     3.46x (12 / 0 / 10)      [22 cells]
+   B200's co-simulated window              |     5.77x (22 / 0 / 0)     |     5.77x (22 / 0 / 0)     |     3.46x (12 / 0 / 10)      [22 cells]
+   contention = the difference between the first row and the other two (their slowdowns are another GPU's memory, not the A100's)
+   before the measurement (a100_estimate.txt): 3.8x .. 9.4x (middle 5.7x) / the same / 2.5x .. 5.2x (middle 3.4x); measured L40S 2.22 / 2.22 / 1.92, B200 8.46 / 9.16 / 3.29 (22 cells)
+
+4. Communication-aware scheduling and tree shape (no co-run slowdown), geomean: baseline ms | PCG^2 ms | speedup
+   serial = DPF + NTT + network rounds one after another; co-scheduled = the network rounds overlap the computation (max);
+   best shape: the baseline's best measured shape per network (the job's report, baseline_compare_a100.txt: produced before the per-multiply NTT rows existed)
+               against the best of the six simulated SPU shapes per cell and network; ratio of the two geomeans over the report's cells
+   network                  |      binary A = 1, serial      |   binary A = 1, co-scheduled   |       best shape, co-scheduled      
+   alpha = 500 us (paper)   |   448.2 |   94.39 |  4.75x |   433.9 |   75.17 |  5.77x |   266.0 |   12.66 | 21.01x   SPU shapes picked: 16-ary, A = 16 x25
+   40 Gbps (paper)          |   436.5 |   82.58 |  5.29x |   433.9 |   75.17 |  5.77x |   266.0 |   13.03 | 20.41x   SPU shapes picked: 16-ary, A = 16 x20, 4-ary, A = 8 x3, 4-ary, A = 16 x2
+   400 Mbps (paper)         |   619.3 |  203.09 |  3.05x |   503.2 |  145.30 |  3.46x |   370.3 |  114.50 |  3.23x   SPU shapes picked: binary, A = 1 x16, binary, A = 16 x8, 4-ary, A = 16 x1
+   0.5 ms + 40 Gbps         |   450.8 |   96.60 |  4.67x |   433.9 |   75.17 |  5.77x |   266.0 |   14.79 | 17.99x   SPU shapes picked: 16-ary, A = 16 x19, 4-ary, A = 8 x4, 4-ary, A = 16 x2
+   20 ms + 4 Gbps           |   944.6 |  538.33 |  1.75x |   624.1 |  430.50 |  1.45x |   328.4 |  171.50 |  1.91x   SPU shapes picked: 16-ary, A = 16 x20, 4-ary, A = 8 x5
+   50 ms + 400 Mbps         |  1760.8 | 1304.03 |  1.35x |  1286.4 | 1185.47 |  1.09x |   738.5 |  651.51 |  1.13x   SPU shapes picked: 16-ary, A = 16 x15, 4-ary, A = 8 x5, 4-ary, A = 1 x5
+   binary columns: 22 cells (the baseline program's cells); best-shape column: 25 cells (the report's)
+   SPU windows of the wide-leaf and m-ary shapes: the per-op cycle counts are the generator's formula (gen_dpf_tree_trace.py --radix / --leaf-a), not RTL.
