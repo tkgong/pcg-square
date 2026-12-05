@@ -749,6 +749,14 @@ private:
         const int c = (r.req_class >= 0 && r.req_class < NCLS) ? r.req_class : 0;
         const auto &meta = m_dram->m_command_meta(r.command);
         if (c == 0 && meta.is_accessing) m_last_pim_col = m_clk;
+        if (meta.is_accessing) {   // CMD_TRACE=<file>: every column access of channel 0 (clk, class, command, address vector); off by default
+            static FILE *tf = getenv("CMD_TRACE") ? fopen(getenv("CMD_TRACE"), "w") : nullptr;
+            if (tf && m_channel_id == 0) {
+                fprintf(tf, "%ld %d %s", (long)m_clk, c, std::string(m_dram->m_commands(r.command)).c_str());
+                for (auto v : r.addr_vec) fprintf(tf, " %d", (int)v);
+                fprintf(tf, "\n");
+            }
+        }
         if (first_cmd && r.arrive >= 0) {
             const Clk_t q = m_clk - r.arrive;
             if (r.type == Type::Write) {       // posted writes: queued, but never stall the issuer

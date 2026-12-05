@@ -1,0 +1,30 @@
+l40s_2_128_22_olepb.cmds.gz
+  SPU ABRD g      rows  1024 -  1543  commands  24576  cycles 362588 - 5892179
+  SPU ABRD tree   rows     0 -   543  commands  65792  cycles 33 - 5631193
+  SPU ABWR g      rows  1024 -  1543  commands  24576  cycles 95773 - 5888044
+  SPU ABWR tree   rows     0 -   527  commands  33024  cycles 1053 - 5576763
+  NTT RD   g      rows  1536 -  1536  commands    768  cycles 1476 - 7338
+  NTT RD   ntt_rd rows 16384 - 16385  commands   2047  cycles 7466 - 18715
+  NTT WR   ntt_wr rows 20480 - 20480  commands   1537  cycles 1287 - 19358
+  NTT reads of g: 768: 768 before the SPUs' first write of the window
+  SPUs: 2560 positions of g, 8 - 16 writes each, first write at cycle 95773; NTT's last read of g at cycle 7338
+l40s_4_16_22_olepb.cmds.gz
+  SPU ABRD g      rows  1024 -  1543  commands  24576  cycles 367752 - 5896459
+  SPU ABRD tree   rows     0 -   543  commands  65792  cycles 33 - 5635473
+  SPU ABWR g      rows  1024 -  1543  commands  24576  cycles 100937 - 5892324
+  SPU ABWR tree   rows     0 -   527  commands  33024  cycles 1053 - 5581043
+  NTT RD   g      rows  1536 -  1540  commands   5117  cycles 1476 - 37958
+  NTT RD   ntt_rd rows 16384 - 16393  commands  11259  cycles 38057 - 80984
+  NTT WR   ntt_wr rows 20480 - 20484  commands   6654  cycles 1287 - 81048
+  NTT reads of g: 5117: 5117 before the SPUs' first write of the window
+  SPUs: 2560 positions of g, 8 - 16 writes each, first write at cycle 100937; NTT's last read of g at cycle 37958
+l40s_8_8_24_olepb.cmds.gz
+  SPU ABRD g      rows  1024 -  1543  commands  24576  cycles 374073 - 5903716
+  SPU ABRD tree   rows     0 -   543  commands  65792  cycles 33 - 5642907
+  SPU ABWR g      rows  1024 -  1543  commands  24576  cycles 99936 - 5899318
+  SPU ABWR tree   rows     0 -   527  commands  33024  cycles 1053 - 5588409
+  NTT RD   g      rows  1536 -  1544  commands   9216  cycles 1476 - 67906
+  NTT RD   ntt_rd rows 16384 - 16401  commands  18943  cycles 68067 - 139587
+  NTT WR   ntt_wr rows 20480 - 20488  commands   9985  cycles 1287 - 140206
+  NTT reads of g: 9216: 8192 before the SPUs' first write of the window; 1024 a position the SPUs do not write in this window
+  SPUs: 2560 positions of g, 8 - 16 writes each, first write at cycle 99936; NTT's last read of g at cycle 67906
