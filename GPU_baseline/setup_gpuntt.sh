@@ -6,7 +6,10 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; PREFIX="${1:-$HOME/.local}"; COMMIT=95c739c48d11827277e132f5eec4d4e454d60835
 SRC="${GPUNTT_SRC:-$HERE/third_party/GPU-NTT}"; NVCC="${NVCC:-$(command -v nvcc)}"
-CAP=$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader | head -1 | tr -d ' .')
+# the job's GPU only (one output line): with several GPUs visible, "nvidia-smi | head -1" can end with SIGPIPE, which under
+# pipefail stops this script without a message (seen on a node that shows two cards), and the first card may be another model
+GI="${CUDA_VISIBLE_DEVICES:-0}"; GI="${GI%%,*}"
+CAP=$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader -i "$GI" | tr -d ' .')
 if [ "$(git -C "$SRC" rev-parse HEAD 2>/dev/null)" != "$COMMIT" ]; then
   mkdir -p "$(dirname "$SRC")"; rm -rf "$SRC"; git clone -q https://github.com/Alisah-Ozcan/GPU-NTT.git "$SRC"; git -C "$SRC" checkout -q "$COMMIT"
 fi

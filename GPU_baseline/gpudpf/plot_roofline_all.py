@@ -11,7 +11,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
-HERE = os.path.dirname(os.path.abspath(__file__)); TAGS = sys.argv[1:] or ["l40s", "a100", "b200"]
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); TAGS = sys.argv[1:] or ["l40s", "a100", "b200"]
 INK, INK2, GRID, SURF = "#0b0b0b", "#52514e", "#e4e3df", "#fcfcfb"
 COL = ["#2a78d6", "#eb6834", "#1baf7a", "#8a5cd0"]                      # GPU, fixed order
 ST = [("Tree expansion", "^"), ("Output layer", "s"), ("Whole DPF", "o")]   # stage -> marker
@@ -25,6 +25,8 @@ def load(tag):
         P = [tuple(float(r[k]) for k in ("leaves", "nodes", "g_elems", "hash_ms", "level_ms", "sum_ms", "scatter_ms"))
              for r in csv.DictReader(open(pp)) if r["kind"] == "const_leaves" and r["status"] == "OK"]
         return R[0]["gpu"], max(float(r["value"]) for r in R if r["kind"] == "memory"), pk["chacha8"], pk["chacha8_convert"], P, False
+    if os.path.exists(os.path.join(D, f"gpudpf_roofline_{tag}.txt")):   # the job's text report (csvs not in the repository): the same points
+        import roofline_txt; return roofline_txt.read(os.path.join(D, f"gpudpf_roofline_{tag}.txt")) + (False,)
     T = open(os.path.join(D, f"gpudpf_rounds_{tag}.txt")).read(); h = re.search(r": (.*?), the GPU baseline.*t = (\d+), logN = (\d+), ([\d,]+) leaves", T)
     m = re.search(r"^\s+8 \|\s+([\d.]+) \(\s*([\d.]+)\)\s+\|\s+([\d.]+)\s+\|\s+([\d.]+) \(.*?\)\s+([\d.]+) \(.*?\)\s+([\d.]+) \(.*?\)\s+([\d.]+) \(", T, re.M)
     t, lg, lv = int(h.group(2)), int(h.group(3)), int(h.group(4).replace(",", ""))

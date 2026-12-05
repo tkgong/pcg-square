@@ -147,6 +147,27 @@ L += ["", "5. GGM throughput and footprint ADP against Ironman (aim_ext.py's met
 for name, a in (("ARX logic only (Table III Compute share)", ARX), ("ChaCha-specific increment over an AiM unit (RTL share)", INC), ("whole SPU", SPU_MM2)):
     g = [thr / iron * (die + 16 * IRON_MM2) / (die + 32 * a) for die in (92.0, 121.0)]
     L.append(f"      added area = {name:54s}: {a * 1e3:6.2f}e-3 mm2/unit x 32 = {32 * a:6.3f} mm2 -> ADP gain {g[0]:.2f}x (92 mm2) .. {g[1]:.2f}x (121 mm2)")
+# ---- 6. interference measured on the A100 against the co-simulated NTT slowdown --------------------------------------------
+# cheddar_interfere_ole_a100.txt: the PCG-output NTT (ole, ole_t; batch 16) beside an aggressor that reads the memory like the
+# SPUs (row burst) or as a stream, net of the sleep-only control, interpolated at four shares of the nominal bandwidth.
+IP = os.path.join(GB, "results_a100", "cheddar_interfere_ole_a100.txt")
+if os.path.exists(IP):
+    IT = open(IP).read(); hd = re.search(r"(\d+) of (\d+) rows have mismatches", IT); sh = {}
+    for blk in IT.split("\nshare ")[1:]:
+        v = [(float(m.group(1)), float(m.group(2))) for m in re.finditer(r"\|\s+[\d.]+ \|\s+([\d.]+) \|\s+([\d.]+) \|", blk)]
+        sh[float(blk.split("%")[0])] = v
+    L += ["", f"6. Interference measured on the A100 ({hd.group(2)} rows, {hd.group(1)} with mismatches; aggressor sizes 8 .. 64 thread blocks; each of the 10 runs reached its 10-minute limit:",
+          "   290 of the 360 rows): PCG-output NTT (ole, ole_t; batch 16, logN 20 .. 24) beside the aggressor / beside the sleep-only control",
+          "   aggressor's share of the nominal 2048 GB/s | row burst (the SPUs' pattern): geomean (min - max) | stream: geomean (min - max)"]
+    for k, v in sorted(sh.items()):
+        rb = [x for x, _ in v]; st = [x for _, x in v]
+        L.append(f"   {k:4.1f}% | x{gm(rb):.3f} ({min(rb):.3f} - {max(rb):.3f}) | x{gm(st):.3f} ({min(st):.3f} - {max(st):.3f})   ({len(v)} rows)")
+    for nm, wd in (("single window (win30_aimext_a100)", "win30_aimext_a100"), ("pipelined batches, two copies of g (win31_pipe)", "win31_pipe")):
+        jp = os.path.join(W, wd, "e2e.json")
+        if os.path.exists(jp):
+            X = [r for r in json.load(open(jp)) if r["org"] == "a100" and r["design"] == "olepb" and r["tier"] == "fast"]
+            L.append(f"   co-simulated NTT lane (olepb) beside the SPUs, {nm}: x{gm([r['ntt_slow'] for r in X]):.3f} (max {max(r.get('ntt_slow_max', r['ntt_slow']) for r in X):.3f}), {len(X)} cells")
+    L.append("   (a value below 1 at the 5% share: the smallest aggressor's effect is inside the run-to-run spread of the control)")
 txt = "\n".join(L) + "\n"
 if len(sys.argv) > 1: open(sys.argv[1], "w").write(txt)
 print(txt)

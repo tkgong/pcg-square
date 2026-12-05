@@ -21,6 +21,11 @@ if "--from-rounds" in sys.argv:
              dict(gpu=h.group(1), kind="compute", name="chacha8_convert", value=m.group(2))]
     pts = [dict(leaves=lv, nodes=lv - t * t, g_elems=1 << lg, hash_ms=m.group(4), level_ms=m.group(5), sum_ms=m.group(6), scatter_ms=m.group(7))]   # nodes, g: the block's shape
     SUB = f"Measured on this GPU (rounds sweep, 8 rounds); kernel-only time; one block, t = {t}, logN = {lg}, 2²⁸ leaves"
+elif not os.path.exists(os.path.join(D, f"gpudpf_roofs_{tag}.csv")):   # the job's text report (csvs not in the repository): the same roofs and points
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import roofline_txt
+    g_, bw_, ph_, pc_, P_ = roofline_txt.read(os.path.join(D, f"gpudpf_roofline_{tag}.txt"))
+    roofs = [dict(gpu=g_, kind="memory", name="largest", value=bw_), dict(gpu=g_, kind="compute", name="chacha8", value=ph_), dict(gpu=g_, kind="compute", name="chacha8_convert", value=pc_)]
+    pts = [dict(zip(("leaves", "nodes", "g_elems", "hash_ms", "level_ms", "sum_ms", "scatter_ms"), q)) for q in P_]
 else:
     roofs = list(csv.DictReader(open(os.path.join(D, f"gpudpf_roofs_{tag}.csv"))))
     pts = [r for r in csv.DictReader(open(os.path.join(D, f"gpudpf_roofline_{tag}.csv"))) if r["kind"] == "const_leaves" and r["status"] == "OK"]

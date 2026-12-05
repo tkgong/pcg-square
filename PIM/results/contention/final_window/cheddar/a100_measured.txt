@@ -73,3 +73,14 @@ Not available for the A100 yet: the interference measurement on the GPU (job kil
       added area = ARX logic only (Table III Compute share)              :  25.26e-3 mm2/unit x 32 =  0.808 mm2 -> ADP gain 2.51x (92 mm2) .. 2.52x (121 mm2)
       added area = ChaCha-specific increment over an AiM unit (RTL share): 110.45e-3 mm2/unit x 32 =  3.534 mm2 -> ADP gain 2.44x (92 mm2) .. 2.46x (121 mm2)
       added area = whole SPU                                             : 253.78e-3 mm2/unit x 32 =  8.121 mm2 -> ADP gain 2.33x (92 mm2) .. 2.38x (121 mm2)
+
+6. Interference measured on the A100 (290 rows, 0 with mismatches; aggressor sizes 8 .. 64 thread blocks; each of the 10 runs reached its 10-minute limit:
+   290 of the 360 rows): PCG-output NTT (ole, ole_t; batch 16, logN 20 .. 24) beside the aggressor / beside the sleep-only control
+   aggressor's share of the nominal 2048 GB/s | row burst (the SPUs' pattern): geomean (min - max) | stream: geomean (min - max)
+    5.0% | x0.983 (0.912 - 1.010) | x0.990 (0.914 - 1.011)   (10 rows)
+   10.0% | x1.009 (1.007 - 1.014) | x1.007 (0.994 - 1.017)   (10 rows)
+   15.0% | x1.009 (1.005 - 1.012) | x1.013 (1.007 - 1.021)   (10 rows)
+   20.0% | x1.012 (1.006 - 1.020) | x1.012 (1.006 - 1.020)   (10 rows)
+   co-simulated NTT lane (olepb) beside the SPUs, single window (win30_aimext_a100): x1.030 (max 1.201), 25 cells
+   co-simulated NTT lane (olepb) beside the SPUs, pipelined batches, two copies of g (win31_pipe): x1.023 (max 1.234), 25 cells
+   (a value below 1 at the 5% share: the smallest aggressor's effect is inside the run-to-run spread of the control)
