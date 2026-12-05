@@ -49,6 +49,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+MACHS = ("L40S", "B200")                          # the two cards, top and bottom panel
 BUILT = {"L40S": 192, "B200": 2048}
 ASTAR = {"L40S": 11.693, "B200": 1.754}          # ms, where NIC = SPU
 
@@ -109,11 +110,11 @@ def main(outpath="spu_net_util.pdf"):
                                               right=0.845, top=0.995,
                                               bottom=0.285))
 
-    ngrp, nser = len(ALPHA["L40S"]), len(SERIES)
+    ngrp, nser = len(ALPHA[MACHS[0]]), len(SERIES)
     span, gap = 0.80, 0.025
     w = span / nser - gap
 
-    for ax, mach in zip(axes, ("L40S", "B200")):
+    for ax, mach in zip(axes, MACHS):
         for si, (arm, lane, col, al, lab) in enumerate(SERIES):
             x = np.arange(ngrp) + (si - (nser - 1) / 2) * (span / nser)
             y = [UTIL[mach][i][2 * arm + lane] for i in range(ngrp)]
