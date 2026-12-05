@@ -7,10 +7,14 @@ Usage: interfere_ole_summary.py TAG"""
 import csv, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); TAG = sys.argv[1]
 RES = os.path.join(HERE, "..", f"results_{TAG}")
-CARD = {"l40s": dict(peak=864.0, shares=(0.15,)), "b200": dict(peak=8000.0, shares=(0.127, 0.164, 0.205))}[TAG]
+# peak = the card's nominal bandwidth; shares = the SPUs' share of it the report interpolates at (L40S, B200: from the
+# co-simulation; a card without one: a grid, the curves themselves are in the csv)
+CARD = {"l40s": dict(peak=864.0, shares=(0.15,)), "b200": dict(peak=8000.0, shares=(0.127, 0.164, 0.205)),
+        "a100": dict(peak=2048.0, shares=(0.05, 0.10, 0.15, 0.20))}.get(TAG) or dict(peak=float(os.environ.get("PEAK_GBPS", "1000")), shares=(0.05, 0.10, 0.15, 0.20))
 rows = list(csv.DictReader(open(f"{RES}/cheddar_interfere_ole_{TAG}.csv")))
 chp = f"{RES}/cheddar_interfere_cfg_{TAG}.csv"
-ch = [r for r in csv.DictReader(open(chp if os.path.exists(chp) else f"{RES}/cheddar_interfere_{TAG}.csv")) if r["victim"] == "cheddar"]
+chp = chp if os.path.exists(chp) else f"{RES}/cheddar_interfere_{TAG}.csv"      # Cheddar's old algorithm: optional (not measured on every card)
+ch = [r for r in csv.DictReader(open(chp)) if r["victim"] == "cheddar"] if os.path.exists(chp) else []
 bad = sum(r["mismatches"] != "0" for r in rows)
 cfg = lambda r: (r["P1"], r["M1"], r["B1"], r["M2"], r["maxrreg"])
 cname = lambda c: f"{c[0]}+ M{c[1]} B{c[2]} M2 {c[3]} R{c[4]}"

@@ -4,6 +4,8 @@
 # SPU-like row-burst and the sleep-only control aggressor (same protocol and BLOCKS as run_cheddar_interfere.sh), each in its
 # own invocation (ole_t's g_ij are in the SPUs' column-contiguous layout). Runs are spread over GPUS.
 # Usage: GPUS="0 1 2 3" LOGNS="20 21 22 23 24" ./run_cheddar_interfere_ole.sh
+# BLOCKS: aggressor thread blocks (512 threads each, about one per SM); keep the largest well below the GPU's SM count: with 96
+# blocks the victim does not finish on an L40S (142 SMs).  RUN_TIMEOUT: seconds per run (default 1800); the rows measured before it are kept.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; cd "$HERE"
 ARCH="${ARCH:-sm_89}"; OUT="${OUT:-../results_l40s}"; TAG="${TAG:-l40s}"; LOGNS="${LOGNS:-20 21 22 23 24}"; BLOCKS="${BLOCKS:-8,16,32,48,64}"; GPUS="${GPUS:-0}"
@@ -40,7 +42,7 @@ worker() {
   while read -r L R V C; do
     I=$((I + 1)); [ $(( (I - 1) % NG )) -eq "$gi" ] || continue
     FLAG=--ole; [ "$V" = ole_t ] && FLAG=--olet
-    CUDA_VISIBLE_DEVICES=$gpu timeout 1800 "./bin/cheddar_interfere_${L}_r${R}_$ARCH" --batch 16 --victims "$V" $FLAG "$C" --blocks "$BLOCKS" --iters 10 \
+    CUDA_VISIBLE_DEVICES=$gpu timeout "${RUN_TIMEOUT:-1800}" "./bin/cheddar_interfere_${L}_r${R}_$ARCH" --batch 16 --victims "$V" $FLAG "$C" --blocks "$BLOCKS" --iters 10 \
       > "bin/interfere_ole_${TAG}_${I}.csv" || echo "run $I (logN $L cap $R $V $C): bench exited with $?" >&2
     echo "gpu $gpu run $I done: logN $L cap $R $V $C" >&2
   done <<< "$PLAN"

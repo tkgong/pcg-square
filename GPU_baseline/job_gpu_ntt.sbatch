@@ -50,7 +50,8 @@ on 2 && { LOGNS="20 21 22 23 24" DESIGNS=ole,olep,olepb ./run_cheddar_ole.sh || 
 echo "################ 3. pipelines with the transposes on the DRU ################"
 on 3 && { LOGNS="20 21 22 23 24" REGCAPS="0" DESIGNS=tpc,tp,olepb SUF=_tpc ./run_cheddar_ole.sh || echo "tpc step failed"; }
 echo "################ 4. interference (needs step 2's rows) ################"
-on 4 && { LOGNS="20 21 22 23 24" BLOCKS=8,16,32,64,96,128 ./run_cheddar_interfere_ole.sh || echo "interference step failed"; }
+# aggressor sizes as on the L40S and the B200 (8 .. 64 thread blocks: larger ones leave the victim no SM); 10 minutes per run at most
+on 4 && { LOGNS="20 21 22 23 24" BLOCKS="${BLOCKS:-8,16,32,48,64}" RUN_TIMEOUT="${RUN_TIMEOUT:-600}" ./run_cheddar_interfere_ole.sh || echo "interference step failed"; }
 cd "$HERE"
 for f in "cheddar_bigN_$TAG" "cheddar_bigN_${TAG}_tpc" "cheddar_interfere_ole_$TAG"; do c="results_$TAG/$f.csv"; [ -s "$c" ] && echo "$f: rows $(($(wc -l < "$c") - 1))  mismatch rows $(awk -F, 'NR==1{for(i=1;i<=NF;i++)if($i=="mismatches")m=i} NR>1&&m&&$m!="0"{n++} END{print n+0}' "$c")" || echo "$f: MISSING"; done
 echo "---- co-tenancy AFTER ----"; nvidia-smi --query-gpu=index,name,memory.used,utilization.gpu --format=csv; nvidia-smi --query-compute-apps=gpu_uuid,pid,used_memory --format=csv; echo "loadavg: $(cat /proc/loadavg)"
