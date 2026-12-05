@@ -48,11 +48,11 @@ def main(D, outpath):
             x = np.arange(n) + (si - (nser - 1) / 2) * (span / nser)
             ax.bar(x, [D[tier][mach][i][kind] for i in range(n)], w, color=COL[(mach, kind)], edgecolor="black", linewidth=0.35,
                    zorder=3, label=lab if ax is axes[0] else None)
-        for mach in ("L40S", "B200"):
+        for mach in dict.fromkeys(m for m, _, _ in SERIES):   # the machines, in the series' order
             s = [D[tier][mach][i][2] for i in range(n)]
             rax.plot(np.arange(n), s, "-o", color=LINE[mach], ms=4.2, lw=1.6, mec="white", mew=0.9, zorder=7)
             for i, v in enumerate(s):
-                dy = -10 if mach == "L40S" or v > 9.2 else 6
+                dy = -10 if mach == SERIES[0][0] or v > 9.2 else 6
                 rax.annotate(f"{v:.1f}", (i, v), fontsize=6.0, color=LINE[mach], xytext=(0, dy), textcoords="offset points", ha="center", zorder=8,
                              bbox=dict(boxstyle="round,pad=0.08", fc="white", ec="none", alpha=0.85))
         rax.set_ylim(0, 10.6); rax.set_yticks([0, 2, 4, 6, 8, 10]); rax.tick_params(labelsize=6.4, pad=1.5)
