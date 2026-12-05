@@ -1,0 +1,128 @@
+l40s_2_128_20_olepb_pipe.cmds.gz   batches end at cycles [5888581, 11780602, 17671421]
+  SPU ABRD g_A      rows  1536 -  1543  commands  16384  cycles 358319 - 17666811
+  SPU ABRD g_B      rows  2560 -  2567  commands   8192  cycles 6250304 - 11777683
+  SPU ABRD leafbuf  rows  1024 -  1295  commands  49152  cycles 358576 - 17670739
+  SPU ABRD tree     rows     0 -   543  commands 197376  cycles 33 - 17409753
+  SPU ABWR g_A      rows  1536 -  1543  commands  16384  cycles 359335 - 17666604
+  SPU ABWR g_B      rows  2560 -  2567  commands   8192  cycles 6251320 - 11775758
+  SPU ABWR leafbuf  rows  1024 -  1311  commands  49152  cycles 91504 - 17401706
+  SPU ABWR tree     rows     0 -   527  commands  99072  cycles 116 - 17355323
+  NTT RD   g_A      rows  1536 -  1536  commands    507  cycles 5890085 - 5895352
+  NTT RD   g_B      rows  2560 -  2560  commands    507  cycles 11782078 - 11785551
+  NTT RD   ntt_rd   rows 16384 - 16384  commands   2706  cycles 5895480 - 11793293
+  NTT WR   ntt_wr   rows 20480 - 20480  commands   2036  cycles 5889896 - 11793713
+  NTT reads of g: 1014
+       507 complete  g_A, the data of batch 0
+       507 complete  g_B, the data of batch 1
+  SPUs: 1024 positions of g written, 16 - 32 writes each; smallest gap between an NTT read and the SPUs' next write of the same position: 6247602 cycles
+  SPU accesses to the NTT's rows: 0; NTT writes to the SPUs' rows: 0
+l40s_8_4_24_olepb_pipe.cmds.gz   batches end at cycles [5888581, 11786421, 17684261]
+  SPU ABRD g_A      rows  1536 -  1543  commands  16384  cycles 358319 - 17679651
+  SPU ABRD g_B      rows  2560 -  2567  commands   8192  cycles 6257755 - 11781811
+  SPU ABRD leafbuf  rows  1024 -  1295  commands  49152  cycles 358576 - 17683579
+  SPU ABRD tree     rows     0 -   543  commands 197376  cycles 33 - 17422593
+  SPU ABWR g_A      rows  1536 -  1543  commands  16384  cycles 359335 - 17679444
+  SPU ABWR g_B      rows  2560 -  2567  commands   8192  cycles 6258771 - 11781604
+  SPU ABWR leafbuf  rows  1024 -  1311  commands  49152  cycles 91504 - 17414546
+  SPU ABWR tree     rows     0 -   527  commands  99072  cycles 116 - 17368163
+  NTT RD   g_A      rows  1536 -  1553  commands  18430  cycles 5890085 - 6021055
+  NTT RD   g_B      rows  2560 -  2577  commands  18430  cycles 11787925 - 11918895
+  NTT RD   ntt_rd   rows 16384 - 16419  commands  75768  cycles 6024630 - 12066771
+  NTT WR   ntt_wr   rows 20480 - 20497  commands  39932  cycles 5889896 - 12066940
+  NTT reads of g: 36860
+     10238 unwritten g_A
+     10238 unwritten g_B
+      8192 complete  g_A, the data of batch 0
+      8192 complete  g_B, the data of batch 1
+  SPUs: 1024 positions of g written, 16 - 32 writes each; smallest gap between an NTT read and the SPUs' next write of the same position: 6207968 cycles
+  SPU accesses to the NTT's rows: 0; NTT writes to the SPUs' rows: 0
+l40s_4_16_22_olepb_pipe.cmds.gz   batches end at cycles [5888581, 11786421, 17684261]
+  SPU ABRD g_A      rows  1536 -  1543  commands  16384  cycles 358319 - 17679651
+  SPU ABRD g_B      rows  2560 -  2567  commands   8192  cycles 6258449 - 11781811
+  SPU ABRD leafbuf  rows  1024 -  1295  commands  49152  cycles 358576 - 17683579
+  SPU ABRD tree     rows     0 -   543  commands 197376  cycles 33 - 17422593
+  SPU ABWR g_A      rows  1536 -  1543  commands  16384  cycles 359335 - 17679444
+  SPU ABWR g_B      rows  2560 -  2567  commands   8192  cycles 6259465 - 11781604
+  SPU ABWR leafbuf  rows  1024 -  1311  commands  49152  cycles 91504 - 17414546
+  SPU ABWR tree     rows     0 -   527  commands  99072  cycles 116 - 17368163
+  NTT RD   g_A      rows  1536 -  1540  commands   5117  cycles 5890085 - 5927303
+  NTT RD   g_B      rows  2560 -  2564  commands   5117  cycles 11787925 - 11825143
+  NTT RD   ntt_rd   rows 16384 - 16393  commands  22518  cycles 5927402 - 11867634
+  NTT WR   ntt_wr   rows 20480 - 20484  commands  13308  cycles 5889896 - 11867836
+  NTT reads of g: 10234
+      5117 complete  g_A, the data of batch 0
+      5117 complete  g_B, the data of batch 1
+  SPUs: 1024 positions of g written, 16 - 32 writes each; smallest gap between an NTT read and the SPUs' next write of the same position: 6231656 cycles
+  SPU accesses to the NTT's rows: 0; NTT writes to the SPUs' rows: 0
+a100_8_4_24_olepb_pipe.cmds.gz   batches end at cycles [4267960, 8551677, 12833375]
+  SPU ABRD g_A      rows  1536 -  1543  commands  16384  cycles 254941 - 12828037
+  SPU ABRD g_B      rows  2560 -  2567  commands   8192  cycles 4534171 - 8546601
+  SPU ABRD leafbuf  rows  1024 -  1295  commands  49152  cycles 255244 - 12833156
+  SPU ABRD tree     rows     0 -   543  commands 197376  cycles 23 - 12649622
+  SPU ABWR g_A      rows  1536 -  1543  commands  16384  cycles 256474 - 12827766
+  SPU ABWR g_B      rows  2560 -  2567  commands   8192  cycles 4535069 - 8546330
+  SPU ABWR leafbuf  rows  1024 -  1311  commands  49152  cycles 65626 - 12639984
+  SPU ABWR tree     rows     0 -   527  commands  99072  cycles 91 - 12607145
+  NTT RD   g_A      rows  1536 -  1541  commands  18426  cycles 4269665 - 4798199
+  NTT RD   g_B      rows  2560 -  2565  commands  18426  cycles 8553404 - 9082935
+  NTT RD   ntt_rd   rows 16384 - 16395  commands  75756  cycles 4388995 - 9299988
+  NTT WR   ntt_wr   rows 20480 - 20485  commands  39930  cycles 4269184 - 9300400
+  NTT reads of g: 36852
+     18426 complete  g_A, the data of batch 0
+     18426 complete  g_B, the data of batch 1
+  SPUs: 1024 positions of g written, 16 - 32 writes each; smallest gap between an NTT read and the SPUs' next write of the same position: 4022586 cycles
+  SPU accesses to the NTT's rows: 0; NTT writes to the SPUs' rows: 0
+a100_2_128_21_olepb_pipe.cmds.gz   batches end at cycles [4267960, 8540884, 12808415]
+  SPU ABRD g_A      rows  1536 -  1543  commands  16384  cycles 254941 - 12803077
+  SPU ABRD g_B      rows  2560 -  2567  commands   8192  cycles 4528555 - 8535845
+  SPU ABRD leafbuf  rows  1024 -  1295  commands  49152  cycles 255244 - 12808196
+  SPU ABRD tree     rows     0 -   543  commands 197376  cycles 23 - 12624662
+  SPU ABWR g_A      rows  1536 -  1543  commands  16384  cycles 256474 - 12802806
+  SPU ABWR g_B      rows  2560 -  2567  commands   8192  cycles 4529756 - 8535574
+  SPU ABWR leafbuf  rows  1024 -  1311  commands  49152  cycles 65626 - 12615024
+  SPU ABWR tree     rows     0 -   527  commands  99072  cycles 91 - 12582185
+  NTT RD   g_A      rows  1536 -  1536  commands    767  cycles 4269665 - 4277742
+  NTT RD   g_B      rows  2560 -  2560  commands    767  cycles 8542575 - 8550684
+  NTT RD   ntt_rd   rows 16384 - 16385  commands   4094  cycles 4282879 - 8575615
+  NTT WR   ntt_wr   rows 20480 - 20480  commands   3072  cycles 4269184 - 8586820
+  NTT reads of g: 1534
+       767 complete  g_A, the data of batch 0
+       767 complete  g_B, the data of batch 1
+  SPUs: 1024 positions of g written, 16 - 32 writes each; smallest gap between an NTT read and the SPUs' next write of the same position: 4522627 cycles
+  SPU accesses to the NTT's rows: 0; NTT writes to the SPUs' rows: 0
+b200_8_8_20_olepb_pipe.cmds.gz   batches end at cycles [5301298, 10609949, 15913949]
+  SPU ABRD g_A      rows  1536 -  1543  commands  16384  cycles 318589 - 15908470
+  SPU ABRD g_B      rows  2560 -  2567  commands   8192  cycles 5623612 - 10604470
+  SPU ABRD leafbuf  rows  1024 -  1295  commands  49152  cycles 318905 - 15913674
+  SPU ABRD tree     rows     0 -   543  commands 197376  cycles 29 - 15682344
+  SPU ABWR g_A      rows  1536 -  1543  commands  16384  cycles 320514 - 15908198
+  SPU ABWR g_B      rows  2560 -  2567  commands   8192  cycles 5624519 - 10604198
+  SPU ABWR leafbuf  rows  1024 -  1311  commands  49152  cycles 81701 - 15672730
+  SPU ABWR tree     rows     0 -   527  commands  99072  cycles 107 - 15629391
+  NTT RD   g_A      rows  1536 -  1538  commands   9216  cycles 5303042 - 5756029
+  NTT RD   g_B      rows  2560 -  2562  commands   9216  cycles 10611693 - 11062349
+  NTT RD   ntt_rd   rows 16384 - 16389  commands  38904  cycles 5403743 - 11255169
+  NTT WR   ntt_wr   rows 20480 - 20482  commands  21006  cycles 5302578 - 11256263
+  NTT reads of g: 18432
+      9216 complete  g_A, the data of batch 0
+      9216 complete  g_B, the data of batch 1
+  SPUs: 1024 positions of g written, 16 - 32 writes each; smallest gap between an NTT read and the SPUs' next write of the same position: 5181451 cycles
+  SPU accesses to the NTT's rows: 0; NTT writes to the SPUs' rows: 0
+b200_8_4_24_olepb_pipe.cmds.gz   batches end at cycles [5301298, 10613098, 15924898]
+  SPU ABRD g_A      rows  1536 -  1543  commands  16384  cycles 318589 - 15919419
+  SPU ABRD g_B      rows  2560 -  2567  commands   8192  cycles 5624665 - 10607619
+  SPU ABRD leafbuf  rows  1024 -  1295  commands  49152  cycles 318905 - 15924623
+  SPU ABRD tree     rows     0 -   543  commands 197376  cycles 29 - 15694821
+  SPU ABWR g_A      rows  1536 -  1543  commands  16384  cycles 320514 - 15919147
+  SPU ABWR g_B      rows  2560 -  2567  commands   8192  cycles 5623641 - 10607347
+  SPU ABWR leafbuf  rows  1024 -  1311  commands  49152  cycles 81701 - 15684431
+  SPU ABWR tree     rows     0 -   527  commands  99072  cycles 107 - 15643508
+  NTT RD   g_A      rows  1536 -  1538  commands  18431  cycles 5303042 - 6650662
+  NTT RD   g_B      rows  2560 -  2562  commands  18431  cycles 10614842 - 11962462
+  NTT RD   ntt_rd   rows 16384 - 16389  commands  75768  cycles 5405317 - 12142766
+  NTT WR   ntt_wr   rows 20480 - 20482  commands  39984  cycles 5302578 - 12143097
+  NTT reads of g: 36862
+     18431 complete  g_A, the data of batch 0
+     18431 complete  g_B, the data of batch 1
+  SPUs: 1024 positions of g written, 16 - 32 writes each; smallest gap between an NTT read and the SPUs' next write of the same position: 4286867 cycles
+  SPU accesses to the NTT's rows: 0; NTT writes to the SPUs' rows: 0

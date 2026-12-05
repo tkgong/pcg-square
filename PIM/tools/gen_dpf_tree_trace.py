@@ -54,6 +54,7 @@ REREAD = False   # set by --reread: model child-R parent re-read -> 2*RD reads, 
 # unit's two banks at the same rows.
 SINGLE_BANK = False
 TREE_SPLIT = 512
+G_ROW_BASE = (1 << 10) + 512   # first row of g (pass 2's accumulation target); --g-row-base moves it (a second copy of g)
 
 def emit_extend(f, ch, rbank, row_in, col_in, wbank, row_out, col_out, cl, nbanks=1):
     if REREAD:
@@ -781,9 +782,9 @@ def gen_instances(f, n, instances, channels, cl, modmul_cl, reduce_mode,
                         # (all-bank read, no compute: cl=-2 -> no FPU op, normal column reads). Charged on
                         # every scatter (conservative: the first instance into a fresh g needs no read).
                         emit_reduce(buf2, ch, cbank if SINGLE_BANK else cbank ^ 1,
-                                    (1 << 10) + 512 + done // (2 * COLS_PER_ROW),
+                                    G_ROW_BASE + done // (2 * COLS_PER_ROW),
                                     (done // 2) % COLS_PER_ROW, max(1, w // 2),
-                                    g_row=(1 << 10) + 512 + done // (2 * COLS_PER_ROW),
+                                    g_row=G_ROW_BASE + done // (2 * COLS_PER_ROW),
                                     g_col=(done // 2) % COLS_PER_ROW,
                                     wrsize=0, cl=-2, nbanks=nb2)
                         stats["pass2_rmw"] = stats.get("pass2_rmw", 0) + 1
@@ -791,7 +792,7 @@ def gen_instances(f, n, instances, channels, cl, modmul_cl, reduce_mode,
                     emit_reduce(buf2, ch, cbank,
                                 c_base + done // COLS_PER_ROW,
                                 done % COLS_PER_ROW, w,
-                                g_row=(1 << 10) + 512 + done // (2 * COLS_PER_ROW),
+                                g_row=G_ROW_BASE + done // (2 * COLS_PER_ROW),
                                 g_col=(done // 2) % COLS_PER_ROW,
                                 wrsize=max(1, w // 2),
                                 cl=max(1, w // 2) * ADD64M_CL,
@@ -911,6 +912,7 @@ def main():
     ap.add_argument("--leaf-a", type=int, default=1, help="field elements per leaf seed (wide leaf), with --radix")
     ap.add_argument("--tick-scale", type=float, default=1.0, help="DRAM cycles per SPU tick (f_DRAM / f_SPU / datapath multiplier), with --radix")
     ap.add_argument("--skip-pass2", action="store_true", help="probe: omit the scatter pass (pass 2) entirely")
+    ap.add_argument("--g-row-base", type=int, default=(1 << 10) + 512, help="first row of g, the rows pass 2 accumulates into (instances mode); another value = a second copy of g")
     ap.add_argument("--single-bank", action="store_true",
                     help="one processing unit per bank (-P = banks per channel): parents and children in two row regions of the "
                          "unit's own bank (a row change between an op's reads and its writes); all-bank chacha path only")
@@ -947,8 +949,9 @@ def main():
     ap.add_argument("-o", "--out", required=True)
     a = ap.parse_args()
 
-    global RD_COLS, WR_COLS, REREAD, ADD64M_CL, SINGLE_BANK
+    global RD_COLS, WR_COLS, REREAD, ADD64M_CL, SINGLE_BANK, G_ROW_BASE
     SINGLE_BANK = a.single_bank
+    G_ROW_BASE = a.g_row_base
     if SINGLE_BANK and not (a.mode == "instances" and a.broadcast and a.reduce == "chacha" and a.sm_stream == "off"
                             and a.xpose_stream == "off" and a.block == 0):
         sys.exit("--single-bank requires --mode instances --broadcast --reduce chacha, no SM / transpose stream, no --block")

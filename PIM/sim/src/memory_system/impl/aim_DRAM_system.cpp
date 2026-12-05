@@ -97,6 +97,10 @@ protected:
     std::vector<PipeSpec> m_pipes;
     std::vector<std::vector<PipeChState>> m_pstate;   // [pipe][channel]
     std::vector<Clk_t> s_pipe_finish_max; std::vector<double> s_pipe_finish_mean;
+    // Trace-driven dependencies between the PIM trace and the pipelines (ISR_JOB_RELEASE / ISR_JOB_WAIT):
+    std::vector<Clk_t> s_job_release;   // [k] cycle of the trace's JOB_RELEASE k (-1 = never); k < #pipelines + 1
+    Clk_t s_job_wait_cycles = 0;        // cycles the PIM trace was held by JOB_WAIT
+    static constexpr Clk_t HELD = std::numeric_limits<Clk_t>::max() / 4;   // start of a pipeline that waits for its JOB_RELEASE
     std::vector<std::vector<double>> s_pipe_res_busy;  // [pipe][res] mean busy CK per channel
     bool m_pipes_done = true;
     int m_nbanks_total = 16, m_ncols = 64, m_nrows = 65536;
@@ -300,6 +304,12 @@ public:
                 register_stat(s_pipe_res_busy[k][r]).name(fmt::format("pipe{}_res{}_busy_mean", k, r));
         }
         m_pipes_done = m_pipes.empty();
+        s_job_release.assign(m_pipes.size() + 1, -1);
+        if (!m_pipes.empty()) {
+            for (size_t k = 0; k < s_job_release.size(); k++)
+                register_stat(s_job_release[k]).name(fmt::format("job_release{}", k));
+            register_stat(s_job_wait_cycles).name("job_wait_cycles");
+        }
     }
 
     void load_pipes(const std::string &path) {
@@ -315,7 +325,7 @@ public:
             if (!(is >> kw)) continue;
             if (kw == "jobs") {
                 PipeSpec pp{}; long long st = 0;
-                is >> pp.jobs >> st; pp.start = st;
+                is >> pp.jobs >> st; pp.start = st < 0 ? HELD : st;   // start_ck < 0: started by the trace's JOB_RELEASE <pipeline index>
                 m_pipes.push_back(pp);
             } else if (kw == "phase") {
                 if (m_pipes.empty()) throw ConfigurationError("host_jobs: phase before jobs");
@@ -806,6 +816,24 @@ public:
                         m_net_ready_at = std::max((Clk_t)m_clk, m_net_ready_at) + adv;
                         s_net_busy_cycles += adv;
                         break;   // sends nothing -> popped this cycle (non-blocking)
+                    }
+
+                    case Opcode::ISR_JOB_RELEASE: {
+                        const size_t k = (size_t)host_req.opsize;
+                        if (k < s_job_release.size() && s_job_release[k] < 0) s_job_release[k] = m_clk;
+                        if (k < m_pipes.size() && m_pipes[k].start == HELD) m_pipes[k].start = m_clk;
+                        break;   // sends nothing -> popped this cycle
+                    }
+
+                    case Opcode::ISR_JOB_WAIT: {
+                        const size_t k = (size_t)host_req.opsize;
+                        const int p = (int)host_req.compute_latency;
+                        bool done = true;
+                        if (k < m_pipes.size())
+                            for (auto &ps : m_pstate[k])
+                                for (int nx : ps.next) if (nx <= p) { done = false; break; }
+                        if (!done) { all_AiM_requests_sent = false; s_job_wait_cycles += 1; }   // hold the queue head
+                        break;
                     }
 
                     case Opcode::ISR_NET_WAIT: {

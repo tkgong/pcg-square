@@ -179,7 +179,7 @@ class HBM2 : public IDRAM, public Implementation {
     // base/request.h, because the controller indexes m_aim_request_translations by (int)req.opcode.
     inline static constexpr ImplDef m_aim_requests = {
       "MIN", "ISR_GGM_EXTEND", "ISR_GGM_REDUCE", "ISR_EOC", "ISR_SYNC",
-      "ISR_NET_DELAY", "ISR_NET_WAIT", "MAX"
+      "ISR_NET_DELAY", "ISR_NET_WAIT", "ISR_JOB_RELEASE", "ISR_JOB_WAIT", "MAX"
     };
 
     inline static const ImplLUT m_aim_request_translations = LUT (
@@ -189,6 +189,7 @@ class HBM2 : public IDRAM, public Implementation {
         {"ISR_GGM_REDUCE", "RD"},
         {"ISR_EOC", "EOC"}, {"ISR_SYNC", "SYNC"},
         {"ISR_NET_DELAY", "UNKNOWN"}, {"ISR_NET_WAIT", "UNKNOWN"},  // frontend-only, never issued
+        {"ISR_JOB_RELEASE", "UNKNOWN"}, {"ISR_JOB_WAIT", "UNKNOWN"},
         {"MAX", "UNKNOWN"},
       }
     );

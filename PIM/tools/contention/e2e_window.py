@@ -28,6 +28,7 @@ FNOM = {"l40s": 2.25, "b200": 2.0, "a100": 1.6}; MACH = {"l40s": "L40S", "b200":
 NO_LANES = ("a100",)   # GPUs outside e2e/lanes.py (their GPU baseline is read elsewhere, a100_measured.py): PIM side and co-run slowdowns only, baseline figures nan
 NSPU = {o: 8 * d["ch"] for o, d in DEV.items()}          # 8 SPUs per channel (192 on L40S, 2048 on B200)
 KERNEL_MIN_CK = 20000
+GOFF = 1024   # rows between the two copies of g (--batches)
 
 
 def parse(p):
@@ -95,6 +96,12 @@ def main():
     ap.add_argument("--radix", default="", help="SPU window tree: arities top -> bottom of the window's 2^win-depth elements (with --leaf-a), "
                                                 "e.g. 4,4,4,4 with --leaf-a 16; default binary, one element per leaf seed")
     ap.add_argument("--leaf-a", type=int, default=1, help="field elements per leaf seed (wide leaf), with --radix")
+    ap.add_argument("--batches", type=int, default=0,
+                    help="pipelined batches with two copies of g (needs --handoff): the SPU trace is this many windows back to back, "
+                         "batch b accumulating into copy b % 2 of g (rows SPU_G_ROW, SPU_G_ROW + GOFF); the NTT pipeline of batch b reads "
+                         "that copy and starts only when the SPUs have written all of batch b (trace: SYNC, JOB_RELEASE b); the SPUs' "
+                         "first write into a copy in batch b + 2 waits until the NTT of batch b has read it (JOB_WAIT). Slowdowns: SPU = "
+                         "batches 1 .. B-1 (each beside an NTT) against the same trace alone; NTT = release -> finish against the NTT alone")
     ap.add_argument("--fpu-gate", default="true", help="fpu_gate_issue: true = campaign (serial PU, no load/compute overlap), false = LSU overlap as described in Sec. IV")
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     import ntt_jobs; ntt_jobs.F4C_SM_BOUND = a.f4c_sm_bound; ntt_jobs.DRU_MUL = a.dru_mul
@@ -110,18 +117,40 @@ def main():
         slot = max(2, int(round(2 * FNOM[base(org)] / fd)))
         return ctrl + ["-p", f"MemorySystem.Controller.dru_bus_slot={slot}"]
 
-    def spu_trace(org, f, tag):
-        tr = os.path.join(a.out, f"spu_{org}_{a.reduce}_x{a.alu_mult:g}_i{a.win_inst}_n{a.win_depth}{'_' + a.spu_tag if a.spu_tag else ''}{f'_u{a.units_per_ch}' if a.units_per_ch != 8 else ''}{'_sb' if single_bank else ''}{'_r' + a.radix.replace(',', '') + f'a{a.leaf_a}' if a.radix else ''}_{tag}.trace"); o = tr[:-6] + ".out"
+    def spu_trace(org, f, tag, copy=0):   # copy 1: g at SPU_G_ROW + GOFF (trace only, not simulated)
+        tr = os.path.join(a.out, f"spu_{org}_{a.reduce}_x{a.alu_mult:g}_i{a.win_inst}_n{a.win_depth}{'_' + a.spu_tag if a.spu_tag else ''}{f'_u{a.units_per_ch}' if a.units_per_ch != 8 else ''}{'_sb' if single_bank else ''}{'_r' + a.radix.replace(',', '') + f'a{a.leaf_a}' if a.radix else ''}_{tag}{'_g1' if copy else ''}.trace"); o = tr[:-6] + ".out"
         if not os.path.exists(tr):
             subprocess.run([sys.executable, GEN, "-n", str(a.win_depth), "-C", "2", "-P", str(a.units_per_ch), "-I", str(2 * a.units_per_ch * a.win_inst), "--mode", "instances", "--seed-bits", "128",
                             "--reread", "--broadcast", "--cl", str(round(155 * FNOM[base(org)] / f / a.alu_mult)), "--reduce", a.reduce,
                             "--convert-cl", str(round(465 * FNOM[base(org)] / f / a.alu_mult)),
                             "--modmul-cl", str(round(32 * FNOM[base(org)] / f / a.alu_mult)),
-                            "--add64m-cl", str(max(1, round(4 * FNOM[base(org)] / f / a.alu_mult))), "-o", tr] + a.spu_extra.split() + (["--single-bank"] if single_bank else [])
+                            "--add64m-cl", str(max(1, round(4 * FNOM[base(org)] / f / a.alu_mult))), "-o", tr] + a.spu_extra.split() + (["--single-bank"] if single_bank else []) + (["--g-row-base", str(SPU_G_ROW + GOFF)] if copy else [])
                            + (["--radix", a.radix, "--leaf-a", str(a.leaf_a), "--tick-scale", repr(FNOM[base(org)] / f / a.alu_mult)] if a.radix else []), check=True, stderr=subprocess.DEVNULL)
+        if copy: return tr, None
         if not (os.path.exists(o) and "pim_done_cycles" in open(o).read()):
             with open(o, "w") as fo: subprocess.run([a.sim, "-f", YAML[base(org)], "-t", tr] + ctrl_for(org), stdout=fo, stderr=subprocess.STDOUT)
         return tr, parse(o)["pim_done_cycles"]
+
+    def pipe_trace(org, gph):
+        """--batches: the window a.batches times; batch b's g = copy b % 2; SYNC + JOB_RELEASE b after batch b (the NTT of batch b may
+        start); JOB_WAIT (b - 2) gph before batch b's first access to its copy of g (the NTT of batch b - 2 has read that copy)"""
+        f = FNOM[base(org)] if a.clock == "nom" else float(a.clock)
+        tr = TR[org][:-6] + f"_b{a.batches}p{gph}.trace"
+        if not os.path.exists(tr):
+            src = [open(spu_trace(org, f, "clk", k)[0]).read().splitlines() for k in (0, 1)]
+            with open(tr, "w") as fo:
+                for b in range(a.batches):
+                    lo = SPU_G_ROW + (b % 2) * GOFF; held = b < 2
+                    for l in src[b % 2]:
+                        if l.strip() == "AiM EOC" or (b and l.startswith("#")): continue
+                        if not held and l.startswith("AiM GGM_REDUCE") and lo <= int(l.split()[6]) < lo + GOFF:
+                            fo.write(f"AiM JOB_WAIT {b - 2} {gph}\n"); held = True
+                        fo.write(l + "\n")
+                    fo.write(f"AiM JOB_RELEASE {b}\n")
+                fo.write("AiM EOC\n")
+        jp = tr[:-6] + ".jobs"   # the trace alone: empty pipelines, so that the release cycles are reported
+        write_jobs(jp, [(1, -1, [(0, 1, 0, 0.5, 1, 0, 1, 16384, 0)] * (gph + 1))] * (a.batches - 1))
+        return tr, jp
 
     orgs = a.orgs.split(","); TR, TS, CLK = {}, {}, {}
     for org in orgs:
@@ -154,6 +183,10 @@ def main():
             write_jobs(jp, [(n, 0, [p for p in ph if p[0] == 0]), (n, 0, [(0,) + p[1:] for p in ph if p[0] == 1])])
         else:
             write_jobs(jp, [(n, 0, ph)])                              # NTT-only pipeline (the NTT lane)
+        if a.batches:   # one pipeline per batch but the last, started by the trace; its g-reading phase reads the batch's copy of g
+            assert a.handoff and not (a.ntt_release or a.dpf_split or a.dru_stream), "--batches: with --handoff, without --ntt-release / --dpf-split / --dru-stream"
+            gi = next(i for i, p in enumerate(ph) if len(p) == 10); GPH[jp] = gi
+            write_jobs(jp[:-5] + "_pipe.jobs", [(n, -1, [p[:9] + (SPU_G_ROW + (b % 2) * GOFF,) if i == gi else p for i, p in enumerate(ph)]) for b in range(a.batches - 1)])
         if a.ntt_release:   # the co-run copy: jobs released per SPU round (round r of win_inst at r/win_inst of the SPU window)
             R = a.win_inst; per = [n // R + (r < n % R) for r in range(R)]
             write_jobs(jp[:-5] + "_rel.jobs", [(k, int((r + 1) * TS[org] / R), [p for p in ph if p[0] == 0]) for r, k in enumerate(per) if k > 0])   # round r's polynomials exist at the END of round r
@@ -183,7 +216,7 @@ def main():
         return parse(out)
 
     cells, work = {}, []
-    SPU_MS, X0 = {}, {}
+    SPU_MS, X0, GPH, PT = {}, {}, {}, {}
     for org in orgs:
         LN = {} if base(org) in NO_LANES else L_(MACH[base(org)])
         for (c, t) in CFG:
@@ -210,9 +243,13 @@ def main():
                     r = tm * muls_per_output(d, c) / spu_ms                      # real lane ratio (pre-gather); ole: tm is per output
                     jp, n, s = build(org, d, lg, c, t, r, g)
                     d = f"{d}_g{g}" if g else d
-                    cells[(org, c, t, lg, d)] = dict(L=L, spu_ms=spu_ms, n=n, s=s, tm=tm, g=g)
+                    cells[(org, c, t, lg, d)] = dict(L=L, spu_ms=spu_ms, n=n, s=s, tm=tm, g=g, gph=GPH.get(jp))
                     work += [(f"{org}_{c}_{t}_{lg}_{d}_alone", eoc, jp, org)]
-                    if a.dpf_split:
+                    if a.batches:
+                        gi = GPH[jp]
+                        if (org, gi) not in PT: PT[(org, gi)] = pipe_trace(org, gi); work += [(f"spu_{org}_pipe{gi}_alone",) + PT[(org, gi)] + (org,)]
+                        work += [(f"{org}_{c}_{t}_{lg}_{d}", PT[(org, gi)][0], jp[:-5] + "_pipe.jobs", org)]
+                    elif a.dpf_split:
                         js = jp[:-5] + "_split.jobs"
                         work += [(f"{org}_{c}_{t}_{lg}_{d}", TR[org], js, org), (f"{org}_{c}_{t}_{lg}_{d}_splitalone", eoc, js, org)]
                     else:
@@ -230,6 +267,14 @@ def main():
         spu_slow = x["pim_done_cycles"] / TS[org]
         tail_ms = max(0.0, fin(x) - x["pim_done_cycles"]) / cd["s"] / cd["n"] * K * tck / 1e6 if a.ntt_release else 0.0   # NTT work after the SPUs finish
         ntt_slow = fin(x) / fin(R[f"{org}_{c}_{t}_{lg}_{d}_splitalone"] if a.dpf_split else y)
+        pipe = {}
+        if a.batches:
+            B = a.batches; ya = R[f"spu_{org}_pipe{cd['gph']}_alone"]; rel = lambda o, b: o[f"job_release{b}"]
+            spu_slow = (rel(x, B - 1) - rel(x, 0)) / (rel(ya, B - 1) - rel(ya, 0))             # batches 1 .. B-1, each beside the NTT of the batch before
+            nb = [(x[f"pipe{b}_finish_max"] - rel(x, b)) / fin(y) for b in range(B - 1)]      # NTT of batch b: release -> finish, against the NTT alone
+            ntt_slow = gm(nb)
+            pipe = dict(ntt_slow_batches=nb, ntt_slow_max=max(nb), job_wait_ck=x["job_wait_cycles"], batch_ck=[rel(x, 0)] + [rel(x, b) - rel(x, b - 1) for b in range(1, B)],
+                        batch_alone_ck=[rel(ya, 0)] + [rel(ya, b) - rel(ya, b - 1) for b in range(1, B)], ntt_ck=[x[f"pipe{b}_finish_max"] - rel(x, b) for b in range(B - 1)])
         mm = ntt_table(org)[(lg, c * c)][0]
         mc = cheddar_table(org).get((lg, c * c), (float("nan"),))[0]          # Cheddar's NTT as the GPU baseline's NTT
         xs = 1.0; sm_slow = ntt_slow
@@ -256,7 +301,7 @@ def main():
                              base_serial_ms=gpu + nic, base_overlap_ms=max(gpu, nic),
                              gpu_cheddar_ms=gpu_ch, base_overlap_cheddar_ms=max(gpu_ch, nic),
                              gpu_ole_ms=gpu_ole, base_overlap_ole_ms=max(gpu_ole, nic), gpu_olep_ms=gpu_olep, tail_ms=tail_ms,
-                             base_paper_ms=cd["L"]["gpu_dpf_g"] + cd["L"]["ntt_dev"] + nic, g=cd["g"], n=cd["n"]))
+                             base_paper_ms=cd["L"]["gpu_dpf_g"] + cd["L"]["ntt_dev"] + nic, g=cd["g"], n=cd["n"], **pipe))
     if a.sub_batch:   # each design at the sub-batch of its fastest co-run NTT lane
         best = {}
         for r in rows:

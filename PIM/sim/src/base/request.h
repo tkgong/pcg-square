@@ -51,7 +51,12 @@ enum class Opcode {
                          // round trip). Non-blocking; never reaches a controller.
     ISR_NET_WAIT = 6,    // Frontend-only network barrier: hold the dispatch queue head until
                          // m_clk >= the NIC-lane scalar (max() semantics for the co-schedule).
-    MAX = 7
+    ISR_JOB_RELEASE = 7, // Frontend-only: host job pipeline [opsize] (a "jobs" block with start_ck < 0) starts now;
+                         // after a SYNC = "the PIM units have written everything this pipeline reads".
+    ISR_JOB_WAIT = 8,    // Frontend-only barrier: hold the dispatch queue head until every job of host pipeline
+                         // [opsize] has finished its phase [compute_latency] on every channel (e.g. the phase that
+                         // reads a buffer the following PIM ops overwrite). A pipeline that does not exist: no wait.
+    MAX = 9
 };
 
 struct Request {
@@ -254,6 +259,17 @@ public:
                                                         false, // require_reg_RW_mod
                                                         "DMA"  // target_level (never dispatched)
         );
+
+        aim_opcode_to_str[Opcode::ISR_JOB_RELEASE] = "ISR_JOB_RELEASE";
+        opcode_str_to_aim_ISR["ISR_JOB_RELEASE"] = AiMISR(Opcode::ISR_JOB_RELEASE,
+                                                          {AiMISR::Field::opsize},
+                                                          false, false, false, "DMA");   // frontend-only, never dispatched
+
+        aim_opcode_to_str[Opcode::ISR_JOB_WAIT] = "ISR_JOB_WAIT";
+        opcode_str_to_aim_ISR["ISR_JOB_WAIT"] = AiMISR(Opcode::ISR_JOB_WAIT,
+                                                       {AiMISR::Field::opsize,
+                                                        AiMISR::Field::compute_latency},
+                                                       false, false, false, "DMA");      // frontend-only, never dispatched
 
         aim_opcode_to_str[Opcode::ISR_NET_WAIT] = "ISR_NET_WAIT";
         opcode_str_to_aim_ISR["ISR_NET_WAIT"] = AiMISR(Opcode::ISR_NET_WAIT,
