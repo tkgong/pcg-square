@@ -1,0 +1,24 @@
+Theoretical roofs: memory = nominal bandwidth; compute = SMs x INT32 cores per SM x SM clock / 256 operations per ChaCha8 block
+
+L40S: memory roof 864 GB/s (24 GDDR6 channels x 36 GB/s); compute roof 142 x 64 x 2.52 GHz / 256 = 89.5 G blocks/s; ridge 0.1035 blocks/B = 10 B per block
+    142 SMs and 2520 MHz read on the card; 64 INT32 cores per SM (Ada: half of the 128 FP32 cores)
+    Tree expansion  x = 0.0104 - 0.0104: under the memory roof (left of the ridge); measured 6.3 - 6.6 G blocks/s = 70 - 73 % of that roof; 70 - 76 % of the DPF's kernel time
+    Output layer    x = 0.0588 - 0.0623: under the memory roof (left of the ridge); measured 29.7 - 41.1 G blocks/s = 58 - 76 % of that roof; 24 - 30 % of the DPF's kernel time
+    Whole DPF       x = 0.0231 - 0.0234: under the memory roof (left of the ridge); measured 13.5 - 14.5 G blocks/s = 68 - 72 % of that roof
+
+RTX PRO 6000: memory roof 1792 GB/s (512-bit GDDR7 at 28 Gbps); compute roof 188 x 128 x 2.617 GHz / 256 = 246.0 G blocks/s; ridge 0.1373 blocks/B = 7 B per block
+    188 SMs, 2617 MHz boost clock (third-party databases, not read on a card); 128 INT32 cores per SM (NVIDIA's RTX Blackwell paper: INT32 unified with FP32)
+    no measurement on this GPU
+
+A100: memory roof 2048 GB/s (80 HBM2e pseudo-channels x 25.6 GB/s); compute roof 108 x 64 x 1.41 GHz / 256 = 38.1 G blocks/s; ridge 0.0186 blocks/B = 54 B per block
+    108 SMs and 1410 MHz read on the card; 64 cores per SM (6912 CUDA cores / 108)
+    Tree expansion  x = 0.0104 - 0.0104: under the memory roof (left of the ridge); measured 14.1 - 14.3 G blocks/s = 66 - 67 % of that roof; 50 - 50 % of the DPF's kernel time
+    Output layer    x = 0.0588 - 0.0623: under the compute roof (right of the ridge); measured 28.5 - 28.6 G blocks/s = 75 - 75 % of that roof; 50 - 50 % of the DPF's kernel time
+    Whole DPF       x = 0.0231 - 0.0234: under the compute roof (right of the ridge); measured 21.3 - 21.4 G blocks/s = 56 - 56 % of that roof
+
+B200: memory roof 8192 GB/s (256 HBM3e pseudo-channels x 32 GB/s); compute roof 148 x 128 x 1.965 GHz / 256 = 145.4 G blocks/s; ridge 0.0178 blocks/B = 56 B per block
+    1965 MHz read on the card; 148 SMs (the paper's figure; not read on the card); 128 INT32 cores per SM (B200 SM description)
+    Tree expansion  x = 0.0104 - 0.0104: under the memory roof (left of the ridge); measured 34.7 - 35.0 G blocks/s = 41 - 41 % of that roof; 43 - 43 % of the DPF's kernel time
+    Output layer    x = 0.0588 - 0.0623: under the compute roof (right of the ridge); measured 53.0 - 53.1 G blocks/s = 36 - 36 % of that roof; 57 - 57 % of the DPF's kernel time
+    Whole DPF       x = 0.0231 - 0.0234: under the compute roof (right of the ridge); measured 45.1 - 45.3 G blocks/s = 31 - 31 % of that roof
+
