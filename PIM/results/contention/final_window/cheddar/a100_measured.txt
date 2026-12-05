@@ -65,11 +65,11 @@ Not available for the A100 yet: the interference measurement on the GPU (job kil
    binary columns: 22 cells (the baseline program's cells); best-shape column: 25 cells (the report's)
    SPU windows of the wide-leaf and m-ary shapes: the per-op cycle counts are the generator's formula (gen_dpf_tree_trace.py --radix / --leaf-a), not RTL.
 
-5. GGM throughput and footprint ADP against Ironman (aim_ext.py's method; Ironman: one core per pseudo-channel at the DRAM clock, 1.6 GHz)
+5. GGM throughput and footprint ADP against Ironman (aim_ext.py's method; Ironman: one core per pseudo-channel), every SPU and every Ironman core at 1 GHz
    simulated array speed vs the revision's array (2 banks per unit, DRAM clock) on HBM2E_A100: 1 unit/bank at 1 GHz 1.278x, at the DRAM clock 1.954x (clock ratio alone: 1.250x)
-   GGM throughput 203 G leaves/s vs Ironman 128 G (80 cores) -> 1.58x  (the revision's array: 159 G, 1.24x; with Ironman's cores also at 1 GHz: 2.53x)
+   GGM throughput 203 G leaves/s vs Ironman 80 G (80 cores) -> 2.53x  (Ironman's cores at the DRAM clock, 1.6 GHz, as in the revision: 128 G, 1.58x; the revision's array against that: 159 G, 1.24x)
    footprint ADP per stack footprint (one die's area), as the revision's B200 row (64 SPUs and 32 Ironman cores on 121 mm2): an HBM2e stack = 16 pseudo-channels, 256 banks on 8 dies
    -> 32 SPUs on a die's area, 16 Ironman cores; the 8-die stack and the die area are ASSUMPTIONS (not in the revision): 92 and 121 mm2
-      added area = ARX logic only (Table III Compute share)              :  25.26e-3 mm2/unit x 32 =  0.808 mm2 -> ADP gain 1.57x (92 mm2) .. 1.57x (121 mm2)
-      added area = ChaCha-specific increment over an AiM unit (RTL share): 110.45e-3 mm2/unit x 32 =  3.534 mm2 -> ADP gain 1.53x (92 mm2) .. 1.54x (121 mm2)
-      added area = whole SPU                                             : 253.78e-3 mm2/unit x 32 =  8.121 mm2 -> ADP gain 1.46x (92 mm2) .. 1.48x (121 mm2)
+      added area = ARX logic only (Table III Compute share)              :  25.26e-3 mm2/unit x 32 =  0.808 mm2 -> ADP gain 2.51x (92 mm2) .. 2.52x (121 mm2)
+      added area = ChaCha-specific increment over an AiM unit (RTL share): 110.45e-3 mm2/unit x 32 =  3.534 mm2 -> ADP gain 2.44x (92 mm2) .. 2.46x (121 mm2)
+      added area = whole SPU                                             : 253.78e-3 mm2/unit x 32 =  8.121 mm2 -> ADP gain 2.33x (92 mm2) .. 2.38x (121 mm2)

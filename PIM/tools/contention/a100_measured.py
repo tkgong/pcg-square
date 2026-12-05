@@ -137,11 +137,11 @@ L.append("   SPU windows of the wide-leaf and m-ary shapes: the per-op cycle cou
 # the same memory.  Ironman as in the revision: one core per (pseudo-)channel, one leaf per DRAM clock cycle.
 t0 = cyc(os.path.join(W, "a100_est", "ref_2bank", "spu_a100_chacha_x1_i16_n12_rmw_clk.out")); t1 = WIN[""]
 t1n = cyc(os.path.join(W, "win30_aimext_a100", "spu_a100_chacha_x1_i16_n12_rmw_u16_sb_nom.out")) if os.path.exists(os.path.join(W, "win30_aimext_a100", "spu_a100_chacha_x1_i16_n12_rmw_u16_sb_nom.out")) else None
-F0, CH = 1.6, 80; thr0 = CH * 8 * 8 * F0 / 155 * 3; sc = 2 * t0 / t1; thr = thr0 * sc; iron = CH * F0
+F0, CH = 1.6, 80; thr0 = CH * 8 * 8 * F0 / 155 * 3; sc = 2 * t0 / t1; thr = thr0 * sc; iron0 = CH * F0; iron = CH * 1.0   # Ironman at 1 GHz (iron0: at the DRAM clock, the revision's choice)
 SPU_MM2 = 0.253776; ARX = SPU_MM2 * 24.993 / 251.120; INC = SPU_MM2 * 36.05 / 82.83; IRON_MM2 = 0.0052   # aim_ext.py's constants
-L += ["", "5. GGM throughput and footprint ADP against Ironman (aim_ext.py's method; Ironman: one core per pseudo-channel at the DRAM clock, 1.6 GHz)",
+L += ["", "5. GGM throughput and footprint ADP against Ironman (aim_ext.py's method; Ironman: one core per pseudo-channel), every SPU and every Ironman core at 1 GHz",
       f"   simulated array speed vs the revision's array (2 banks per unit, DRAM clock) on HBM2E_A100: 1 unit/bank at 1 GHz {sc:.3f}x" + (f", at the DRAM clock {2 * t0 / t1n:.3f}x" if t1n else "") + f" (clock ratio alone: {2 / F0:.3f}x)",
-      f"   GGM throughput {thr:.0f} G leaves/s vs Ironman {iron:.0f} G ({CH} cores) -> {thr / iron:.2f}x  (the revision's array: {thr0:.0f} G, {thr0 / iron:.2f}x; with Ironman's cores also at 1 GHz: {thr / CH:.2f}x)",
+      f"   GGM throughput {thr:.0f} G leaves/s vs Ironman {iron:.0f} G ({CH} cores) -> {thr / iron:.2f}x  (Ironman's cores at the DRAM clock, {F0} GHz, as in the revision: {iron0:.0f} G, {thr / iron0:.2f}x; the revision's array against that: {thr0:.0f} G, {thr0 / iron0:.2f}x)",
       "   footprint ADP per stack footprint (one die's area), as the revision's B200 row (64 SPUs and 32 Ironman cores on 121 mm2): an HBM2e stack = 16 pseudo-channels, 256 banks on 8 dies",
       "   -> 32 SPUs on a die's area, 16 Ironman cores; the 8-die stack and the die area are ASSUMPTIONS (not in the revision): 92 and 121 mm2"]
 for name, a in (("ARX logic only (Table III Compute share)", ARX), ("ChaCha-specific increment over an AiM unit (RTL share)", INC), ("whole SPU", SPU_MM2)):

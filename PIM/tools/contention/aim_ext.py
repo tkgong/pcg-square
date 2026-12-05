@@ -102,7 +102,8 @@ INC = SPU_MM2 * 36.05 / 82.83            # ChaCha-specific increment over an AiM
 #        footprint (mm2), units per footprint (2 banks/unit), f nominal, revision thr (G leaves/s), Ironman cores, Ironman thr; per stack (B200) / per channel (L40S)
 M = {"b200": (121.0, 32, 2.0, 633 / 8, 32, 512 / 8), "l40s": (36.32, 8, 2.25, 67 / 24, 1, 54 / 24)}
 IRON_MM2 = 0.0052                        # Ironman core, 0.215 mm2 at 45 nm scaled to ASAP7 (revision)
-L += ["", "2. GGM throughput and footprint ADP against Ironman (revision Sec. VI-H2 method; Ironman unchanged: its cores at the DRAM clock, ASAP7 area)"]
+IRON_GHZ = 1.0                           # Ironman's cores at the same 1 GHz as the units (one leaf per cycle); the revision ran them at the DRAM clock
+L += ["", "2. GGM throughput and footprint ADP against Ironman (revision Sec. VI-H2 method, ASAP7 area), every unit and every Ironman core at 1 GHz"]
 for org in ("b200", "l40s"):
     w = [x for x in NEW.split(",") if glob.glob(os.path.join(x, f"spu_{org}_*clk.out"))][0]
     w0 = [x for x in REF.split(",") if glob.glob(os.path.join(x, f"spu_{org}_*clk.out"))][0]
@@ -110,8 +111,9 @@ for org in ("b200", "l40s"):
     sc_n, sc = 2 * t0 / t1n, 2 * t0 / t1
     die, n0, f0, thr0, nc, ti = M[org]; un = 8 if org == "b200" else 24; thr = thr0 * sc
     L.append(f"  {MACH[org]}: simulated array speed vs the revision's array: 1 unit/bank at the nominal clock {sc_n:.3f}x, 1 unit/bank at 1 GHz {sc:.3f}x (clock ratio alone: {2 / f0:.3f}x)")
-    L.append(f"      GGM throughput {thr * un:.0f} G leaves/s vs Ironman {ti * un:.0f} G -> {thr / ti:.2f}x  (revision: {thr0 * un:.0f} G, {thr0 / ti:.2f}x; with Ironman's cores also at 1 GHz: {thr / (ti / f0):.2f}x)")
-    iron = (die + nc * IRON_MM2) / ti
+    ti1 = ti / f0 * IRON_GHZ
+    L.append(f"      GGM throughput {thr * un:.0f} G leaves/s vs Ironman {ti1 * un:.0f} G -> {thr / ti1:.2f}x  (Ironman's cores at the DRAM clock, {f0} GHz, as in the revision: {ti * un:.0f} G, {thr / ti:.2f}x; the revision's array against that: {thr0 * un:.0f} G, {thr0 / ti:.2f}x)")
+    iron = (die + nc * IRON_MM2) / ti1
     for name, a in (("ARX logic only (Table III Compute share)", ARX), ("ChaCha-specific increment over an AiM unit (RTL share)", INC), ("whole SPU", SPU_MM2)):
         add = 2 * n0 * a; adp = (die + add) / thr
         L.append(f"      added area = {name:54s}: {a * 1e3:6.2f}e-3 mm2/unit x {2 * n0} = {add:6.3f} mm2, footprint {die + add:7.2f} vs Ironman {die + nc * IRON_MM2:7.2f} mm2 -> ADP gain {iron / adp:.2f}x")
