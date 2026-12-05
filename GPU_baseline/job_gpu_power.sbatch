@@ -38,7 +38,8 @@ S=$(./setup_gpuntt.sh "${GPUNTT_PREFIX:-$HERE/third_party/gpuntt_install}") || {
 echo "$S"; export GPUNTT_INC=$(echo "$S" | grep '^GPUNTT_INC=' | cut -d= -f2) GPUNTT_LIB=$(echo "$S" | grep '^GPUNTT_LIB=' | cut -d= -f2)
 python3 -c "import pynvml" 2>/dev/null && echo "pynvml present" || echo "no pynvml: the NVML energy counter column will be NA, the nvidia-smi power trace is still recorded"
 echo "################ 1. power per phase ################"
-GPU="$GI" SECS="${SECS:-10}" TAG="$TAG" OUT="$HERE/results_$TAG/power" ./run_power.sh; echo "runner exit=$?"
+GPU="$GI" SECS="${SECS:-10}" TAG="$TAG" OUT="$HERE/results_$TAG/power" ./run_power.sh; RC=$?; echo "runner exit=$RC"
+[ "$RC" -eq 0 ] && [ -s "results_$TAG/power/phases.csv" ] || { echo "power step failed"; exit 1; }
 echo "phases: $(($(wc -l < "results_$TAG/power/phases.csv") - 1))  failed: $(grep -l FAILED results_$TAG/power/*.log 2>/dev/null | wc -l)  power samples: $(($(wc -l < "results_$TAG/power/power_trace.csv") - 1))"
 cat "results_$TAG/power/gpu.txt"; cat "results_$TAG/power/phases.csv"
 echo "---- co-tenancy AFTER ----"; nvidia-smi --query-gpu=index,name,memory.used,utilization.gpu --format=csv; nvidia-smi --query-compute-apps=gpu_uuid,pid,used_memory --format=csv; echo "loadavg: $(cat /proc/loadavg)"

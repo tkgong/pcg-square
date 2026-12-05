@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # GPU board power per phase on one idle GPU (L40S or B200), for the system-energy estimate (reviewer D):
-#   idle (no process), idle (CUDA context held), the DPF phase per (c,t) at logN 22 (dpf_real_bench: expand +
+#   idle (no process), idle (CUDA context held), the DPF phase per (c,t) at logN 22 (archive/halftree_baseline/code/dpf_real_bench: expand +
 #   conversion, one block), the GPU-NTT merge poly-mul (baseline NTT) and the four-step SM lane f4g_sm (PCG^2's
 #   NTT on B200) at logN 20/22/24 x batch 4/16/64, and the DPF phase of the current GPU baseline (gpudpf_baseline,
 #   one block per (c,t) at logN 22).  TAG=<name> overrides the result directory's tag (default: from the GPU's name).
@@ -28,7 +28,7 @@ if [ -z "${NVCC:-}" ]; then NVCC=nvcc
   done
 fi
 DP="$HERE/bin/dpf_real_bench_$ARCH"; NP="$HERE/fused4/bin/ntt_power_bench_$ARCH"
-[ -x "$DP" ] || "$NVCC" -O3 -std=c++17 -arch=$ARCH -I"$HERE" "$HERE/dpf_real_bench.cu" "$HERE/common/dpf_gpu.cu" "$HERE/common/aes_gpu.cu" "$HERE/common/leaf_convert_cuda.cu" -o "$DP"
+[ -x "$DP" ] || "$NVCC" -O3 -std=c++17 -arch=$ARCH -I"$HERE" "$HERE/archive/halftree_baseline/code/dpf_real_bench.cu" "$HERE/common/dpf_gpu.cu" "$HERE/common/aes_gpu.cu" "$HERE/common/leaf_convert_cuda.cu" -o "$DP"
 [ -x "$NP" ] || "$NVCC" -O3 -std=c++17 -arch=$ARCH -I"$HERE" -I"$GPUNTT_INC" "$HERE/fused4/ntt_power_bench.cu" -L"$GPUNTT_LIB" -lntt-1.0 -o "$NP"
 export CUDA_VISIBLE_DEVICES=$GPU
 echo "[dev ] $NAME  arch=$ARCH  nvcc=$NVCC  commit=$(git -C "$HERE" rev-parse --short HEAD 2>/dev/null)"
