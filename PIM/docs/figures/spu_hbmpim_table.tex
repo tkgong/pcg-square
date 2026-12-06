@@ -1,6 +1,6 @@
 \begin{table}[htbp]
 \centering
-\caption{Area and power breakdown of the SPU (1z, 1\,GHz) and its added logic over the Samsung HBM-PIM execution unit~\cite{hbmpim}. The HBM-PIM unit is rebuilt in the SPU's area accounting: the same GRF/SRF registers plus its 200k gates of logic, projected like the SPU logic.}
+\caption{Area and power breakdown of the SPU (1z, 1\,GHz) and its added logic over the Samsung HBM-PIM execution unit~\cite{hbmpim}. The HBM-PIM unit (200k gates) is projected like the SPU logic; it uses the same GRF/SRF registers, and the remainder is its MAC logic.}
 \label{tab:spu_hbmpim}
 \footnotesize
 \setlength{\tabcolsep}{3.2pt}
@@ -19,15 +19,15 @@
 \midrule
 \multirow{3}{*}{\textbf{HBM-PIM}}
 & Registers (GRF/SRF) & 188.009 & -- \\
-& FP16 MAC logic (200k gates) & 357.061 & -- \\
+& MAC logic & 169.052 & -- \\
 \cmidrule(lr){2-4}
-& \textbf{Total} & \textbf{545.070} & -- \\
+& \textbf{Total (200k gates)} & \textbf{357.061} & -- \\
 \midrule
 \multirow{3}{*}{\shortstack[l]{\textbf{SPU added}\\\textbf{over HBM-PIM}}}
-& Compute (ChaCha) & 24.993 (4.6\%) & 0.848 \\
-& LSU & 34.877 (6.4\%) & 4.996 \\
+& Compute (ChaCha) & 24.993 (7.0\%) & 0.848 \\
+& LSU & 34.877 (9.8\%) & 4.996 \\
 \cmidrule(lr){2-4}
-& \textbf{Total} & \textbf{59.870 (11.0\%)} & \textbf{5.844} \\
+& \textbf{Total} & \textbf{59.870 (16.8\%)} & \textbf{5.844} \\
 \bottomrule
 \end{tabular*}
 \end{table}
