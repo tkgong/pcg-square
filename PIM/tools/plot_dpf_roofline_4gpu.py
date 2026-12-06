@@ -47,6 +47,7 @@ ax.plot([], [], "o", color="#9a9a9a", mec="k", label="light→dark: tree depth 1
 for m, lab in (("^", "Tree Expand"), ("s", "Leaf Convert")): ax.plot([], [], m, color="w", mec="k", label=lab)
 ax.plot([], [], " ", label="number beside a point: its share of the DPF time")
 ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(*xs); ax.set_ylim(0.1, 900)
+ax.grid(True, which="major", color="#c8c8c8", lw=0.7); ax.grid(True, which="minor", color="#e6e6e6", lw=0.4); ax.set_axisbelow(True)   # horizontal and vertical grid lines, under the data
 ax.set_xlabel("Operation Intensity (ChaCha/byte)"); ax.set_ylabel("Performance (Giga ChaCha/s)")
 ax.legend(loc="lower right", fontsize=7.2, framealpha=0.95, ncol=1)
 fig.tight_layout()
