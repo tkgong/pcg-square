@@ -19,7 +19,8 @@ Energy (power_energy.py's rule: a unit is charged its measured active power whil
           power and the DRAM's own access energy are not charged (as in power_energy.py)                      [ASSUMPTION]
   phase power = NVML energy counter / phase time where recorded, else the nvidia-smi mean over [start + 1 s, end - 0.5 s].
 A GPU without power samples (A100: the power trace was not pushed) is drawn without its energy bars.
-Usage: plot_fig6_energy_4gpu.py [OUT_DIR]   -> OUT_DIR/fig6_energy_<tag>.{png,pdf}, OUT_DIR/fig6_energy_4gpu.txt"""
+Usage: plot_fig6_energy_4gpu.py [OUT_DIR]   -> OUT_DIR/fig6_energy_4gpu.{png,pdf} (the four GPUs in one figure, a row per GPU),
+       OUT_DIR/fig6_energy_<tag>.{png,pdf} (each GPU alone), OUT_DIR/fig6_energy_4gpu.txt"""
 import csv, glob, io, contextlib, json, math, os, re, sys
 from datetime import datetime
 import matplotlib
@@ -124,9 +125,43 @@ def figure(name, D, ncell, has_e, path):
     plt.close(fig)
 
 
+def figure_all(rows, path, row_h=0.50):
+    """every GPU in ONE figure: a row per GPU (40 Gbps | 400 Mbps), one legend, one set of x labels, one energy scale"""
+    nr = len(rows); top_in, bot_in, gap = 0.20, 0.40, 0.045; H = top_in + bot_in + nr * row_h + (nr - 1) * gap
+    fig, axes = plt.subplots(nr, 2, figsize=(7.16, H), sharex="col", sharey=True,
+                             gridspec_kw=dict(wspace=0.06, hspace=gap / row_h, left=0.075, right=0.925, top=1 - top_in / H, bottom=bot_in / H))
+    n = len(CFG); span, nser = 0.86, 4; w = span / nser * 0.92
+    ev = [D[t][i][k] for _, D, he in rows if he for t in D for i in range(n) for k in (2, 3)]
+    elo = 10 ** math.floor(math.log10(min(ev) / 1.5)); ehi = elo * 25000 / 15                    # as many decades as the runtime axis
+    tk = [t_ for e_ in range(-2, 6) for t_ in (10 ** e_, 2 * 10 ** e_, 5 * 10 ** e_) if elo <= t_ <= ehi]
+    for ri, (name, D, has_e) in enumerate(rows):
+        for ci, (tier, title) in enumerate(TIER):
+            ax = axes[ri][ci]; rax = ax.twinx(); rax.set_yscale("log"); rax.set_ylim(elo, ehi)
+            for si in range(4 if has_e else 2):
+                x = np.arange(n) + (si - (nser - 1) / 2) * (span / nser)
+                (ax if si < 2 else rax).bar(x, [D[tier][i][si] for i in range(n)], w, color=COL[si], edgecolor="black", linewidth=0.35, zorder=3)
+            if not has_e: ax.text(0.985, 0.93, "energy: no power samples", transform=ax.transAxes, fontsize=6.0, ha="right", va="top", color="0.35")
+            rax.set_yticks(tk); rax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator()); rax.tick_params(labelsize=6.4, pad=1.5, length=2)
+            rax.set_yticklabels([(f"{t_:g}" if abs(math.log10(t_) - round(math.log10(t_))) < 1e-9 and t_ < ehi / 3 else "") for t_ in tk] if ci == 1 else [])
+            ax.set_yscale("log"); ax.set_ylim(15, 25000)
+            ax.set_yticks([20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]); ax.set_yticklabels(["", "", "0.1", "", "", "1", "", "", "10", ""])
+            ax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator()); ax.set_xticks(range(n))
+            ax.set_xticklabels([f"{c},{t}\n" + (f"{a:.0f}µs" if a < 1000 else f"{a / 1000:.1f}ms") for (c, t), a in zip(CFG, ALPHA[tier])], fontsize=6.4)
+            ax.text(0.012, 0.93, f"{name}, Comm. BW {title}", transform=ax.transAxes, fontsize=7.0, ha="left", va="top", zorder=9, bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.85))
+            ax.grid(axis="y", lw=0.4, color="0.9", zorder=0); ax.set_axisbelow(True); ax.tick_params(labelsize=6.4, pad=1.5, length=2); ax.set_xlim(-0.58, n - 0.42)
+            if ri == nr - 1: ax.set_xlabel(r"$(c,t)$  /  resulting $\alpha$", fontsize=7.6, labelpad=1)
+    mid = (bot_in + (H - top_in)) / 2 / H
+    fig.text(0.028, mid, r"runtime ($\times10^3$ ms, log)", rotation=90, fontsize=7.6, ha="left", va="center")
+    fig.text(0.972, mid, "energy (J, log)", rotation=90, fontsize=7.6, ha="right", va="center")
+    hs = [matplotlib.patches.Patch(facecolor=COL[i], edgecolor="black", linewidth=0.35, label=LAB[i]) for i in range(4)]
+    fig.legend(handles=hs, fontsize=6.4, ncol=4, loc="lower center", bbox_to_anchor=(0.5, 1 - top_in / H), frameon=False, columnspacing=1.4, handlelength=1.2, handletextpad=0.5, borderaxespad=0.15)
+    for ext in ("png", "pdf"): fig.savefig(f"{path}.{ext}", bbox_inches="tight", dpi=300, pad_inches=0.02)
+    plt.close(fig)
+
+
 with contextlib.redirect_stdout(io.StringIO()):
     sys.path.insert(0, os.path.join(HERE, "e2e")); from lanes import alpha_bw; from fig8 import BETA
-L = []
+L = []; ROWS = []
 for name, tag, wdir, org, nspu, pdir in GPUS:
     G, NT = gpu_times(tag); P = power(pdir); ppim = nspu * SPU_MW / 1e3
     dkey = "gpudpf" if any(k.startswith("gpudpf_") for k in P) else "dpf"; has_e = "idle_context" in P and any(k.startswith(dkey + "_c") for k in P)
@@ -151,5 +186,6 @@ for name, tag, wdir, org, nspu, pdir in GPUS:
             row = tuple(gm(x[i] for x in v) for i in range(4)) if has_e else (gm(x[0] for x in v), gm(x[1] for x in v), float("nan"), float("nan")); D[tier].append(row)
             if tier == "fast": ncell.append(len(v))
             L.append(f"  {tname:8s} ({c},{t}){'':{5 - len(str(t))}s} {len(v)} | {row[0]:11.1f} {row[1]:10.1f} {gm(x[0] / x[1] for x in v):7.2f}x | " + (f"{row[2]:10.1f} {row[3]:9.2f} {gm(x[2] / x[3] for x in v):8.2f}x" if has_e else "      -         -        -"))
-    figure(name, D, ncell, has_e, os.path.join(OUT, f"fig6_energy_{tag}")); L.append("")
+    figure(name, D, ncell, has_e, os.path.join(OUT, f"fig6_energy_{tag}")); L.append(""); ROWS.append((name, D, has_e))
+figure_all(ROWS, os.path.join(OUT, "fig6_energy_4gpu"))
 txt = "\n".join(L); open(os.path.join(OUT, "fig6_energy_4gpu.txt"), "w").write(txt + "\n"); print(txt)
