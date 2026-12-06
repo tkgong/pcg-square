@@ -1,0 +1,18 @@
+Speedup, power and energy efficiency of PCG^2 over the GPU baseline on four platforms (L40S, RTX PRO 6000, A100, B200) at
+40 Gbps and 400 Mbps: geomean and maximum over the cells measured on each GPU.  Per cell, plot_fig6_energy_4gpu.py's rules
+(same runtimes, same energies, same assumptions):
+  runtime   baseline T_b = max(T_dpf + T_ntt, T_net)        PCG^2 T_p = max(T_spu', T_ntt', T_net)
+  energy    baseline E_b = P_dpf T_dpf + P_ntt T_ntt + P_idle max(0, T_net - T_dpf - T_ntt)
+            PCG^2    E_p = P_ntt T_ntt' + P_idle (T_p - T_ntt') + P_pim T_spu'
+  speedup = T_b / T_p;   average power = E / T (W);   power reduction = (E_b / T_b) / (E_p / T_p);   energy efficiency = E_b / E_p
+  (energy efficiency = speedup x power reduction, cell by cell, hence also for the geomeans)
+
+platform      tier     cells | speedup geo / max | average power W (geomean) baseline -> PCG^2 | power reduction geo / max | energy efficiency geo / max (cell of the max)
+L40S          40 Gbps   22   |  2.22x /  2.64x |  291.9 ->   89.7 |  3.25x /  3.49x |  7.22x /  7.82x (8, 8, 24)
+L40S          400 Mbps  22   |  1.92x /  2.64x |  275.1 ->   88.7 |  3.10x /  3.60x |  5.96x /  7.82x (8, 8, 24)
+RTX PRO 6000  40 Gbps   24   |  2.75x /  3.66x |  395.5 ->  108.8 |  3.63x /  4.47x | 10.01x / 10.97x (2, 128, 23)
+RTX PRO 6000  400 Mbps  24   |  2.00x /  3.66x |  336.9 ->  102.8 |  3.28x /  4.98x |  6.55x / 10.74x (2, 64, 24)
+A100          40 Gbps   22   |  5.76x /  9.09x |  305.4 ->  113.7 |  2.69x /  3.72x | 15.47x / 19.76x (2, 64, 20)
+A100          400 Mbps  22   |  3.46x /  9.09x |  275.5 ->  104.1 |  2.65x /  4.30x |  9.14x / 15.56x (8, 4, 20)
+B200          40 Gbps   25   |  8.83x / 17.64x |  585.0 ->  331.3 |  1.77x /  2.22x | 15.60x / 22.33x (8, 4, 20)   [DPF power: the archived half-tree bench's phase]
+B200          400 Mbps  25   |  3.00x / 12.67x |  507.4 ->  282.3 |  1.80x /  2.73x |  5.40x / 15.24x (4, 16, 24)   [DPF power: the archived half-tree bench's phase]

@@ -1,0 +1,35 @@
+\begin{table}[htbp]
+\centering
+\caption{Speedup, average-power reduction, and energy-efficiency improvement of \sys over the GPU-only baseline. Results report the geometric mean and maximum across the evaluated benchmark suite.}
+\label{tab:energy_efficiency}
+\normalsize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+& & \multicolumn{2}{c}{\textbf{40 Gbps}}
+& \multicolumn{2}{c}{\textbf{400 Mbps}} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+\textbf{Platform} & \textbf{Metric}
+& \textbf{Geomean}
+& \textbf{Max.}
+& \textbf{Geomean}
+& \textbf{Max.} \\
+\midrule
+\multirow{3}{*}{L40S} & Speedup & $2.22\times$ & $2.64\times$ & $1.92\times$ & $2.64\times$ \\
+ & Power & $3.25\times$ & $3.49\times$ & $3.10\times$ & $3.60\times$ \\
+ & Energy eff. & $7.22\times$ & $7.82\times$ & $5.96\times$ & $7.82\times$ \\
+\midrule
+\multirow{3}{*}{PRO 6000} & Speedup & $2.75\times$ & $3.66\times$ & $2.00\times$ & $3.66\times$ \\
+ & Power & $3.63\times$ & $4.47\times$ & $3.28\times$ & $4.98\times$ \\
+ & Energy eff. & $10.01\times$ & $10.97\times$ & $6.55\times$ & $10.74\times$ \\
+\midrule
+\multirow{3}{*}{A100} & Speedup & $5.76\times$ & $9.09\times$ & $3.46\times$ & $9.09\times$ \\
+ & Power & $2.69\times$ & $3.72\times$ & $2.65\times$ & $4.30\times$ \\
+ & Energy eff. & $15.47\times$ & $19.76\times$ & $9.14\times$ & $15.56\times$ \\
+\midrule
+\multirow{3}{*}{B200} & Speedup & $8.83\times$ & $17.64\times$ & $3.00\times$ & $12.67\times$ \\
+ & Power & $1.77\times$ & $2.22\times$ & $1.80\times$ & $2.73\times$ \\
+ & Energy eff. & $15.60\times$ & $22.33\times$ & $5.40\times$ & $15.24\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
