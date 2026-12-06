@@ -1,0 +1,100 @@
+job=2066145 node=a0005 tag=pro6000 gpu_index=0 arch=sm_120
+a0005
+2026-12-05T19:48:44-05:00
+commit: 477444c223d99b1ac49a8073dbbeb8eb74f7cbfa  branch: pro6000-2026-12-05
+Cuda compilation tools, release 13.0, V13.0.88
+Build cuda_13.0.r13.0/compiler.36424714_0
+---- GPUs visible to the job / co-tenancy BEFORE ----
+CUDA_VISIBLE_DEVICES=0 SLURM_JOB_GPUS=5 SLURM_GPUS_ON_NODE=1
+index, name, uuid, driver_version, memory.total [MiB], memory.used [MiB], utilization.gpu [%], clocks.max.sm [MHz]
+0, NVIDIA RTX PRO 6000 Blackwell Server Edition, GPU-46e7feb5-8934-376f-db64-2ab98eb26a41, 620.70.06, 97887 MiB, 0 MiB, 0 %, 2430 MHz
+gpu_uuid, pid, used_gpu_memory [MiB]
+     JOBID           USER                     NAME    STATE CPUS TRES_PER_NODE
+   2022643      gi52_yale Gi1_NTSR1_activate_v0_GD  RUNNING   16 N/A
+   2010020   sronaghi_mit     ext_2026-11-28b_hold  RUNNING   24 gres/gpu:4
+   2067020  bluitel_umass follow_sleep_stages_patc  RUNNING    7 N/A
+   2066145   gong_ten_neu            pcg-gpu-power  RUNNING    8 gres/gpu:rtx_pro_6000:1
+loadavg: 11.25 10.65 11.50 11/3308 2057396
+################ 0. GPU-NTT library ################
+GPUNTT_INC=/home/gong_ten_neu/pcg-square-pro6000/GPU_baseline/third_party/gpuntt_install/include/GPUNTT-1.0
+GPUNTT_LIB=/home/gong_ten_neu/pcg-square-pro6000/GPU_baseline/third_party/gpuntt_install/lib64
+GPUNTT_READY
+pynvml present
+################ 1. power per phase ################
+[dev ] NVIDIA RTX PRO 6000 Blackwell Server Edition  arch=sm_120  nvcc=/home/gong_ten_neu/opt/cuda-13.0/bin/nvcc  commit=477444c
+  [idle_nocontext] 10.0 s energy 294153 mJ
+  [idle_context] 10.3 s energy 851107 mJ
+  [dpf_c8t4] 10.1 s energy 3797068 mJ
+  [dpf_c4t16] 10.2 s energy 4517236 mJ
+  [dpf_c8t8] 10.2 s energy 4241887 mJ
+  [dpf_c2t64] 10.3 s energy 4963497 mJ
+  [dpf_c2t128] 10.4 s energy 5049485 mJ
+  [gpudpf_c8t4] 7.0 s energy 2278721 mJ
+  [gpudpf_c4t16] 10.0 s energy 4070740 mJ
+  [gpudpf_c8t8] 9.7 s energy 3652646 mJ
+  [gpudpf_c2t64] 10.2 s energy 4419272 mJ
+  [gpudpf_c2t128] 10.3 s energy 4598648 mJ
+  [ntt_merge_lg20_b4] 10.4 s energy 6050673 mJ
+  [ntt_merge_lg20_b16] 10.3 s energy 6037206 mJ
+  [ntt_merge_lg20_b64] 10.3 s energy 5802930 mJ
+  [ntt_merge_lg22_b4] 10.7 s energy 6073207 mJ
+  [ntt_merge_lg22_b16] 10.7 s energy 6088051 mJ
+  [ntt_merge_lg22_b64] 10.8 s energy 6112223 mJ
+  [ntt_merge_lg24_b4] 13.2 s energy 5949205 mJ
+  [ntt_merge_lg24_b16] 12.9 s energy 5932909 mJ
+  [ntt_merge_lg24_b64] 13.5 s energy 6155045 mJ
+  [ntt_f4g_sm_lg20_b4] 10.2 s energy 5601099 mJ
+  [ntt_f4g_sm_lg20_b16] 10.2 s energy 5591343 mJ
+  [ntt_f4g_sm_lg20_b64] 10.3 s energy 5870078 mJ
+  [ntt_f4g_sm_lg22_b4] 10.3 s energy 5184403 mJ
+  [ntt_f4g_sm_lg22_b16] 10.3 s energy 4849080 mJ
+  [ntt_f4g_sm_lg22_b64] 10.4 s energy 4949707 mJ
+  [ntt_f4g_sm_lg24_b4] 10.4 s energy 4897133 mJ
+  [ntt_f4g_sm_lg24_b16] 10.5 s energy 5024194 mJ
+  [ntt_f4g_sm_lg24_b64] 11.0 s energy 5271344 mJ
+[done] /home/gong_ten_neu/pcg-square-pro6000/GPU_baseline/results_pro6000/power
+runner exit=0
+phases: 30  failed: 0  power samples: 3257
+name, driver_version, power.limit [W], power.max_limit [W], clocks.max.sm [MHz], clocks.max.memory [MHz]
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.06, 600.00 W, 600.00 W, 2430 MHz, 12481 MHz
+other processes on GPU 0 at start:
+pid, used_gpu_memory [MiB]
+NVML energy counter at start (mJ): 297047396706
+phase,start,end,energy_mJ,note
+idle_nocontext,1796518143.049358031,1796518153.052460615,294153,no process
+idle_context,1796518153.144860882,1796518163.482463848,851107,CUDA context held, no work
+dpf_c8t4,1796518163.824540128,1796518173.966221007,3797068,logN 22 n=21 B=16 2277 iters
+dpf_c4t16,1796518174.332309395,1796518184.520553604,4517236,logN 22 n=19 B=256 719 iters
+dpf_c8t8,1796518184.857613506,1796518195.084261781,4241887,logN 22 n=20 B=64 1350 iters
+dpf_c2t64,1796518195.568326074,1796518205.873727001,4963497,logN 22 n=17 B=4096 189 iters
+dpf_c2t128,1796518206.523040814,1796518216.879128268,5049485,logN 22 n=16 B=16384 95 iters
+gpudpf_c8t4,1796518217.227845038,1796518224.179445768,2278721,GPU baseline DPF, one block, logN 22, 1566 iters
+gpudpf_c4t16,1796518224.523523680,1796518234.538342736,4070740,GPU baseline DPF, one block, logN 22, 719 iters
+gpudpf_c8t8,1796518234.878331855,1796518244.569074161,3652646,GPU baseline DPF, one block, logN 22, 1282 iters
+gpudpf_c2t64,1796518245.007215928,1796518255.172157382,4419272,GPU baseline DPF, one block, logN 22, 194 iters
+gpudpf_c2t128,1796518255.712882258,1796518266.007685051,4598648,GPU baseline DPF, one block, logN 22, 100 iters
+ntt_merge_lg20_b4,1796518266.093410069,1796518276.458679118,6050673,merge poly-mul
+ntt_merge_lg20_b16,1796518276.538224899,1796518286.827057813,6037206,merge poly-mul
+ntt_merge_lg20_b64,1796518286.910991128,1796518297.193532660,5802930,merge poly-mul
+ntt_merge_lg22_b4,1796518297.272853442,1796518307.970570411,6073207,merge poly-mul
+ntt_merge_lg22_b16,1796518308.050123032,1796518318.757244132,6088051,merge poly-mul
+ntt_merge_lg22_b64,1796518318.837354710,1796518329.596927125,6112223,merge poly-mul
+ntt_merge_lg24_b4,1796518329.676857234,1796518342.892505159,5949205,merge poly-mul
+ntt_merge_lg24_b16,1796518342.972776368,1796518355.881242736,5932909,merge poly-mul
+ntt_merge_lg24_b64,1796518355.961424421,1796518369.440313712,6155045,merge poly-mul
+ntt_f4g_sm_lg20_b4,1796518369.525201929,1796518379.768428481,5601099,f4g_sm poly-mul
+ntt_f4g_sm_lg20_b16,1796518379.850519963,1796518390.098631262,5591343,f4g_sm poly-mul
+ntt_f4g_sm_lg20_b64,1796518390.178969983,1796518400.439387154,5870078,f4g_sm poly-mul
+ntt_f4g_sm_lg22_b4,1796518400.519783975,1796518410.784268198,5184403,f4g_sm poly-mul
+ntt_f4g_sm_lg22_b16,1796518410.867509461,1796518421.144283493,4849080,f4g_sm poly-mul
+ntt_f4g_sm_lg22_b64,1796518421.225313695,1796518431.635622779,4949707,f4g_sm poly-mul
+ntt_f4g_sm_lg24_b4,1796518431.715254137,1796518442.090411884,4897133,f4g_sm poly-mul
+ntt_f4g_sm_lg24_b16,1796518442.171592243,1796518452.699415827,5024194,f4g_sm poly-mul
+ntt_f4g_sm_lg24_b64,1796518452.778415316,1796518463.810378578,5271344,f4g_sm poly-mul
+---- co-tenancy AFTER ----
+index, name, memory.used [MiB], utilization.gpu [%]
+0, NVIDIA RTX PRO 6000 Blackwell Server Edition, 0 MiB, 0 %
+gpu_uuid, pid, used_gpu_memory [MiB]
+loadavg: 9.09 9.86 10.89 9/3383 2059832
+TOTAL WALL CLOCK: 342 s
+POWER_JOB_DONE

@@ -1,0 +1,232 @@
+job=2066144 node=a0004 tag=pro6000 gpu_index=0 arch=sm_120
+a0004
+2026-12-05T19:31:37-05:00
+commit: 477444c223d99b1ac49a8073dbbeb8eb74f7cbfa  branch: pro6000-2026-12-05
+Cuda compilation tools, release 13.0, V13.0.88
+Build cuda_13.0.r13.0/compiler.36424714_0
+---- GPUs visible to the job / co-tenancy BEFORE ----
+CUDA_VISIBLE_DEVICES=0 SLURM_JOB_GPUS=7 SLURM_GPUS_ON_NODE=1
+index, name, uuid, driver_version, memory.total [MiB], memory.used [MiB], utilization.gpu [%], clocks.max.sm [MHz]
+0, NVIDIA RTX PRO 6000 Blackwell Server Edition, GPU-c64aa01c-7bd3-5f48-8e1e-7b58a5e5708d, 620.70.06, 97887 MiB, 0 MiB, 0 %, 2430 MHz
+gpu_uuid, pid, used_gpu_memory [MiB]
+     JOBID           USER                     NAME    STATE CPUS TRES_PER_NODE
+ 2067329_3  zakarsu_aihub                  es_main  RUNNING   16 gres/gpu:1
+ 2067329_4  zakarsu_aihub                  es_main  RUNNING   16 gres/gpu:1
+   2059606  navid13_aihub hinge-wm-i2501-ready-e33  RUNNING   32 gres/gpu:rtx_pro_6000:2
+2063425_15   roohie_umass                 st_k004m  RUNNING    5 N/A
+2063425_16   roohie_umass                 st_k004m  RUNNING    5 N/A
+2063425_17   roohie_umass                 st_k004m  RUNNING    5 N/A
+   2066144   gong_ten_neu              pcg-gpu-dpf  RUNNING   16 gres/gpu:rtx_pro_6000:1
+loadavg: 11.05 14.65 14.14 6/2893 3121432
+################ 1. baseline ################
+gate c=2 t=16 logN=16: gpudpf fp=45eb9825ac95c09e halftree fp=45eb9825ac95c09e
+gate c=4 t=16 logN=18: gpudpf fp=352677a488c2aa57 halftree fp=352677a488c2aa57
+gate c=8 t=4 logN=16: gpudpf fp=7ae5cce8bbf884e3 halftree fp=7ae5cce8bbf884e3
+gate c=2 t=64 logN=17: gpudpf fp=3572742280d696ce halftree fp=3572742280d696ce
+gate c=8 t=8 logN=18: gpudpf fp=4df3f2957c8702e0 halftree fp=4df3f2957c8702e0
+gate c=2 t=128 logN=18: gpudpf fp=a70c15d409444b28 halftree fp=a70c15d409444b28
+GATE=PASS
+pro6000: GPU baseline (GPU-DPF breadth-first, half-tree construction) vs the archived half-tree baseline; DPF stage, ms, best of 5; ratio > 1: the GPU-DPF-based one is slower
+  (c,t,logN)      |  GPU-DPF-based: expand  output   total |  half-tree: expand  output   total | ratio | g bit-equal
+  (2, 64, 20)     |                   36.7    15.1    51.8 |               36.7    17.7    54.5 | 0.951 | yes
+  (2, 64, 21)     |                   72.5    29.7   102.2 |               72.3    35.0   107.3 | 0.952 | yes
+  (2, 64, 22)     |                  144.6    59.8   204.3 |              142.9    73.7   216.6 | 0.944 | yes
+  (2, 64, 23)     |                  288.8   124.1   412.9 |              283.6   148.4   432.0 | 0.956 | yes
+  (2, 64, 24)     |                  577.1   259.4   836.5 |              565.8   273.8   839.6 | 0.996 | yes
+  (2, 128, 20)    |                   74.5    28.2   102.7 |               74.1    34.3   108.4 | 0.948 | yes
+  (2, 128, 21)    |                  145.8    55.8   201.6 |              145.0    68.0   213.0 | 0.947 | yes
+  (2, 128, 22)    |                  288.1   112.7   400.9 |              287.0   143.6   430.7 | 0.931 | yes
+  (2, 128, 23)    |                  575.3   248.3   823.7 |              568.5   287.0   855.5 | 0.963 | yes
+  (4, 16, 20)     |                   37.2    19.3    56.5 |               37.9    21.3    59.3 | 0.953 | yes
+  (4, 16, 21)     |                   73.2    36.4   109.6 |               73.3    41.4   114.6 | 0.957 | yes
+  (4, 16, 22)     |                  145.0    71.9   216.8 |              144.1    79.9   224.0 | 0.968 | yes
+  (4, 16, 23)     |                  288.1   153.3   441.4 |              284.7   155.9   440.5 | 1.002 | yes
+  (4, 16, 24)     |                  574.8   322.8   897.6 |              565.8   307.8   873.7 | 1.027 | yes
+  (8, 4, 20)      |                   41.7    34.3    76.1 |               48.9    33.9    82.9 | 0.918 | yes
+  (8, 4, 21)      |                   78.5    65.1   143.6 |               83.0    63.7   146.8 | 0.979 | yes
+  (8, 4, 22)      |                  150.0   122.3   272.3 |              153.7   121.8   275.5 | 0.989 | yes
+  (8, 4, 23)      |                  292.8   255.1   547.9 |              296.0   249.7   545.7 | 1.004 | yes
+  (8, 4, 24)      |                  578.2   522.8  1101.0 |              578.3   498.8  1077.1 | 1.022 | yes
+  (8, 8, 20)      |                   76.5    49.8   126.4 |               80.1    52.6   132.7 | 0.952 | yes
+  (8, 8, 21)      |                  150.1    91.6   241.7 |              151.6    94.3   245.8 | 0.983 | yes
+  (8, 8, 22)      |                  293.2   177.3   470.4 |              293.5   182.9   476.4 | 0.988 | yes
+  (8, 8, 23)      |                  577.2   370.8   948.0 |              574.7   371.9   946.6 | 1.002 | yes
+  (8, 8, 24)      |                 1147.1   747.5  1894.6 |             1138.4   737.4  1875.8 | 1.010 | yes
+  all 24 cells: ratio geomean 0.972 (min 0.918, max 1.027); geomean ms GPU-DPF-based 281.8, half-tree 289.9; GPU-DPF-based not slower in 18 of 24; g bit-equal in 24 of 24
+    (c,t)=(2, 64),  4096 DPFs per block: ratio geomean 0.960 (min 0.944, max 0.996); not slower in 5 of 5
+    (c,t)=(2, 128), 16384 DPFs per block: ratio geomean 0.947 (min 0.931, max 0.963); not slower in 4 of 4
+    (c,t)=(4, 16),   256 DPFs per block: ratio geomean 0.981 (min 0.953, max 1.027); not slower in 3 of 5
+    (c,t)=(8, 4),    16 DPFs per block: ratio geomean 0.982 (min 0.918, max 1.022); not slower in 3 of 5
+    (c,t)=(8, 8),    64 DPFs per block: ratio geomean 0.987 (min 0.952, max 1.010); not slower in 3 of 5
+  not measured: (2, 128, 24) (OOM_SKIP / OOM_SKIP)
+rows: 25  OK: 24  not OK: 1
+BASELINE_DONE
+################ 2. roofline of the baseline ################
+pro6000: NVIDIA RTX PRO 6000 Blackwell Server Edition, roofline of the GPU baseline's DPF stage (gpudpf), all values measured on this GPU
+  memory roof : copy_kernel 1467.4 GB/s, memcpy_d2d 1469.7 GB/s, memset 1530.0 GB/s, read_kernel_k64 1476.0 GB/s, read_kernel_k1024 1536.0 GB/s, read_kernel_k4096 1527.2 GB/s  -> 1536.0 GB/s
+  compute roof: ChaCha8 (H) 89.83 G blocks/s, ChaCha8 + mod p (H') 88.84 G blocks/s
+  ridge (compute roof / memory roof): H 0.0585 blocks/B = 17.1 B per block; H' 0.0578 blocks/B = 17.3 B per block
+  tree expansion: 1/96 = 0.01042 blocks/B, bound 16.00 G blocks/s = memory roof; output layer: 2 blocks per 32 + 8/t B = 0.0588 (t = 4) .. 0.0624 (t = 128) blocks/B, bound 88.84 .. 88.84 = compute roof
+
+  one block of t^2 DPFs, 2^28 leaves, tree depth n = 16 .. 24: kernel-only; G blocks/s, GB/s, % of the stage's bound
+    t   logN  n  | level hash  children   sums  scatter  (ms) |   tree expansion        |   output layer          |   whole DPF            
+    64   21  16  |      6.066    11.811  3.218    3.697       |  15.02  1441.5  93.8% |  77.64  1247.1  87.4% |  32.48  1387.2  90.3%
+    32   22  18  |      6.054    11.831  3.217    3.820       |  15.01  1440.9  93.8% |  76.29  1230.2  85.9% |  32.31  1381.4  89.9%
+    16   23  20  |      6.069    11.840  3.220    4.376       |  14.99  1439.0  93.7% |  70.68  1148.5  79.6% |  31.57  1352.4  88.1%
+     8   24  22  |      6.035    11.763  3.217    4.675       |  15.08  1448.0  94.3% |  68.03  1122.4  76.6% |  31.35  1348.0  87.8%
+     4   25  24  |      6.061    11.778  3.219    5.522       |  15.05  1444.6  94.1% |  61.42  1044.1  69.1% |  30.30  1312.9  85.5%
+    geomean % of bound over 5: tree expansion 93.9%, output layer 79.4%, whole DPF 88.3%
+    each kernel against its own bound: G blocks/s (children: GB/s), % of bound, the roof that bounds it
+    t   logN  n  |   level hash           |   children             |   sums                 |   scatter
+    64   21  16  |    44.25  92.2% mem |  1454.49  94.7% mem |    83.43  93.9% cmp |    72.60  81.7% cmp
+    32   22  18  |    44.34  92.4% mem |  1452.05  94.5% mem |    83.43  93.9% cmp |    70.28  79.1% cmp
+    16   23  20  |    44.23  92.2% mem |  1450.98  94.5% mem |    83.36  93.8% cmp |    61.34  69.1% cmp
+     8   24  22  |    44.48  92.7% mem |  1460.55  95.1% mem |    83.44  93.9% cmp |    57.42  64.6% cmp
+     4   25  24  |    44.29  92.3% mem |  1458.65  95.0% mem |    83.38  93.9% cmp |    48.61  57.0% mem
+    geomean % of bound over 5: level hash 92.3%, children 94.8%, sums 93.9%, scatter 69.7%
+
+  one block of t^2 DPFs, 2^30 leaves, tree depth n = 18 .. 24: kernel-only; G blocks/s, GB/s, % of the stage's bound
+    t   logN  n  | level hash  children   sums  scatter  (ms) |   tree expansion        |   output layer          |   whole DPF            
+    64   23  18  |     24.120    47.698 12.723   16.371       |  14.95  1435.3  93.4% |  73.81  1185.6  83.1% |  31.92  1363.3  88.8%
+    32   24  20  |     24.115    47.696 12.728   19.594       |  14.95  1435.4  93.5% |  66.44  1071.4  74.8% |  30.93  1322.4  86.1%
+    16   25  22  |     24.136    47.635 12.725   21.560       |  14.96  1436.2  93.5% |  62.64  1017.8  70.5% |  30.37  1301.0  84.7%
+     8   26  24  |     23.998    47.433 12.731   20.921       |  15.03  1443.1  94.0% |  63.81  1052.9  71.8% |  30.65  1318.1  85.8%
+    geomean % of bound over 4: tree expansion 93.6%, output layer 74.9%, whole DPF 86.3%
+    each kernel against its own bound: G blocks/s (children: GB/s), % of bound, the roof that bounds it
+    t   logN  n  |   level hash           |   children             |   sums                 |   scatter
+    64   23  18  |    44.52  92.7% mem |  1440.71  93.8% mem |    84.39  95.0% cmp |    65.59  73.8% cmp
+    32   24  20  |    44.53  92.8% mem |  1440.79  93.8% mem |    84.36  95.0% cmp |    54.80  61.7% cmp
+    16   25  22  |    44.49  92.7% mem |  1442.63  93.9% mem |    84.38  95.0% cmp |    49.80  56.1% cmp
+     8   26  24  |    44.74  93.2% mem |  1448.77  94.3% mem |    84.34  94.9% cmp |    51.32  57.8% cmp
+    geomean % of bound over 4: level hash 92.9%, children 94.0%, sums 95.0%, scatter 62.0%
+
+  one block of every (t, logN) of the suite: kernel-only; G blocks/s, GB/s, % of the stage's bound
+    t   logN  n  | level hash  children   sums  scatter  (ms) |   tree expansion        |   output layer          |   whole DPF            
+     4   20  19  |      0.260     0.350  0.124    0.133       |  13.76  1321.0  86.0% |  65.08  1106.3  73.3% |  29.01  1257.2  81.9%
+     8   20  18  |      0.434     0.698  0.244    0.256       |  14.82  1422.5  92.6% |  67.20  1108.8  75.6% |  30.85  1326.5  86.4%
+    16   20  17  |      0.811     1.423  0.444    0.490       |  15.02  1441.4  93.8% |  71.83  1167.2  80.9% |  31.76  1360.6  88.6%
+    64   20  15  |      3.072     5.855  1.634    1.863       |  15.03  1443.3  94.0% |  76.76  1233.0  86.4% |  32.41  1384.1  90.1%
+   128   20  14  |      6.076    11.793  3.179    3.574       |  15.02  1442.1  93.9% |  79.50  1274.5  89.5% |  32.71  1396.1  90.9%
+     4   21  20  |      0.431     0.707  0.249    0.257       |  14.73  1414.3  92.1% |  66.27  1126.7  74.6% |  30.59  1325.8  86.3%
+     8   21  19  |      0.816     1.457  0.442    0.490       |  14.76  1417.2  92.3% |  72.04  1188.6  81.1% |  31.41  1350.8  87.9%
+    16   21  18  |      1.547     2.934  0.842    0.946       |  14.98  1437.6  93.6% |  75.10  1220.3  84.5% |  32.12  1375.7  89.6%
+    64   21  16  |      6.055    11.795  3.221    3.705       |  15.04  1443.7  94.0% |  77.51  1245.1  87.3% |  32.50  1388.1  90.4%
+   128   21  15  |     11.996    23.592  6.301    7.114       |  15.09  1448.2  94.3% |  80.04  1283.2  90.1% |  32.87  1403.0  91.3%
+     4   22  21  |      0.822     1.438  0.445    0.493       |  14.85  1425.4  92.8% |  71.54  1216.1  80.5% |  31.48  1364.0  88.8%
+     8   22  20  |      1.564     2.909  0.843    0.950       |  15.00  1440.3  93.8% |  74.87  1235.4  84.3% |  32.13  1381.7  90.0%
+    16   22  19  |      3.074     5.891  1.633    1.891       |  14.97  1437.3  93.6% |  76.18  1238.0  85.8% |  32.24  1381.0  89.9%
+    64   22  17  |     12.055    23.804  6.389    7.568       |  14.97  1437.3  93.6% |  76.93  1235.7  86.6% |  32.33  1380.8  89.9%
+   128   22  16  |     23.803    47.271 12.547   14.664       |  15.11  1450.3  94.4% |  78.92  1265.2  88.8% |  32.77  1399.0  91.1%
+     4   23  22  |      1.585     2.934  0.843    1.263       |  14.85  1425.8  92.8% |  63.71  1083.0  71.7% |  30.39  1316.8  85.7%
+     8   23  21  |      3.077     5.868  1.634    2.268       |  15.01  1440.5  93.8% |  68.80  1135.2  77.4% |  31.34  1347.8  87.7%
+    16   23  20  |      6.040    11.836  3.225    4.449       |  15.02  1441.6  93.9% |  69.96  1136.8  78.7% |  31.52  1350.1  87.9%
+    64   23  18  |     24.158    47.660 12.734   16.349       |  14.95  1435.3  93.4% |  73.84  1186.0  83.1% |  31.92  1363.4  88.8%
+   128   23  17  |     47.558    95.209 25.047   35.009       |  15.04  1444.0  94.0% |  71.52  1146.5  80.5% |  31.76  1355.9  88.3%
+     4   24  23  |      3.082     5.874  1.636    2.726       |  14.99  1438.7  93.7% |  61.54  1046.2  69.3% |  30.23  1310.2  85.3%
+     8   24  22  |      6.057    11.785  3.220    4.699       |  15.05  1444.4  94.0% |  67.79  1118.5  76.3% |  31.26  1344.2  87.5%
+    16   24  21  |     12.098    23.736  6.391    9.867       |  14.98  1438.3  93.6% |  66.05  1073.3  74.3% |  30.92  1324.4  86.2%
+    64   24  19  |     48.253    95.678 25.427   35.631       |  14.92  1432.3  93.3% |  70.34  1129.9  79.2% |  31.43  1342.3  87.4%
+    geomean % of bound over 24: tree expansion 93.2%, output layer 80.6%, whole DPF 88.2%
+    each kernel against its own bound: G blocks/s (children: GB/s), % of bound, the roof that bounds it
+    t   logN  n  |   level hash           |   children             |   sums                 |   scatter
+     4   20  19  |    32.33  67.3% mem |  1533.48  99.8% mem |    67.38  75.8% cmp |    62.93  73.7% mem
+     8   20  18  |    38.67  80.6% mem |  1537.65 100.1% mem |    68.82  77.5% cmp |    65.66  73.9% cmp
+    16   20  17  |    41.36  86.2% mem |  1508.58  98.2% mem |    75.51  85.0% cmp |    68.49  77.1% cmp
+    64   20  15  |    43.69  91.0% mem |  1467.02  95.5% mem |    82.16  92.5% cmp |    72.03  81.1% cmp
+   128   20  14  |    44.18  92.0% mem |  1456.73  94.8% mem |    84.44  95.1% cmp |    75.11  84.5% cmp
+     4   21  20  |    38.89  81.0% mem |  1517.87  98.8% mem |    67.24  75.7% cmp |    65.33  76.6% mem
+     8   21  19  |    41.13  85.7% mem |  1473.80  96.0% mem |    75.93  85.5% cmp |    68.52  77.1% cmp
+    16   21  18  |    43.37  90.4% mem |  1463.86  95.3% mem |    79.73  89.7% cmp |    70.97  79.9% cmp
+    64   21  16  |    44.33  92.4% mem |  1456.54  94.8% mem |    83.33  93.8% cmp |    72.46  81.6% cmp
+   128   21  15  |    44.75  93.2% mem |  1456.39  94.8% mem |    85.21  95.9% cmp |    75.47  85.0% cmp
+     4   22  21  |    40.85  85.1% mem |  1493.07  97.2% mem |    75.35  84.8% cmp |    68.09  79.8% mem
+     8   22  20  |    42.90  89.4% mem |  1476.59  96.1% mem |    79.62  89.6% cmp |    70.66  79.5% cmp
+    16   22  19  |    43.67  91.0% mem |  1458.09  94.9% mem |    82.20  92.5% cmp |    70.98  79.9% cmp
+    64   22  17  |    44.54  92.8% mem |  1443.43  94.0% mem |    84.02  94.6% cmp |    70.94  79.9% cmp
+   128   22  16  |    45.11  94.0% mem |  1453.72  94.6% mem |    85.58  96.3% cmp |    73.22  82.4% cmp
+     4   23  22  |    42.35  88.2% mem |  1464.06  95.3% mem |    79.57  89.6% cmp |    53.12  62.2% mem
+     8   23  21  |    43.62  90.9% mem |  1463.88  95.3% mem |    82.14  92.5% cmp |    59.19  66.6% cmp
+    16   23  20  |    44.45  92.6% mem |  1451.54  94.5% mem |    83.24  93.7% cmp |    60.33  67.9% cmp
+    64   23  18  |    44.45  92.6% mem |  1441.87  93.9% mem |    84.32  94.9% cmp |    65.68  73.9% cmp
+   128   23  17  |    45.15  94.1% mem |  1443.54  94.0% mem |    85.74  96.5% cmp |    61.34  69.0% cmp
+     4   24  23  |    43.55  90.7% mem |  1462.32  95.2% mem |    82.04  92.3% cmp |    49.24  57.7% mem
+     8   24  22  |    44.32  92.3% mem |  1457.77  94.9% mem |    83.35  93.8% cmp |    57.12  64.3% cmp
+    16   24  21  |    44.38  92.5% mem |  1447.60  94.2% mem |    84.01  94.6% cmp |    54.41  61.3% cmp
+    64   24  19  |    44.50  92.7% mem |  1436.47  93.5% mem |    84.46  95.1% cmp |    60.27  67.8% cmp
+    geomean % of bound over 24: level hash 88.9%, children 95.7%, sums 90.1%, scatter 73.9%
+    not measured: (t=128, logN=24) OOM_SKIP
+roofs: 8  points: 34  OK: 33  FP_MISMATCH: 0  OOM_SKIP: 1
+ROOFLINE_DONE
+################ 3. are all compute units busy ################
+DEVICE name=NVIDIA RTX PRO 6000 Blackwell Server Edition sm_count=188 max_threads_per_sm=1536 resident_threads=288768 resident_blocks_of_256=1128
+SAT thread_blocks=1 threads=256 K=16384 chacha8_Gblocks_per_s=0.467 convert_Gblocks_per_s=0.450
+SAT thread_blocks=2 threads=512 K=16384 chacha8_Gblocks_per_s=0.935 convert_Gblocks_per_s=0.900
+SAT thread_blocks=4 threads=1024 K=16384 chacha8_Gblocks_per_s=1.870 convert_Gblocks_per_s=1.801
+SAT thread_blocks=8 threads=2048 K=16384 chacha8_Gblocks_per_s=3.738 convert_Gblocks_per_s=3.600
+SAT thread_blocks=16 threads=4096 K=16384 chacha8_Gblocks_per_s=7.463 convert_Gblocks_per_s=7.189
+SAT thread_blocks=32 threads=8192 K=16384 chacha8_Gblocks_per_s=14.933 convert_Gblocks_per_s=14.382
+SAT thread_blocks=64 threads=16384 K=16384 chacha8_Gblocks_per_s=29.856 convert_Gblocks_per_s=28.755
+SAT thread_blocks=128 threads=32768 K=16384 chacha8_Gblocks_per_s=59.729 convert_Gblocks_per_s=57.530
+SAT thread_blocks=256 threads=65536 K=16384 chacha8_Gblocks_per_s=61.339 convert_Gblocks_per_s=59.930
+SAT thread_blocks=512 threads=131072 K=8192 chacha8_Gblocks_per_s=81.358 convert_Gblocks_per_s=79.993
+SAT thread_blocks=1024 threads=262144 K=4096 chacha8_Gblocks_per_s=81.860 convert_Gblocks_per_s=80.727
+SAT thread_blocks=2048 threads=524288 K=2048 chacha8_Gblocks_per_s=89.464 convert_Gblocks_per_s=88.395
+SAT thread_blocks=4096 threads=1048576 K=1024 chacha8_Gblocks_per_s=89.663 convert_Gblocks_per_s=88.612
+SAT thread_blocks=8192 threads=2097152 K=512 chacha8_Gblocks_per_s=89.793 convert_Gblocks_per_s=88.773
+SAT thread_blocks=16384 threads=4194304 K=256 chacha8_Gblocks_per_s=89.826 convert_Gblocks_per_s=88.836
+SAT thread_blocks=32768 threads=8388608 K=256 chacha8_Gblocks_per_s=90.385 convert_Gblocks_per_s=89.397
+SAT thread_blocks=65536 threads=16777216 K=256 chacha8_Gblocks_per_s=90.652 convert_Gblocks_per_s=89.660
+TB t=16 logN=23 hash_ms=6.2251 level_ms=11.9230 sum_ms=3.6706 scatter_ms=4.6416 kernel_ms=26.4604 tblocks=1024  fp_equal
+TB t=16 logN=23 hash_ms=6.0622 level_ms=11.8403 sum_ms=3.2204 scatter_ms=4.4592 kernel_ms=25.5820 tblocks=4096  fp_equal
+TB t=16 logN=23 hash_ms=5.9845 level_ms=11.7138 sum_ms=3.1774 scatter_ms=5.2712 kernel_ms=26.1469 tblocks=16384  fp_equal
+TB t=16 logN=23 hash_ms=5.9349 level_ms=11.6504 sum_ms=3.2012 scatter_ms=4.3940 kernel_ms=25.1804 tblocks=65536  fp_equal
+TB t=4 logN=25 hash_ms=6.2439 level_ms=11.8622 sum_ms=3.6764 scatter_ms=4.9048 kernel_ms=26.6873 tblocks=1024  fp_equal
+TB t=4 logN=25 hash_ms=6.0191 level_ms=11.7705 sum_ms=3.2182 scatter_ms=5.5288 kernel_ms=26.5366 tblocks=4096  fp_equal
+TB t=4 logN=25 hash_ms=6.0000 level_ms=11.7662 sum_ms=3.1789 scatter_ms=5.6245 kernel_ms=26.5695 tblocks=16384  fp_equal
+TB t=4 logN=25 hash_ms=5.9613 level_ms=11.7002 sum_ms=3.1940 scatter_ms=5.7524 kernel_ms=26.6079 tblocks=65536  fp_equal
+TB t=64 logN=21 hash_ms=6.0398 level_ms=11.8036 sum_ms=3.2252 scatter_ms=3.7002 kernel_ms=24.7688 tblocks=1024  fp_equal
+TB t=64 logN=21 hash_ms=6.0537 level_ms=11.7834 sum_ms=3.2186 scatter_ms=3.6990 kernel_ms=24.7547 tblocks=4096  fp_equal
+TB t=64 logN=21 hash_ms=5.9733 level_ms=11.6998 sum_ms=3.1780 scatter_ms=3.5736 kernel_ms=24.4246 tblocks=16384  fp_equal
+TB t=64 logN=21 hash_ms=5.9510 level_ms=11.6591 sum_ms=3.1991 scatter_ms=3.5334 kernel_ms=24.3426 tblocks=65536  fp_equal
+FP_MISMATCH: 0
+COMPUTE_DONE
+################ 4. round-count sweep of the baseline's kernels ################
+pro6000: NVIDIA RTX PRO 6000 Blackwell Server Edition, the GPU baseline's kernels with the PRF at R rounds (8 = the baseline; other R: same bytes, not the PCG's function); one block, t = 16, logN = 23, 268,435,456 leaves; kernel-only ms, best of 5; (x) = time / time at 8 rounds
+   R  | PRF alone, G blocks/s (with mod p) | memory roof GB/s |  level hash        children          sums              scatter           | all kernels
+    2 |    1221.79 ( 946.23)          |       1535.4     |    5.951 (0.98x)    11.847 (1.00x)     2.856 (0.89x)     4.173 (0.94x) |   24.827 (0.97x)
+    4 |     275.01 ( 306.06)          |       1534.9     |    5.991 (0.99x)    11.857 (1.00x)     2.862 (0.89x)     4.111 (0.92x) |   24.822 (0.97x)
+    8 |      89.83 (  88.84)          |       1535.4     |    6.056 (1.00x)    11.823 (1.00x)     3.227 (1.00x)     4.455 (1.00x) |   25.561 (1.00x)
+   16 |      46.04 (  46.37)          |       1536.1     |    6.224 (1.03x)    11.806 (1.00x)     6.010 (1.86x)     6.515 (1.46x) |   30.556 (1.20x)
+   32 |      23.31 (  23.70)          |       1535.6     |   11.435 (1.89x)    11.782 (1.00x)    11.616 (3.60x)    12.113 (2.72x) |   46.946 (1.84x)
+  from 2 to 32 rounds the PRF alone slows by 52.4x; the kernels' time grows by: level hash 1.92x, children 0.99x, sums 4.07x, scatter 2.90x
+rounds rows: 5  OK: 5  FP_MISMATCH: 0
+ROUNDS_DONE
+################ 5. both baselines over the tree shapes ################
+== gates
+gate widths=1,1,1,1,1,1,1,1,1,1,1,1 A=1: gpudpf fp=01e54e5ebef3a6bd halftree fp=01e54e5ebef3a6bd
+gate widths=2,2,2,2,2,2 A=1: gpudpf fp=9901719ff3d82601 halftree fp=9901719ff3d82601
+gate widths=1,2,3,4,2 A=1: gpudpf fp=7ca2adcec880a828 halftree fp=7ca2adcec880a828
+gate widths=5,6,1 A=1: gpudpf fp=7cdee3da0f2d2797 halftree fp=7cdee3da0f2d2797
+gate widths=4,4,1 A=8: gpudpf fp=2940e52ee1f40cfc halftree fp=2940e52ee1f40cfc
+gate widths=2,2,2,2 A=16: gpudpf fp=94d1c35618c026f0 halftree fp=94d1c35618c026f0
+gate widths=6,2 A=16: gpudpf fp=f888556cefebd95d halftree fp=f888556cefebd95d
+gate widths=4,4,2 A=4: gpudpf fp=60e627df9e2e2f40 halftree fp=60e627df9e2e2f40
+gate widths=3,3,3,1 A=4: gpudpf fp=b59a669a84651982 halftree fp=b59a669a84651982
+GATE=PASS
+SWEEP_DONE
+################ 6. network-chosen shapes, report ################
+NTT rows with 0 mismatches: 48558
+round 1 shapes (38): 2:128:20:2;3;2;2;2:8 2:128:21:1;1;1;4;4:16 2:128:22:3;3;3;2;2:8 2:64:20:1;1;1;4;4:16 2:64:21:3;3;3;2;2:8 2:64:22:3;3;4;4:8 2:64:23:3;3;3;2;2;2:8 2:64:23:3;3;4;4:16 2:64:24:2;3;3;3;2;2:16 4:16:20:1;1;1;1;1;1;1;1;1;1;1;1;1;2;2:1 4:16:20:1;1;1;1;1;4;4:16 4:16:20:3;3;4;4:8 4:16:20:5;4;4:16 4:16:21:1;1;1;1;1;1;4;4:16 4:16:21:3;3;4;4:16 4:16:21:6;4;4:16 4:16:22:1;1;1;1;1;1;1;1;1;1;1;1;2;2:8 4:16:24:3;3;3;4;4:16 8:4:20:1;1;1;1;1;1;1;1;4;4:8 8:4:21:1;1;1;1;1;1;1;1;1;4;4:8 8:4:22:1;1;1;1;1;1;1;1;1;4;4:16 8:4:22:4;5;4;4:16 8:4:23:1;1;1;1;1;1;1;1;1;1;4;4:16 8:4:23:1;3;3;3;3;2;2;2:8 8:4:23:2;2;2;2;2;4;4:16 8:4:23:5;5;4;4:16 8:4:24:3;4;4;4;2;2:16 8:4:24:4;4;4;4;2;2:8 8:8:20:1;1;1;1;1;1;1;1;1;1;1;2;2:8 8:8:20:1;1;1;1;1;1;1;4;4:8 8:8:20:3;3;4;4:16 8:8:20:6;4;4:16 8:8:21:1;1;1;1;1;1;1;4;4:16 8:8:22:1;1;1;1;1;1;1;1;4;4:16 8:8:22:2;2;2;2;4;4:16 8:8:22:3;4;4;2;2;2:8 8:8:23:3;3;3;4;4:16 8:8:24:1;3;3;3;3;2;2;2:8
+SHAPES_DONE
+round 2 shapes (0): 
+plan left: 0
+gpudpf_baseline: rows 25  OK 24  FP_MISMATCH 0  OOM_SKIP 1
+gpudpf_radix: rows 263  OK 258  FP_MISMATCH 0  OOM_SKIP 5
+halftree_radix: rows 263  OK 258  FP_MISMATCH 0  OOM_SKIP 5
+---- co-tenancy AFTER ----
+index, name, memory.used [MiB], utilization.gpu [%]
+0, NVIDIA RTX PRO 6000 Blackwell Server Edition, 0 MiB, 0 %
+gpu_uuid, pid, used_gpu_memory [MiB]
+loadavg: 6.82 9.48 11.33 3/2939 3159927
+TOTAL WALL CLOCK: 991 s
+DPF_JOB_DONE

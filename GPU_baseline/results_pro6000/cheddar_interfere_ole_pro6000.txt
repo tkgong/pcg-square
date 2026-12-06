@@ -1,0 +1,56 @@
+pro6000: PCG-output NTT under DRAM interference, ms per g_ij (batch 16 = c^2, c = 4); 0 of 360 rows have mismatches
+net slowdown = beside aggressor / beside sleep-only control (same blocks), at the SPUs' share of 1792 GB/s: 5.0%, 10.0%, 15.0%, 20.0%
+Cheddar (old algorithm) = 2 multiplies per g_ij at its best co-run config (row burst) of the config sweep
+
+share 5.0%:
+logN | design  config                   | alone ms | row burst | stream | co-run ms | 2 x Cheddar co-run ms (config) | gain
+  20 | ole    9+ M4 B3 M2 3 R64        |   0.0410 |   1.025 |  1.021 |    0.0420 | -
+  20 | ole_t  10+ M3 B1 M2 3 R64       |   0.0397 |   1.024 |  1.017 |    0.0407 | -
+  21 | ole    9+ M4 B3 M2 3 R64        |   0.0837 |   1.017 |  1.015 |    0.0851 | -
+  21 | ole_t  11+ M4 B1 M2 3 R0        |   0.0793 |   1.015 |  1.014 |    0.0805 | -
+  22 | ole    9+ M4 B3 M2 3 R64        |   0.1802 |   1.017 |  1.017 |    0.1832 | -
+  22 | ole_t  11+ M4 B1 M2 3 R64       |   0.1563 |   1.013 |  1.025 |    0.1583 | -
+  23 | ole    10+ M4 B3 M2 3 R64       |   0.3774 |   1.000 |  1.005 |    0.3774 | -
+  23 | ole_t  11+ M4 B1 M2 3 R64       |   0.3157 |   1.022 |  1.021 |    0.3226 | -
+  24 | ole    11+ M3 B1 M2 3 R64       |   0.7988 |   1.038 |  1.035 |    0.8291 | -
+  24 | ole_t  11+ M4 B1 M2 3 R64       |   0.6907 |   1.028 |  1.027 |    0.7100 | -
+
+share 10.0%:
+logN | design  config                   | alone ms | row burst | stream | co-run ms | 2 x Cheddar co-run ms (config) | gain
+  20 | ole    9+ M4 B3 M2 3 R64        |   0.0410 |   1.027 |  1.025 |    0.0421 | -
+  20 | ole_t  10+ M3 B1 M2 3 R64       |   0.0397 |   1.025 |  1.026 |    0.0407 | -
+  21 | ole    9+ M4 B3 M2 3 R64        |   0.0837 |   1.026 |  1.020 |    0.0859 | -
+  21 | ole_t  11+ M4 B1 M2 3 R0        |   0.0793 |   1.021 |  1.020 |    0.0810 | -
+  22 | ole    9+ M4 B3 M2 3 R64        |   0.1802 |   1.024 |  1.028 |    0.1845 | -
+  22 | ole_t  11+ M4 B1 M2 3 R64       |   0.1563 |   1.039 |  1.040 |    0.1624 | -
+  23 | ole    10+ M4 B3 M2 3 R64       |   0.3774 |   1.010 |  1.010 |    0.3812 | -
+  23 | ole_t  11+ M4 B1 M2 3 R64       |   0.3157 |   1.042 |  1.041 |    0.3290 | -
+  24 | ole    11+ M3 B1 M2 3 R64       |   0.7988 |   1.069 |  1.069 |    0.8541 | -
+  24 | ole_t  11+ M4 B1 M2 3 R64       |   0.6907 |   1.049 |  1.049 |    0.7242 | -
+
+share 15.0%:
+logN | design  config                   | alone ms | row burst | stream | co-run ms | 2 x Cheddar co-run ms (config) | gain
+  20 | ole    9+ M4 B3 M2 3 R64        |   0.0410 |   1.031 |  1.035 |    0.0423 | -
+  20 | ole_t  10+ M3 B1 M2 3 R64       |   0.0397 |   1.042 |  1.049 |    0.0414 | -
+  21 | ole    9+ M4 B3 M2 3 R64        |   0.0837 |   1.039 |  1.042 |    0.0870 | -
+  21 | ole_t  11+ M4 B1 M2 3 R0        |   0.0793 |   1.037 |  1.046 |    0.0822 | -
+  22 | ole    9+ M4 B3 M2 3 R64        |   0.1802 |   1.053 |  1.047 |    0.1897 | -
+  22 | ole_t  11+ M4 B1 M2 3 R64       |   0.1563 |   1.045 |  1.047 |    0.1634 | -
+  23 | ole    10+ M4 B3 M2 3 R64       |   0.3774 |   1.019 |  1.021 |    0.3844 | -
+  23 | ole_t  11+ M4 B1 M2 3 R64       |   0.3157 |   1.066 |  1.058 |    0.3364 | -
+  24 | ole    11+ M3 B1 M2 3 R64       |   0.7988 |   1.092 |  1.094 |    0.8724 | -
+  24 | ole_t  11+ M4 B1 M2 3 R64       |   0.6907 |   1.060 |  1.068 |    0.7324 | -
+
+share 20.0%:
+logN | design  config                   | alone ms | row burst | stream | co-run ms | 2 x Cheddar co-run ms (config) | gain
+  20 | ole    9+ M4 B3 M2 3 R64        |   0.0410 |   1.048 |  1.046 |    0.0430 | -
+  20 | ole_t  10+ M3 B1 M2 3 R64       |   0.0397 |   1.063 |  1.059 |    0.0422 | -
+  21 | ole    9+ M4 B3 M2 3 R64        |   0.0837 |   1.050 |  1.044 |    0.0879 | -
+  21 | ole_t  11+ M4 B1 M2 3 R0        |   0.0793 |   1.050 |  1.044 |    0.0833 | -
+  22 | ole    9+ M4 B3 M2 3 R64        |   0.1802 |   1.049 |  1.062 |    0.1889 | -
+  22 | ole_t  11+ M4 B1 M2 3 R64       |   0.1563 |   1.061 |  1.068 |    0.1658 | -
+  23 | ole    10+ M4 B3 M2 3 R64       |   0.3774 |   1.029 |  1.035 |    0.3883 | -
+  23 | ole_t  11+ M4 B1 M2 3 R64       |   0.3157 |   1.081 |  1.084 |    0.3412 | -
+  24 | ole    11+ M3 B1 M2 3 R64       |   0.7988 |   1.140 |  1.150 |    0.9108 | -
+  24 | ole_t  11+ M4 B1 M2 3 R64       |   0.6907 |   1.093 |  1.093 |    0.7552 | -
+

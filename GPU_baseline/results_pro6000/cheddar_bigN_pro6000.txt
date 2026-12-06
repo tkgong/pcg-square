@@ -1,0 +1,59 @@
+pro6000: per negacyclic multiply, ms per polynomial, best valid config per design; 0 of 46035 timed rows have mismatches (excluded)
+logN batch | merge | Cheddar best (col+row, M col/row, B, register cap) | four-step SM lane best | four-step, transposes on SMs | Cheddar/SM lane | merge/SM lane | Cheddar/(transposes on SMs)
+  20   4 | 0.0790 | 0.0640 (9+11 M3/3 B2 R64) | 0.0635 (10+10 M3/3 R64) | 0.0806 | 1.01x | 1.24x | 0.79x
+  20  16 | 0.1019 | 0.0789 (9+11 M4/3 B3) | 0.0776 (9+11 M3/3) | 0.1483 | 1.02x | 1.31x | 0.53x
+  20  64 | 0.1203 | 0.0857 (9+11 M4/3 B3) | 0.0853 (9+11 M3/3 R128) | 0.1538 | 1.00x | 1.41x | 0.56x
+  21   4 | 0.1897 | 0.1421 (10+11 M4/3 B2) | 0.1358 (10+11 M3/3) | 0.2037 | 1.05x | 1.40x | 0.70x
+  21  16 | 0.2407 | 0.1779 (9+12 M4/3 B3) | 0.1711 (11+10 M3/3) | 0.3078 | 1.04x | 1.41x | 0.58x
+  21  64 | 0.2401 | 0.1737 (9+12 M4/3 B3) | 0.1712 (10+11 M3/3 R128) | 0.3074 | 1.01x | 1.40x | 0.57x
+  22   4 | 0.4549 | 0.3764 (10+12 M4/3 B2) | 0.3409 (11+11 M3/3 R64) | 0.5972 | 1.10x | 1.33x | 0.63x
+  22  16 | 0.4836 | 0.3917 (10+12 M5/3 B2) | 0.3418 (11+11 M3/3 R64) | 0.6168 | 1.15x | 1.41x | 0.64x
+  22  64 | 0.4831 | 0.3821 (10+12 M5/3 B2) | 0.3427 (11+11 M3/3 R64) | 0.6156 | 1.11x | 1.41x | 0.62x
+  23   4 | 1.0618 | 0.9066 (10+13 M4/3 B3) | 0.7236 (11+12 M3/3) | 1.2637 | 1.25x | 1.47x | 0.72x
+  23  16 | 1.0707 | 0.8508 (10+13 M4/3 B3) | 0.7050 (11+12 M3/3) | 1.2490 | 1.21x | 1.52x | 0.68x
+  23  64 | 1.0849 | 0.8318 (10+13 M4/3 B3) | 0.7093 (11+12 M3/3) | 1.2444 | 1.17x | 1.53x | 0.67x
+  24   4 | 2.2442 | 2.0274 (11+13 M3/3 B1 R64) | 1.5461 (12+12 M3/3) | 2.6157 | 1.31x | 1.45x | 0.78x
+  24  16 | 2.2393 | 1.9851 (11+13 M3/3 B1 R64) | 1.5199 (12+12 M3/3) | 2.5994 | 1.31x | 1.47x | 0.76x
+  24  64 | 2.2371 | 1.9757 (11+13 M3/3 B1 R64) | 1.5418 (12+12 M3/3) | 2.5956 | 1.28x | 1.45x | 0.76x
+
+cost per butterfly, ms / (N log N), relative to 2^24 at the same batch:
+logN batch | merge | Cheddar | four-step SM lane
+  20   4 | 0.68 | 0.61 | 0.79
+  20  16 | 0.87 | 0.76 | 0.98
+  20  64 | 1.03 | 0.83 | 1.06
+  21   4 | 0.77 | 0.64 | 0.80
+  21  16 | 0.98 | 0.82 | 1.03
+  21  64 | 0.98 | 0.80 | 1.02
+  22   4 | 0.88 | 0.81 | 0.96
+  22  16 | 0.94 | 0.86 | 0.98
+  22  64 | 0.94 | 0.84 | 0.97
+  23   4 | 0.99 | 0.93 | 0.98
+  23  16 | 1.00 | 0.89 | 0.97
+  23  64 | 1.01 | 0.88 | 0.96
+  24   4 | 1.00 | 1.00 | 1.00
+  24  16 | 1.00 | 1.00 | 1.00
+  24  64 | 1.00 | 1.00 | 1.00
+
+PCG output z = INTT(sum_ij a^_i a^_j NTT(g_ij)) on Cheddar's kernels (cheddar_bigN_bench.cu --designs ole), batch = c^2 polynomials g_ij:
+ms per g_ij (time per output / c^2, the a transforms and the inverse amortised); old algorithm = 2 multiplies per g_ij = 2 x Cheddar's per-multiply time
+ole = g_ij in Cheddar's natural layout; ole_t = g_ij in the column-contiguous layout the SPUs write (stores unchanged);
+olep = the SPUs accumulated g_ij + g_ji into one buffer: c(c+1)/2 unordered pairs instead of c^2 polynomials (time still / c^2)
+olepb = olep with b^_ij = a^_i . a^_j precomputed once per public a (one read, one multiply per element; a transforms in the setup)
+tp = PCG^2's two-pass streaming NTT (SM passes contiguous on the SPU layout, the DRU re-layout in between), paired items, b^ precomputed (config = P1+P2);
+    row twiddles from the merged table's row slices (tp), twist + cyclic table (tpt), or the twist applied by the memory channel's unit in flight (tpc)
+logN batch c | 2 x Cheddar | ole best | ole_t best | olep best | olepb best | tp best | tpt best | tpc best | 2 Cheddar / ole | 2 Cheddar / ole_t | ole / ole_t | ole / olep | 2 Cheddar / olep | olep / olepb | 2 Cheddar / olepb | olepb / tp | 2 Cheddar / tp | olepb / tpt | 2 Cheddar / tpt | olepb / tpc | 2 Cheddar / tpc
+  20   4 2 | 0.1280 | 0.0463 (9+11 M3/3 B2 R64) | 0.0487 (9+11 M3/3 B2 R64) | 0.0398 (9+11 M3/3 B2 R64) | 0.0269 (9+11 M3/3 B2 R64) | nan (-) | nan (-) | nan (-) | 2.76x | 2.63x | 0.951 | 1.163 | 3.22x | 1.480 | 4.76x | nan | nanx | nan | nanx | nan | nanx
+  20  16 4 | 0.1578 | 0.0369 (9+11 M4/3 B3 R64) | 0.0362 (10+10 M3/3 B1 R64) | 0.0254 (9+11 M4/3 B3 R64) | 0.0194 (9+11 M3/3 B3 R64) | nan (-) | nan (-) | nan (-) | 4.28x | 4.36x | 1.019 | 1.453 | 6.21x | 1.309 | 8.13x | nan | nanx | nan | nanx | nan | nanx
+  20  64 8 | 0.1714 | 0.0322 (9+11 M3/3 B3 R64) | 0.0306 (11+9 M4/3 B1 R64) | 0.0196 (9+11 M3/3 B3 R64) | 0.0161 (9+11 M3/3 B3 R64) | nan (-) | nan (-) | nan (-) | 5.32x | 5.60x | 1.052 | 1.643 | 8.74x | 1.217 | 10.65x | nan | nanx | nan | nanx | nan | nanx
+  21   4 2 | 0.2842 | 0.0946 (10+11 M4/3 B2) | 0.0964 (11+10 M4/3 B1) | 0.0790 (9+12 M3/3 B2) | 0.0531 (9+12 M3/3 B2) | nan (-) | nan (-) | nan (-) | 3.00x | 2.95x | 0.981 | 1.197 | 3.60x | 1.488 | 5.35x | nan | nanx | nan | nanx | nan | nanx
+  21  16 4 | 0.3558 | 0.0778 (9+12 M4/3 B3 R64) | 0.0716 (11+10 M4/3 B1) | 0.0556 (9+12 M4/3 B3) | 0.0425 (9+12 M4/3 B3) | nan (-) | nan (-) | nan (-) | 4.57x | 4.97x | 1.087 | 1.399 | 6.40x | 1.308 | 8.37x | nan | nanx | nan | nanx | nan | nanx
+  21  64 8 | 0.3474 | 0.0686 (9+12 M3/3 B3 R64) | 0.0614 (11+10 M4/3 B1 R64) | 0.0420 (9+12 M3/3 B3 R64) | 0.0335 (9+12 M3/3 B3 R64) | nan (-) | nan (-) | nan (-) | 5.06x | 5.66x | 1.117 | 1.633 | 8.27x | 1.254 | 10.37x | nan | nanx | nan | nanx | nan | nanx
+  22   4 2 | 0.7528 | 0.2201 (10+12 M4/3 B2) | 0.1995 (11+11 M4/3 B1 R64) | 0.1848 (10+12 M4/3 B2) | 0.1315 (10+12 M3/3 B2 R64) | nan (-) | nan (-) | nan (-) | 3.42x | 3.77x | 1.103 | 1.191 | 4.07x | 1.405 | 5.72x | nan | nanx | nan | nanx | nan | nanx
+  22  16 4 | 0.7834 | 0.1723 (9+13 M4/3 B3 R64) | 0.1489 (11+11 M4/3 B1 R64) | 0.1228 (10+12 M4/3 B3 R64) | 0.0901 (10+12 M4/3 B3 R64) | nan (-) | nan (-) | nan (-) | 4.55x | 5.26x | 1.157 | 1.403 | 6.38x | 1.363 | 8.69x | nan | nanx | nan | nanx | nan | nanx
+  22  64 8 | 0.7642 | 0.1469 (9+13 M3/3 B3 R64) | 0.1277 (11+11 M4/3 B1 R64) | 0.0908 (9+13 M4/3 B3 R64) | 0.0718 (9+13 M3/3 B3 R64) | nan (-) | nan (-) | nan (-) | 5.20x | 5.98x | 1.150 | 1.618 | 8.42x | 1.265 | 10.64x | nan | nanx | nan | nanx | nan | nanx
+  23   4 2 | 1.8132 | 0.4884 (11+12 M3/3 B1 R64) | 0.4389 (11+12 M3/3 B1 R64) | 0.4193 (11+12 M3/3 B1 R64) | 0.2827 (11+12 M3/3 B1 R64) | nan (-) | nan (-) | nan (-) | 3.71x | 4.13x | 1.113 | 1.165 | 4.32x | 1.483 | 6.41x | nan | nanx | nan | nanx | nan | nanx
+  23  16 4 | 1.7016 | 0.3698 (10+13 M4/3 B3 R64) | 0.3171 (11+12 M4/3 B1 R64) | 0.2638 (11+12 M3/3 B1 R64) | 0.1884 (11+12 M3/3 B1 R64) | nan (-) | nan (-) | nan (-) | 4.60x | 5.37x | 1.166 | 1.402 | 6.45x | 1.400 | 9.03x | nan | nanx | nan | nanx | nan | nanx
+  23  64 8 | 1.6636 | 0.3170 (10+13 M4/3 B3 R64) | 0.2744 (11+12 M4/3 B1 R64) | 0.1954 (10+13 M4/3 B3 R64) | 0.1552 (10+13 M4/3 B3 R64) | nan (-) | nan (-) | nan (-) | 5.25x | 6.06x | 1.155 | 1.622 | 8.51x | 1.259 | 10.72x | nan | nanx | nan | nanx | nan | nanx
+  24   4 2 | 4.0548 | 1.0786 (11+13 M3/3 B1 R64) | 0.9642 (12+12 M3/3 B1) | 0.9275 (11+13 M3/3 B1 R64) | 0.6040 (11+13 M3/3 B1 R64) | nan (-) | nan (-) | nan (-) | 3.76x | 4.21x | 1.119 | 1.163 | 4.37x | 1.536 | 6.71x | nan | nanx | nan | nanx | nan | nanx
+  24  16 4 | 3.9702 | 0.7987 (11+13 M3/3 B1 R64) | 0.6909 (11+13 M4/3 B1 R64) | 0.5720 (11+13 M3/3 B1 R64) | 0.4038 (11+13 M3/3 B1 R64) | nan (-) | nan (-) | nan (-) | 4.97x | 5.75x | 1.156 | 1.396 | 6.94x | 1.417 | 9.83x | nan | nanx | nan | nanx | nan | nanx
+  24  64 8 | 3.9514 | 0.6982 (11+13 M3/3 B1 R64) | 0.5932 (12+12 M3/3 B1) | 0.4304 (11+13 M3/3 B1 R64) | 0.3382 (11+13 M3/3 B1 R64) | nan (-) | nan (-) | nan (-) | 5.66x | 6.66x | 1.177 | 1.622 | 9.18x | 1.273 | 11.68x | nan | nanx | nan | nanx | nan | nanx

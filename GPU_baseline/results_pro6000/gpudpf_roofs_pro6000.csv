@@ -1,0 +1,9 @@
+gpu,kind,name,value,unit,ms
+NVIDIA RTX PRO 6000 Blackwell Server Edition,memory,copy_kernel,1467.39,GB/s,23.4155
+NVIDIA RTX PRO 6000 Blackwell Server Edition,memory,memcpy_d2d,1469.74,GB/s,23.3782
+NVIDIA RTX PRO 6000 Blackwell Server Edition,memory,memset,1530.02,GB/s,11.2285
+NVIDIA RTX PRO 6000 Blackwell Server Edition,memory,read_kernel_k64,1476.00,GB/s,11.6395
+NVIDIA RTX PRO 6000 Blackwell Server Edition,memory,read_kernel_k1024,1535.95,GB/s,11.1852
+NVIDIA RTX PRO 6000 Blackwell Server Edition,memory,read_kernel_k4096,1527.18,GB/s,11.2494
+NVIDIA RTX PRO 6000 Blackwell Server Edition,compute,chacha8,89.831,Gblocks/s,11.9529
+NVIDIA RTX PRO 6000 Blackwell Server Edition,compute,chacha8_convert,88.838,Gblocks/s,12.0866

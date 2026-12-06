@@ -1,0 +1,152 @@
+gpu: NVIDIA RTX PRO 6000 Blackwell Server Edition  arch sm_120  GPU-DPF ce23a06af884ee54300b5bc5fd5350e445f10b0b  repo 477444c223d99b1ac49a8073dbbeb8eb74f7cbfa
+index, name, driver_version, memory.total [MiB], memory.used [MiB], utilization.gpu [%]
+0, NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.06, 97887 MiB, 0 MiB, 0 %
+pid, used_gpu_memory [MiB]
+radix c=2 t=16 logN=16 widths= A=1 conv=1 | blocks=4 B/blk=256 n=13 levels=13 leaf seeds/inst=8192 | need 0.08 GB free 94.49 GB
+REF production kernels: 0 differences (one block, first call incl. allocation: 27.341 ms)
+RESULT c=2 t=16 logN=16 widths= A=1 conv=1 prf=0 B=256 n=13 levels=13 leaves=8388608 expand=72.7056 sums=0.2138 scatter=0.3321 total=73.2515 mean_total=73.2515 ns_per_leaf=8.73226 exch=52 cw_bytes=212992 fp=45eb9825ac95c09e STATUS=OK
+gate c=2 t=16 logN=16: gpudpf fp=45eb9825ac95c09e halftree fp=45eb9825ac95c09e
+gate c=4 t=16 logN=18: gpudpf fp=352677a488c2aa57 halftree fp=352677a488c2aa57
+gate c=8 t=4 logN=16: gpudpf fp=7ae5cce8bbf884e3 halftree fp=7ae5cce8bbf884e3
+gate c=2 t=64 logN=17: gpudpf fp=3572742280d696ce halftree fp=3572742280d696ce
+gate c=8 t=8 logN=18: gpudpf fp=4df3f2957c8702e0 halftree fp=4df3f2957c8702e0
+gate c=2 t=128 logN=18: gpudpf fp=a70c15d409444b28 halftree fp=a70c15d409444b28
+GATE=PASS
+gpudpf baseline c=8 t=4 logN=20 | blocks=64 B/blk=16 n=19 D=524288 | need 0.32 GB free 94.49 GB
+RESULT c=8 t=4 logN=20 B=16 n=19 blocks=64 leaves=536870912 expand=41.7365 convert=34.3380 total=76.0745 mean_total=76.3800 ns_per_leaf=0.14170 exch=1216 exch_bytes=311296 fp=cb6c9562612cf06f sums_fp=1be867769d478b2b STATUS=OK
+radix c=8 t=4 logN=20 widths= A=1 conv=1 | blocks=64 B/blk=16 n=19 levels=19 leaf seeds/inst=524288 | need 0.33 GB free 94.49 GB
+RESULT c=8 t=4 logN=20 widths= A=1 conv=1 prf=0 B=16 n=19 levels=19 leaves=536870912 expand=48.9341 sums=9.2875 scatter=24.6554 total=82.8770 mean_total=83.8601 ns_per_leaf=0.15437 exch=1216 cw_bytes=311296 fp=cb6c9562612cf06f STATUS=OK
+gpudpf baseline c=4 t=16 logN=20 | blocks=16 B/blk=256 n=17 D=131072 | need 1.26 GB free 94.49 GB
+RESULT c=4 t=16 logN=20 B=256 n=17 blocks=16 leaves=536870912 expand=37.1650 convert=19.3386 total=56.5035 mean_total=56.8583 ns_per_leaf=0.10525 exch=272 exch_bytes=1114112 fp=ee2c5130872382cc sums_fp=c71c718f8f0302dd STATUS=OK
+radix c=4 t=16 logN=20 widths= A=1 conv=1 | blocks=16 B/blk=256 n=17 levels=17 leaf seeds/inst=131072 | need 1.29 GB free 94.49 GB
+RESULT c=4 t=16 logN=20 widths= A=1 conv=1 prf=0 B=256 n=17 levels=17 leaves=536870912 expand=37.9245 sums=9.1822 scatter=12.1666 total=59.2733 mean_total=60.0596 ns_per_leaf=0.11041 exch=272 cw_bytes=1114112 fp=ee2c5130872382cc STATUS=OK
+gpudpf baseline c=8 t=8 logN=20 | blocks=64 B/blk=64 n=18 D=262144 | need 0.63 GB free 94.49 GB
+RESULT c=8 t=8 logN=20 B=64 n=18 blocks=64 leaves=1073741824 expand=76.5463 convert=49.8203 total=126.3666 mean_total=126.7504 ns_per_leaf=0.11769 exch=1152 exch_bytes=1179648 fp=993c2ad31ce79416 sums_fp=5f56fc6baf94d8fc STATUS=OK
+radix c=8 t=8 logN=20 widths= A=1 conv=1 | blocks=64 B/blk=64 n=18 levels=18 leaf seeds/inst=262144 | need 0.65 GB free 94.49 GB
+RESULT c=8 t=8 logN=20 widths= A=1 conv=1 prf=0 B=64 n=18 levels=18 leaves=1073741824 expand=80.0501 sums=19.4822 scatter=33.1583 total=132.6906 mean_total=133.5813 ns_per_leaf=0.12358 exch=1152 cw_bytes=1179648 fp=993c2ad31ce79416 STATUS=OK
+gpudpf baseline c=2 t=64 logN=20 | blocks=4 B/blk=4096 n=15 D=32768 | need 5.01 GB free 94.49 GB
+RESULT c=2 t=64 logN=20 B=4096 n=15 blocks=4 leaves=536870912 expand=36.7193 convert=15.0948 total=51.8141 mean_total=52.1930 ns_per_leaf=0.09651 exch=60 exch_bytes=3932160 fp=750e3e24fc495712 sums_fp=98f714339f07cc73 STATUS=OK
+radix c=2 t=64 logN=20 widths= A=1 conv=1 | blocks=4 B/blk=4096 n=15 levels=15 leaf seeds/inst=32768 | need 5.13 GB free 94.49 GB
+RESULT c=2 t=64 logN=20 widths= A=1 conv=1 prf=0 B=4096 n=15 levels=15 leaves=536870912 expand=36.7446 sums=8.8339 scatter=8.8783 total=54.4568 mean_total=55.1262 ns_per_leaf=0.10143 exch=60 cw_bytes=3932160 fp=750e3e24fc495712 STATUS=OK
+gpudpf baseline c=2 t=128 logN=20 | blocks=4 B/blk=16384 n=14 D=16384 | need 10.01 GB free 94.49 GB
+RESULT c=2 t=128 logN=20 B=16384 n=14 blocks=4 leaves=1073741824 expand=74.4806 convert=28.2043 total=102.6848 mean_total=103.0156 ns_per_leaf=0.09563 exch=56 exch_bytes=14680064 fp=333c51d5de3eed44 sums_fp=b68a73491a87e389 STATUS=OK
+radix c=2 t=128 logN=20 widths= A=1 conv=1 | blocks=4 B/blk=16384 n=14 levels=14 leaf seeds/inst=16384 | need 10.26 GB free 94.49 GB
+RESULT c=2 t=128 logN=20 widths= A=1 conv=1 prf=0 B=16384 n=14 levels=14 leaves=1073741824 expand=74.0558 sums=17.6547 scatter=16.6422 total=108.3526 mean_total=109.0551 ns_per_leaf=0.10091 exch=56 cw_bytes=14680064 fp=333c51d5de3eed44 STATUS=OK
+gpudpf baseline c=8 t=4 logN=21 | blocks=64 B/blk=16 n=20 D=1048576 | need 0.64 GB free 94.49 GB
+RESULT c=8 t=4 logN=21 B=16 n=20 blocks=64 leaves=1073741824 expand=78.5165 convert=65.1280 total=143.6445 mean_total=144.1558 ns_per_leaf=0.13378 exch=1280 exch_bytes=327680 fp=40e890ae5f3288b6 sums_fp=6d7ed0a423a85fa1 STATUS=OK
+radix c=8 t=4 logN=21 widths= A=1 conv=1 | blocks=64 B/blk=16 n=20 levels=20 leaf seeds/inst=1048576 | need 0.66 GB free 94.49 GB
+RESULT c=8 t=4 logN=21 widths= A=1 conv=1 prf=0 B=16 n=20 levels=20 leaves=1073741824 expand=83.0327 sums=16.7231 scatter=47.0253 total=146.7811 mean_total=147.5123 ns_per_leaf=0.13670 exch=1280 cw_bytes=327680 fp=40e890ae5f3288b6 STATUS=OK
+gpudpf baseline c=4 t=16 logN=21 | blocks=16 B/blk=256 n=18 D=262144 | need 2.52 GB free 94.49 GB
+RESULT c=4 t=16 logN=21 B=256 n=18 blocks=16 leaves=1073741824 expand=73.2154 convert=36.4158 total=109.6312 mean_total=109.9171 ns_per_leaf=0.10210 exch=288 exch_bytes=1179648 fp=608732c831422619 sums_fp=7a3766bada23852b STATUS=OK
+radix c=4 t=16 logN=21 widths= A=1 conv=1 | blocks=16 B/blk=256 n=18 levels=18 leaf seeds/inst=262144 | need 2.58 GB free 94.49 GB
+RESULT c=4 t=16 logN=21 widths= A=1 conv=1 prf=0 B=256 n=18 levels=18 leaves=1073741824 expand=73.2626 sums=17.8766 scatter=23.4741 total=114.6132 mean_total=115.3516 ns_per_leaf=0.10674 exch=288 cw_bytes=1179648 fp=608732c831422619 STATUS=OK
+gpudpf baseline c=8 t=8 logN=21 | blocks=64 B/blk=64 n=19 D=524288 | need 1.27 GB free 94.49 GB
+RESULT c=8 t=8 logN=21 B=64 n=19 blocks=64 leaves=2147483648 expand=150.1433 convert=91.5879 total=241.7312 mean_total=242.1502 ns_per_leaf=0.11256 exch=1216 exch_bytes=1245184 fp=39e782feaeeb2a4f sums_fp=759cb08208308614 STATUS=OK
+radix c=8 t=8 logN=21 widths= A=1 conv=1 | blocks=64 B/blk=64 n=19 levels=19 leaf seeds/inst=524288 | need 1.30 GB free 94.49 GB
+RESULT c=8 t=8 logN=21 widths= A=1 conv=1 prf=0 B=64 n=19 levels=19 leaves=2147483648 expand=151.5711 sums=32.2073 scatter=62.0482 total=245.8267 mean_total=246.4641 ns_per_leaf=0.11447 exch=1216 cw_bytes=1245184 fp=39e782feaeeb2a4f STATUS=OK
+gpudpf baseline c=2 t=64 logN=21 | blocks=4 B/blk=4096 n=16 D=65536 | need 10.02 GB free 94.49 GB
+RESULT c=2 t=64 logN=21 B=4096 n=16 blocks=4 leaves=1073741824 expand=72.4580 convert=29.7066 total=102.1646 mean_total=102.4128 ns_per_leaf=0.09515 exch=64 exch_bytes=4194304 fp=c52b2eba27beb611 sums_fp=29ecec58d0ea1585 STATUS=OK
+radix c=2 t=64 logN=21 widths= A=1 conv=1 | blocks=4 B/blk=4096 n=16 levels=16 leaf seeds/inst=65536 | need 10.27 GB free 94.49 GB
+RESULT c=2 t=64 logN=21 widths= A=1 conv=1 prf=0 B=4096 n=16 levels=16 leaves=1073741824 expand=72.3063 sums=17.5227 scatter=17.4316 total=107.2606 mean_total=107.9201 ns_per_leaf=0.09989 exch=64 cw_bytes=4194304 fp=c52b2eba27beb611 STATUS=OK
+gpudpf baseline c=2 t=128 logN=21 | blocks=4 B/blk=16384 n=15 D=32768 | need 20.02 GB free 94.49 GB
+RESULT c=2 t=128 logN=21 B=16384 n=15 blocks=4 leaves=2147483648 expand=145.8007 convert=55.8296 total=201.6303 mean_total=201.9222 ns_per_leaf=0.09389 exch=60 exch_bytes=15728640 fp=0287d45cbdb7d564 sums_fp=acf0a2a218c6302d STATUS=OK
+radix c=2 t=128 logN=21 widths= A=1 conv=1 | blocks=4 B/blk=16384 n=15 levels=15 leaf seeds/inst=32768 | need 20.52 GB free 94.49 GB
+RESULT c=2 t=128 logN=21 widths= A=1 conv=1 prf=0 B=16384 n=15 levels=15 leaves=2147483648 expand=145.0210 sums=34.9850 scatter=32.9697 total=212.9757 mean_total=213.6168 ns_per_leaf=0.09917 exch=60 cw_bytes=15728640 fp=0287d45cbdb7d564 STATUS=OK
+gpudpf baseline c=8 t=4 logN=22 | blocks=64 B/blk=16 n=21 D=2097152 | need 1.28 GB free 94.49 GB
+RESULT c=8 t=4 logN=22 B=16 n=21 blocks=64 leaves=2147483648 expand=150.0488 convert=122.2993 total=272.3481 mean_total=272.7985 ns_per_leaf=0.12682 exch=1344 exch_bytes=344064 fp=ff67262df109fe54 sums_fp=c2367657240b6106 STATUS=OK
+radix c=8 t=4 logN=22 widths= A=1 conv=1 | blocks=64 B/blk=16 n=21 levels=21 leaf seeds/inst=2097152 | need 1.31 GB free 94.49 GB
+RESULT c=8 t=4 logN=22 widths= A=1 conv=1 prf=0 B=16 n=21 levels=21 leaves=2147483648 expand=153.7108 sums=29.9829 scatter=91.8134 total=275.5070 mean_total=276.2891 ns_per_leaf=0.12829 exch=1344 cw_bytes=344064 fp=ff67262df109fe54 STATUS=OK
+gpudpf baseline c=4 t=16 logN=22 | blocks=16 B/blk=256 n=19 D=524288 | need 5.03 GB free 94.49 GB
+RESULT c=4 t=16 logN=22 B=256 n=19 blocks=16 leaves=2147483648 expand=144.9530 convert=71.8788 total=216.8317 mean_total=217.1563 ns_per_leaf=0.10097 exch=304 exch_bytes=1245184 fp=f7c03a619f5a4574 sums_fp=0caff5e52c1fc594 STATUS=OK
+radix c=4 t=16 logN=22 widths= A=1 conv=1 | blocks=16 B/blk=256 n=19 levels=19 leaf seeds/inst=524288 | need 5.16 GB free 94.49 GB
+RESULT c=4 t=16 logN=22 widths= A=1 conv=1 prf=0 B=256 n=19 levels=19 leaves=2147483648 expand=144.0984 sums=30.6409 scatter=49.3064 total=224.0457 mean_total=225.2966 ns_per_leaf=0.10433 exch=304 cw_bytes=1245184 fp=f7c03a619f5a4574 STATUS=OK
+gpudpf baseline c=8 t=8 logN=22 | blocks=64 B/blk=64 n=20 D=1048576 | need 2.53 GB free 94.49 GB
+RESULT c=8 t=8 logN=22 B=64 n=20 blocks=64 leaves=4294967296 expand=293.1639 convert=177.2853 total=470.4491 mean_total=471.2503 ns_per_leaf=0.10953 exch=1280 exch_bytes=1310720 fp=723bd80a7dcb3a4e sums_fp=cd3baf2ebaa3d417 STATUS=OK
+radix c=8 t=8 logN=22 widths= A=1 conv=1 | blocks=64 B/blk=64 n=20 levels=20 leaf seeds/inst=1048576 | need 2.59 GB free 94.49 GB
+RESULT c=8 t=8 logN=22 widths= A=1 conv=1 prf=0 B=64 n=20 levels=20 leaves=4294967296 expand=293.4773 sums=58.1559 scatter=124.7443 total=476.3776 mean_total=477.4788 ns_per_leaf=0.11092 exch=1280 cw_bytes=1310720 fp=723bd80a7dcb3a4e STATUS=OK
+gpudpf baseline c=2 t=64 logN=22 | blocks=4 B/blk=4096 n=17 D=131072 | need 20.03 GB free 94.49 GB
+RESULT c=2 t=64 logN=22 B=4096 n=17 blocks=4 leaves=2147483648 expand=144.5751 convert=59.7699 total=204.3451 mean_total=204.7011 ns_per_leaf=0.09516 exch=68 exch_bytes=4456448 fp=ef4846915358e23b sums_fp=7c4c92a327c41318 STATUS=OK
+radix c=2 t=64 logN=22 widths= A=1 conv=1 | blocks=4 B/blk=4096 n=17 levels=17 leaf seeds/inst=131072 | need 20.53 GB free 94.49 GB
+RESULT c=2 t=64 logN=22 widths= A=1 conv=1 prf=0 B=4096 n=17 levels=17 leaves=2147483648 expand=142.8800 sums=34.8931 scatter=38.7865 total=216.5596 mean_total=217.2703 ns_per_leaf=0.10084 exch=68 cw_bytes=4456448 fp=ef4846915358e23b STATUS=OK
+gpudpf baseline c=2 t=128 logN=22 | blocks=4 B/blk=16384 n=16 D=65536 | need 40.03 GB free 94.49 GB
+RESULT c=2 t=128 logN=22 B=16384 n=16 blocks=4 leaves=4294967296 expand=288.1285 convert=112.7489 total=400.8774 mean_total=401.1532 ns_per_leaf=0.09334 exch=64 exch_bytes=16777216 fp=8040e64f3861b0a9 sums_fp=1ea2a0ae9974669b STATUS=OK
+radix c=2 t=128 logN=22 widths= A=1 conv=1 | blocks=4 B/blk=16384 n=16 levels=16 leaf seeds/inst=65536 | need 41.03 GB free 94.49 GB
+RESULT c=2 t=128 logN=22 widths= A=1 conv=1 prf=0 B=16384 n=16 levels=16 leaves=4294967296 expand=287.0387 sums=69.7127 scatter=73.9012 total=430.6526 mean_total=431.2627 ns_per_leaf=0.10027 exch=64 cw_bytes=16777216 fp=8040e64f3861b0a9 STATUS=OK
+gpudpf baseline c=8 t=4 logN=23 | blocks=64 B/blk=16 n=22 D=4194304 | need 2.56 GB free 94.49 GB
+RESULT c=8 t=4 logN=23 B=16 n=22 blocks=64 leaves=4294967296 expand=292.7696 convert=255.1448 total=547.9144 mean_total=548.5544 ns_per_leaf=0.12757 exch=1408 exch_bytes=360448 fp=6109161af20abe4c sums_fp=8d7a1acc780ad3c1 STATUS=OK
+radix c=8 t=4 logN=23 widths= A=1 conv=1 | blocks=64 B/blk=16 n=22 levels=22 leaf seeds/inst=4194304 | need 2.62 GB free 94.49 GB
+RESULT c=8 t=4 logN=23 widths= A=1 conv=1 prf=0 B=16 n=22 levels=22 leaves=4294967296 expand=295.9917 sums=55.9023 scatter=193.8430 total=545.7371 mean_total=546.7318 ns_per_leaf=0.12706 exch=1408 cw_bytes=360448 fp=6109161af20abe4c STATUS=OK
+gpudpf baseline c=4 t=16 logN=23 | blocks=16 B/blk=256 n=20 D=1048576 | need 10.06 GB free 94.49 GB
+RESULT c=4 t=16 logN=23 B=256 n=20 blocks=16 leaves=4294967296 expand=288.0941 convert=153.2870 total=441.3811 mean_total=441.7674 ns_per_leaf=0.10277 exch=320 exch_bytes=1310720 fp=cbf5e46772a0d706 sums_fp=c894eafe5a8e43cd STATUS=OK
+radix c=4 t=16 logN=23 widths= A=1 conv=1 | blocks=16 B/blk=256 n=20 levels=20 leaf seeds/inst=1048576 | need 10.31 GB free 94.49 GB
+RESULT c=4 t=16 logN=23 widths= A=1 conv=1 prf=0 B=256 n=20 levels=20 leaves=4294967296 expand=284.6736 sums=55.9481 scatter=99.9259 total=440.5475 mean_total=441.3437 ns_per_leaf=0.10257 exch=320 cw_bytes=1310720 fp=cbf5e46772a0d706 STATUS=OK
+gpudpf baseline c=8 t=8 logN=23 | blocks=64 B/blk=64 n=21 D=2097152 | need 5.06 GB free 94.49 GB
+RESULT c=8 t=8 logN=23 B=64 n=21 blocks=64 leaves=8589934592 expand=577.1670 convert=370.8424 total=948.0095 mean_total=948.3663 ns_per_leaf=0.11036 exch=1344 exch_bytes=1376256 fp=2f5b1d465c27e229 sums_fp=9e6060755af402ad STATUS=OK
+radix c=8 t=8 logN=23 widths= A=1 conv=1 | blocks=64 B/blk=64 n=21 levels=21 leaf seeds/inst=2097152 | need 5.19 GB free 94.49 GB
+RESULT c=8 t=8 logN=23 widths= A=1 conv=1 prf=0 B=64 n=21 levels=21 leaves=8589934592 expand=574.6503 sums=109.2642 scatter=262.6675 total=946.5821 mean_total=947.6746 ns_per_leaf=0.11020 exch=1344 cw_bytes=1376256 fp=2f5b1d465c27e229 STATUS=OK
+gpudpf baseline c=2 t=64 logN=23 | blocks=4 B/blk=4096 n=18 D=262144 | need 40.06 GB free 94.49 GB
+RESULT c=2 t=64 logN=23 B=4096 n=18 blocks=4 leaves=4294967296 expand=288.7641 convert=124.1315 total=412.8956 mean_total=413.3504 ns_per_leaf=0.09613 exch=72 exch_bytes=4718592 fp=fc8513d4e583d8c5 sums_fp=ecce1a873f7fbe0c STATUS=OK
+radix c=2 t=64 logN=23 widths= A=1 conv=1 | blocks=4 B/blk=4096 n=18 levels=18 leaf seeds/inst=262144 | need 41.06 GB free 94.49 GB
+RESULT c=2 t=64 logN=23 widths= A=1 conv=1 prf=0 B=4096 n=18 levels=18 leaves=4294967296 expand=283.6185 sums=69.6728 scatter=78.7223 total=432.0135 mean_total=432.7323 ns_per_leaf=0.10059 exch=72 cw_bytes=4718592 fp=fc8513d4e583d8c5 STATUS=OK
+gpudpf baseline c=2 t=128 logN=23 | blocks=4 B/blk=16384 n=17 D=131072 | need 80.06 GB free 94.49 GB
+RESULT c=2 t=128 logN=23 B=16384 n=17 blocks=4 leaves=8589934592 expand=575.3408 convert=248.3287 total=823.6696 mean_total=824.0169 ns_per_leaf=0.09589 exch=68 exch_bytes=17825792 fp=f9ca6f94f9874abc sums_fp=14f554c73569ac5d STATUS=OK
+radix c=2 t=128 logN=23 widths= A=1 conv=1 | blocks=4 B/blk=16384 n=17 levels=17 leaf seeds/inst=131072 | need 82.06 GB free 94.49 GB
+RESULT c=2 t=128 logN=23 widths= A=1 conv=1 prf=0 B=16384 n=17 levels=17 leaves=8589934592 expand=568.5459 sums=139.2702 scatter=147.6959 total=855.5120 mean_total=856.1512 ns_per_leaf=0.09959 exch=68 cw_bytes=17825792 fp=f9ca6f94f9874abc STATUS=OK
+gpudpf baseline c=8 t=4 logN=24 | blocks=64 B/blk=16 n=23 D=8388608 | need 5.12 GB free 94.49 GB
+RESULT c=8 t=4 logN=24 B=16 n=23 blocks=64 leaves=8589934592 expand=578.1991 convert=522.8189 total=1101.0180 mean_total=1101.7403 ns_per_leaf=0.12818 exch=1472 exch_bytes=376832 fp=aa71eb21b6b75262 sums_fp=68bd7d7c8830f96b STATUS=OK
+radix c=8 t=4 logN=24 widths= A=1 conv=1 | blocks=64 B/blk=16 n=23 levels=23 leaf seeds/inst=8388608 | need 5.25 GB free 94.49 GB
+RESULT c=8 t=4 logN=24 widths= A=1 conv=1 prf=0 B=16 n=23 levels=23 leaves=8589934592 expand=578.2529 sums=107.5351 scatter=391.2642 total=1077.0522 mean_total=1077.9915 ns_per_leaf=0.12539 exch=1472 cw_bytes=376832 fp=aa71eb21b6b75262 STATUS=OK
+gpudpf baseline c=4 t=16 logN=24 | blocks=16 B/blk=256 n=21 D=2097152 | need 20.12 GB free 94.49 GB
+RESULT c=4 t=16 logN=24 B=256 n=21 blocks=16 leaves=8589934592 expand=574.7952 convert=322.8090 total=897.6041 mean_total=898.5422 ns_per_leaf=0.10449 exch=336 exch_bytes=1376256 fp=b59a069b6144b0b8 sums_fp=7b22a5ac93de6316 STATUS=OK
+radix c=4 t=16 logN=24 widths= A=1 conv=1 | blocks=16 B/blk=256 n=21 levels=21 leaf seeds/inst=2097152 | need 20.62 GB free 94.49 GB
+RESULT c=4 t=16 logN=24 widths= A=1 conv=1 prf=0 B=256 n=21 levels=21 leaves=8589934592 expand=565.8419 sums=106.6261 scatter=201.2118 total=873.6798 mean_total=875.0855 ns_per_leaf=0.10171 exch=336 cw_bytes=1376256 fp=b59a069b6144b0b8 STATUS=OK
+gpudpf baseline c=8 t=8 logN=24 | blocks=64 B/blk=64 n=22 D=4194304 | need 10.12 GB free 94.49 GB
+RESULT c=8 t=8 logN=24 B=64 n=22 blocks=64 leaves=17179869184 expand=1147.0653 convert=747.5171 total=1894.5824 mean_total=1895.2241 ns_per_leaf=0.11028 exch=1408 exch_bytes=1441792 fp=348fa2cf4e67b100 sums_fp=7b881a81b11d66af STATUS=OK
+radix c=8 t=8 logN=24 widths= A=1 conv=1 | blocks=64 B/blk=64 n=22 levels=22 leaf seeds/inst=4194304 | need 10.38 GB free 94.49 GB
+RESULT c=8 t=8 logN=24 widths= A=1 conv=1 prf=0 B=64 n=22 levels=22 leaves=17179869184 expand=1138.4168 sums=211.1141 scatter=526.2854 total=1875.8163 mean_total=1876.8056 ns_per_leaf=0.10919 exch=1408 cw_bytes=1441792 fp=348fa2cf4e67b100 STATUS=OK
+gpudpf baseline c=2 t=64 logN=24 | blocks=4 B/blk=4096 n=19 D=524288 | need 80.12 GB free 94.49 GB
+RESULT c=2 t=64 logN=24 B=4096 n=19 blocks=4 leaves=8589934592 expand=577.1190 convert=259.4157 total=836.5347 mean_total=836.9707 ns_per_leaf=0.09739 exch=76 exch_bytes=4980736 fp=fcb4842e416cfa70 sums_fp=deff4aad62e67415 STATUS=OK
+radix c=2 t=64 logN=24 widths= A=1 conv=1 | blocks=4 B/blk=4096 n=19 levels=19 leaf seeds/inst=524288 | need 82.12 GB free 94.49 GB
+RESULT c=2 t=64 logN=24 widths= A=1 conv=1 prf=0 B=4096 n=19 levels=19 leaves=8589934592 expand=565.7936 sums=120.4757 scatter=153.3411 total=839.6104 mean_total=840.3276 ns_per_leaf=0.09774 exch=76 cw_bytes=4980736 fp=fcb4842e416cfa70 STATUS=OK
+gpudpf baseline c=2 t=128 logN=24 | blocks=4 B/blk=16384 n=18 D=262144 | need 160.12 GB free 94.49 GB
+RESULT c=2 t=128 logN=24 STATUS=OOM_SKIP
+radix c=2 t=128 logN=24 widths= A=1 conv=1 | blocks=4 B/blk=16384 n=18 levels=18 leaf seeds/inst=262144 | need 164.12 GB free 94.49 GB
+RESULT c=2 t=128 logN=24 widths= A=1 conv=1 STATUS=OOM_SKIP
+index, memory.used [MiB], utilization.gpu [%]
+0, 0 MiB, 1 %
+pid, used_gpu_memory [MiB]
+pro6000: GPU baseline (GPU-DPF breadth-first, half-tree construction) vs the archived half-tree baseline; DPF stage, ms, best of 5; ratio > 1: the GPU-DPF-based one is slower
+  (c,t,logN)      |  GPU-DPF-based: expand  output   total |  half-tree: expand  output   total | ratio | g bit-equal
+  (2, 64, 20)     |                   36.7    15.1    51.8 |               36.7    17.7    54.5 | 0.951 | yes
+  (2, 64, 21)     |                   72.5    29.7   102.2 |               72.3    35.0   107.3 | 0.952 | yes
+  (2, 64, 22)     |                  144.6    59.8   204.3 |              142.9    73.7   216.6 | 0.944 | yes
+  (2, 64, 23)     |                  288.8   124.1   412.9 |              283.6   148.4   432.0 | 0.956 | yes
+  (2, 64, 24)     |                  577.1   259.4   836.5 |              565.8   273.8   839.6 | 0.996 | yes
+  (2, 128, 20)    |                   74.5    28.2   102.7 |               74.1    34.3   108.4 | 0.948 | yes
+  (2, 128, 21)    |                  145.8    55.8   201.6 |              145.0    68.0   213.0 | 0.947 | yes
+  (2, 128, 22)    |                  288.1   112.7   400.9 |              287.0   143.6   430.7 | 0.931 | yes
+  (2, 128, 23)    |                  575.3   248.3   823.7 |              568.5   287.0   855.5 | 0.963 | yes
+  (4, 16, 20)     |                   37.2    19.3    56.5 |               37.9    21.3    59.3 | 0.953 | yes
+  (4, 16, 21)     |                   73.2    36.4   109.6 |               73.3    41.4   114.6 | 0.957 | yes
+  (4, 16, 22)     |                  145.0    71.9   216.8 |              144.1    79.9   224.0 | 0.968 | yes
+  (4, 16, 23)     |                  288.1   153.3   441.4 |              284.7   155.9   440.5 | 1.002 | yes
+  (4, 16, 24)     |                  574.8   322.8   897.6 |              565.8   307.8   873.7 | 1.027 | yes
+  (8, 4, 20)      |                   41.7    34.3    76.1 |               48.9    33.9    82.9 | 0.918 | yes
+  (8, 4, 21)      |                   78.5    65.1   143.6 |               83.0    63.7   146.8 | 0.979 | yes
+  (8, 4, 22)      |                  150.0   122.3   272.3 |              153.7   121.8   275.5 | 0.989 | yes
+  (8, 4, 23)      |                  292.8   255.1   547.9 |              296.0   249.7   545.7 | 1.004 | yes
+  (8, 4, 24)      |                  578.2   522.8  1101.0 |              578.3   498.8  1077.1 | 1.022 | yes
+  (8, 8, 20)      |                   76.5    49.8   126.4 |               80.1    52.6   132.7 | 0.952 | yes
+  (8, 8, 21)      |                  150.1    91.6   241.7 |              151.6    94.3   245.8 | 0.983 | yes
+  (8, 8, 22)      |                  293.2   177.3   470.4 |              293.5   182.9   476.4 | 0.988 | yes
+  (8, 8, 23)      |                  577.2   370.8   948.0 |              574.7   371.9   946.6 | 1.002 | yes
+  (8, 8, 24)      |                 1147.1   747.5  1894.6 |             1138.4   737.4  1875.8 | 1.010 | yes
+  all 24 cells: ratio geomean 0.972 (min 0.918, max 1.027); geomean ms GPU-DPF-based 281.8, half-tree 289.9; GPU-DPF-based not slower in 18 of 24; g bit-equal in 24 of 24
+    (c,t)=(2, 64),  4096 DPFs per block: ratio geomean 0.960 (min 0.944, max 0.996); not slower in 5 of 5
+    (c,t)=(2, 128), 16384 DPFs per block: ratio geomean 0.947 (min 0.931, max 0.963); not slower in 4 of 4
+    (c,t)=(4, 16),   256 DPFs per block: ratio geomean 0.981 (min 0.953, max 1.027); not slower in 3 of 5
+    (c,t)=(8, 4),    16 DPFs per block: ratio geomean 0.982 (min 0.918, max 1.022); not slower in 3 of 5
+    (c,t)=(8, 8),    64 DPFs per block: ratio geomean 0.987 (min 0.952, max 1.010); not slower in 3 of 5
+  not measured: (2, 128, 24) (OOM_SKIP / OOM_SKIP)
+rows: 25  OK: 24  not OK: 1
+BASELINE_DONE
