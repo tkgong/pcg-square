@@ -94,11 +94,11 @@ def p_ntt(P, lg, b):
     return a if lo == hi else a + (c - a) * (lg - lo) / (hi - lo)
 
 
-YTOP = 60000        # ms; headroom above the tallest runtime bar for its label
+YTOP = 200000       # ms; headroom above the tallest bars for their labels
 def annot(ax, x, vals):
-    """the runtime in ms on top of each runtime bar (vertical, so that two neighbouring bars' labels do not touch)"""
+    """the value on top of each bar: runtime in ms, energy in J (vertical, so that two neighbouring bars' labels do not touch)"""
     for xi, v in zip(x, vals):
-        ax.annotate(f"{v:.0f}", (xi, v), xytext=(0, 1.2), textcoords="offset points", rotation=90, ha="center", va="bottom", fontsize=5.0, color="0.15", zorder=8)
+        ax.annotate(f"{v:.0f}" if v >= 10 else f"{v:.1f}", (xi, v), xytext=(0, 1.2), textcoords="offset points", rotation=90, ha="center", va="bottom", fontsize=5.0, color="0.15", zorder=8)
 
 
 def figure(name, D, ncell, has_e, path):
@@ -113,14 +113,14 @@ def figure(name, D, ncell, has_e, path):
             x = np.arange(n) + (si - (nser - 1) / 2) * (span / nser); a_ = ax if si < 2 else rax
             if si >= 2 and not has_e: continue
             a_.bar(x, [D[tier][i][si] for i in range(n)], w, color=COL[si], edgecolor="black", linewidth=0.35, zorder=3, label=LAB[si] if ax is axes[0] else None)
-            if si < 2: annot(ax, x, [D[tier][i][si] for i in range(n)])
+            annot(a_, x, [D[tier][i][si] for i in range(n)])
         if not has_e: ax.text(0.985, 0.95, "energy: no power samples", transform=ax.transAxes, fontsize=6.0, ha="right", va="top", color="0.35")
         tk = [t_ for e_ in range(-2, 6) for t_ in (10 ** e_, 2 * 10 ** e_, 5 * 10 ** e_) if elo <= t_ <= ehi]
         rax.set_yticks(tk); rax.set_yticklabels([(f"{t_:g}" if abs(math.log10(t_) - round(math.log10(t_))) < 1e-9 else "") for t_ in tk] if ax is axes[1] else []); rax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator())
         rax.tick_params(labelsize=6.4, pad=1.5)
         if ax is axes[1]: rax.set_ylabel("energy (J, log)", fontsize=7.6, labelpad=2)
         ax.set_yscale("log"); ax.set_ylim(15, YTOP)
-        ax.set_yticks([20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000]); ax.set_yticklabels(["0.02", "", "0.1", "", "", "1", "", "", "10", "", ""])
+        ax.set_yticks([20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000]); ax.set_yticklabels(["0.02", "", "0.1", "", "", "1", "", "", "10", "", "", "100", ""])
         ax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator()); ax.set_xticks(range(n))
         ax.set_xticklabels([f"{c},{t}\n" + (f"{a:.0f}µs" if a < 1000 else f"{a / 1000:.1f}ms") for (c, t), a in zip(CFG, ALPHA[tier])], fontsize=6.4)
         ax.set_xlabel(r"$(c,t)$  /  resulting $\alpha$", fontsize=7.6, labelpad=1); ax.text(0.012, 0.95, f"{name}, Comm. BW {title}", transform=ax.transAxes, fontsize=7.0, ha="left", va="top", zorder=9, bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.85))
@@ -133,7 +133,7 @@ def figure(name, D, ncell, has_e, path):
     plt.close(fig)
 
 
-def figure_all(rows, path, row_h=0.58):
+def figure_all(rows, path, row_h=0.62):
     """every GPU in ONE figure: a row per GPU (40 Gbps | 400 Mbps), one legend, one set of x labels, one energy scale"""
     nr = len(rows); top_in, bot_in, gap = 0.20, 0.40, 0.045; H = top_in + bot_in + nr * row_h + (nr - 1) * gap
     fig, axes = plt.subplots(nr, 2, figsize=(7.16, H), sharex="col", sharey=True,
@@ -148,12 +148,12 @@ def figure_all(rows, path, row_h=0.58):
             for si in range(4 if has_e else 2):
                 x = np.arange(n) + (si - (nser - 1) / 2) * (span / nser)
                 (ax if si < 2 else rax).bar(x, [D[tier][i][si] for i in range(n)], w, color=COL[si], edgecolor="black", linewidth=0.35, zorder=3)
-                if si < 2: annot(ax, x, [D[tier][i][si] for i in range(n)])
+                annot(ax if si < 2 else rax, x, [D[tier][i][si] for i in range(n)])
             if not has_e: ax.text(0.985, 0.93, "energy: no power samples", transform=ax.transAxes, fontsize=6.0, ha="right", va="top", color="0.35")
             rax.set_yticks(tk); rax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator()); rax.tick_params(labelsize=6.4, pad=1.5, length=2)
             rax.set_yticklabels([(f"{t_:g}" if abs(math.log10(t_) - round(math.log10(t_))) < 1e-9 and t_ < ehi / 3 else "") for t_ in tk] if ci == 1 else [])
             ax.set_yscale("log"); ax.set_ylim(15, YTOP)
-            ax.set_yticks([20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000]); ax.set_yticklabels(["", "", "0.1", "", "", "1", "", "", "10", "", ""])
+            ax.set_yticks([20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000]); ax.set_yticklabels(["", "", "0.1", "", "", "1", "", "", "10", "", "", "100", ""])
             ax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator()); ax.set_xticks(range(n))
             ax.set_xticklabels([f"{c},{t}\n" + (f"{a:.0f}µs" if a < 1000 else f"{a / 1000:.1f}ms") for (c, t), a in zip(CFG, ALPHA[tier])], fontsize=6.4)
             ax.text(0.012, 0.93, f"{name}, BW {title}", transform=ax.transAxes, fontsize=7.0, ha="left", va="top", zorder=9, bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.85))
@@ -161,7 +161,7 @@ def figure_all(rows, path, row_h=0.58):
             if ri == nr - 1: ax.set_xlabel(r"$(c,t)$  /  resulting $\alpha$", fontsize=7.6, labelpad=1)
     mid = (bot_in + (H - top_in)) / 2 / H
     fig.text(0.028, mid, r"runtime ($\times10^3$ ms, log; on the bars: ms)", rotation=90, fontsize=7.6, ha="left", va="center")
-    fig.text(0.988, mid, "energy (J, log)", rotation=90, fontsize=7.6, ha="right", va="center")
+    fig.text(0.988, mid, "energy (J, log; on the bars: J)", rotation=90, fontsize=7.6, ha="right", va="center")
     hs = [matplotlib.patches.Patch(facecolor=COL[i], edgecolor="black", linewidth=0.35, label=LAB[i]) for i in range(4)]
     fig.legend(handles=hs, fontsize=6.4, ncol=4, loc="lower center", bbox_to_anchor=(0.5, 1 - top_in / H), frameon=False, columnspacing=1.4, handlelength=1.2, handletextpad=0.5, borderaxespad=0.15)
     for ext in ("png", "pdf"): fig.savefig(f"{path}.{ext}", bbox_inches="tight", dpi=300, pad_inches=0.02)
