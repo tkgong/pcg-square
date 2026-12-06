@@ -86,34 +86,37 @@ for name, n, per, dies, tdp in ROWS:
 T += ["\\bottomrule", "\\end{tabular}", "\\end{table*}"]
 open(os.path.join(OUT, "area_power_4gpu.tex"), "w").write("\n".join(T) + "\n"); print("\n".join(T))
 
-# LaTeX (single column): SPU area / power breakdown, the HBM-PIM unit, and the SPU's added logic mapped onto the HBM-PIM unit.
-# HBM-PIM unit = the same GRF / SRF register architecture as the SPU + BF16 MAC; the SPU = those registers + ChaCha logic + LSU.
-# The registers are therefore the process calibration between the two units:
-#   s = (HBM-PIM register area, 20 nm) / (SPU register area, 1z) = area scale 1z -> 20 nm;   1z-equivalent feature size = 20 nm / sqrt(s)
-#   HBM-PIM register area = 0.712 mm^2 - BF16 MAC (the paper gives the unit's total only), so with rho = the registers' share of the unit:
-#   s = rho x 0.712 / 0.188009,   feature size = 20 nm x sqrt(0.188009 / (rho x 0.712)),   added logic on the unit = (Compute + LSU) x s,
-#   overhead over the unit = (Compute + LSU) / Registers x rho.   rho = 1 (register-dominated unit) is the upper bound of s and of the overhead.
+# LaTeX (single column): SPU area / power breakdown, the HBM-PIM unit rebuilt in the SPU's own area accounting, and the SPU's added logic over it.
+# HBM-PIM unit (ISCA 2021, Table IV) = the GRF / SRF register architecture the SPU keeps + FP16 MAC logic of 200,000 gates; 0.712 mm^2 at 20 nm (silicon).
+# The SPU's accounting (the synthesis table behind Table III): logic = ASAP7 area x (10/7)^2 x 10 (DRAM-process density), registers = P-CACTI 22 nm x (10/22)^2 x 10.
+#   registers    the same GRF / SRF                                -> 188.009e-3 mm^2 (the SPU's own register rows)
+#   MAC logic    200,000 gates x ASAP7 NAND2x1 0.08748 um^2 (asap7sc7p5t RVT TT liberty) x (10/7)^2 x 10
+#   -> the unit in the SPU's accounting; against its 0.712 mm^2 of silicon: area scale s = 0.712 / that, i.e. the projected "1z" has the
+#      density of Samsung's DRAM process at 20 nm / sqrt(s).  Added logic over the unit = (Compute + LSU) / that (same accounting on both sides).
 # Power: per-module power at 2.25 GHz (1.907 / 11.242 / 20.989 / 0.253 = 34.391 mW) scaled linearly to 1 GHz.
 SPU_A = [("Compute (ChaCha)", 24.993, 1.907), ("LSU", 34.877, 11.242), ("Registers (GRF/SRF)", 188.009, 20.989), ("Other logic", 3.241, 0.253)]
-REG = 188.009e-3
-sc = lambda rho: rho * HP / REG; feq = lambda rho: HP_NM / sc(rho) ** 0.5; ov = lambda rho: 100 * ADD * sc(rho) / HP
-print("\nregister calibration (rho = register share of the HBM-PIM unit): " + " | ".join(
-    f"rho {rho:g}: s {sc(rho):.3f}, 1z = {feq(rho):.1f} nm, added {ADD * sc(rho):.4f} mm2 = +{ov(rho):.1f}%" for rho in (1.0, 0.75, 0.5)))
-S = sc(1.0)
+REG, K = 188.009, (10 / 7) ** 2 * 10
+def hp(nand2):
+    mac = 200000 * nand2 * K / 1e3; tot = REG + mac; sc = HP * 1e3 / tot           # 1e-3 mm^2
+    return mac, tot, sc, HP_NM / sc ** 0.5
+mac, tot, S, feq = hp(0.08748); mac5, tot5, S5, feq5 = hp(0.05832)
+print(f"\nHBM-PIM in the SPU's accounting: registers {REG:.3f} + MAC logic {mac:.3f} = {tot:.3f} e-3 mm2; silicon 712 -> s {S:.3f}, 1z-equivalent {feq:.1f} nm; "
+      f"added {ADD * 1e3:.3f} = +{100 * ADD * 1e3 / tot:.1f}% (Compute +{100 * 24.993 / tot:.1f}%, LSU +{100 * 34.877 / tot:.1f}%); at 20 nm: registers {REG * S:.1f}, MAC {mac * S:.1f}, added {ADD * 1e3 * S:.1f}")
+print(f"   with NAND2xp5 0.05832 um2 as the gate: MAC {mac5:.3f}, unit {tot5:.3f}, s {S5:.3f}, 1z-equivalent {feq5:.1f} nm, added +{100 * ADD * 1e3 / tot5:.1f}%")
+pc = lambda a: f"{100 * a / tot:.1f}\\%"
 T = ["\\begin{table}[htbp]", "\\centering",
-     "\\caption{Area and power breakdown of the SPU (1z, 1\\,GHz), and its added logic mapped onto the Samsung HBM-PIM execution unit~\\cite{hbmpim} "
-     "(20\\,nm DRAM, silicon). HBM-PIM uses the same GRF/SRF registers with BF16 MACs; the register area calibrates the two processes "
-     f"($\\times{S:.2f}$ in area, i.e., 1z $\\approx$ {feq(1.0):.0f}\\,nm).}}",
+     "\\caption{Area and power breakdown of the SPU (1z, 1\\,GHz) and its added logic over the Samsung HBM-PIM execution unit~\\cite{hbmpim}. "
+     "HBM-PIM is rebuilt in the SPU's area accounting: the same GRF/SRF registers plus its 200k-gate FP16 MAC logic; its silicon area is 0.712\\,mm$^2$ at 20\\,nm.}",
      "\\label{tab:spu_hbmpim}", "\\footnotesize", "\\setlength{\\tabcolsep}{3.2pt}", "\\renewcommand{\\arraystretch}{1.02}",
      "\\begin{tabular*}{\\columnwidth}{@{\\extracolsep{\\fill}}llrr@{}}", "\\toprule",
      "\\textbf{Unit} & \\textbf{Module} & \\textbf{Area ($10^{-3}$ mm$^2$)} & \\textbf{Power (mW)} \\\\", "\\midrule",
-     "\\multirow{5}{*}{\\shortstack[l]{\\textbf{SPU}\\\\(1z)}}"]
-for m, a, p in SPU_A: T.append(f"& {m} & {a:.3f} & {p / 2.25:.3f} \\\\")
+     "\\multirow{5}{*}{\\textbf{SPU}}"]
+for m, a, p_ in SPU_A: T.append(f"& {m} & {a:.3f} & {p_ / 2.25:.3f} \\\\")
 T += ["\\cmidrule(lr){2-4}", f"& \\textbf{{Total}} & \\textbf{{{A * 1e3:.3f}}} & \\textbf{{{P:.3f}}} \\\\", "\\midrule",
-      "\\shortstack[l]{\\textbf{HBM-PIM}\\\\(20\\,nm)}", f"& Registers + BF16 MAC & {HP * 1e3:.3f} & -- \\\\", "\\midrule",
-      "\\multirow{4}{*}{\\shortstack[l]{\\textbf{SPU added}\\\\\\textbf{on HBM-PIM}\\\\(20\\,nm)}}",
-      f"& Compute (ChaCha) & {24.993 * S:.1f} & {1.907 / 2.25:.3f} \\\\", f"& LSU & {34.877 * S:.1f} & {11.242 / 2.25:.3f} \\\\", "\\cmidrule(lr){2-4}",
-      f"& \\textbf{{Total}} & \\textbf{{{ADD * 1e3 * S:.1f}}} & \\textbf{{{(1.907 + 11.242) / 2.25:.3f}}} \\\\",
-      f"& \\textbf{{Overhead}} & \\textbf{{{ov(1.0):.1f}\\%}} & -- \\\\",
+      "\\multirow{3}{*}{\\textbf{HBM-PIM}}", f"& Registers (GRF/SRF) & {REG:.3f} & -- \\\\", f"& FP16 MAC (200k gates) & {mac:.3f} & -- \\\\", "\\cmidrule(lr){2-4}",
+      f"& \\textbf{{Total}} & \\textbf{{{tot:.3f}}} & -- \\\\", "\\midrule",
+      "\\multirow{3}{*}{\\shortstack[l]{\\textbf{SPU added}\\\\\\textbf{over HBM-PIM}}}",
+      f"& Compute (ChaCha) & {24.993:.3f} ({pc(24.993)}) & {1.907 / 2.25:.3f} \\\\", f"& LSU & {34.877:.3f} ({pc(34.877)}) & {11.242 / 2.25:.3f} \\\\", "\\cmidrule(lr){2-4}",
+      f"& \\textbf{{Total}} & \\textbf{{{ADD * 1e3:.3f} ({pc(ADD * 1e3)})}} & \\textbf{{{(1.907 + 11.242) / 2.25:.3f}}} \\\\",
       "\\bottomrule", "\\end{tabular*}", "\\end{table}"]
 open(os.path.join(OUT, "spu_hbmpim_table.tex"), "w").write("\n".join(T) + "\n"); print("\n".join(T))
