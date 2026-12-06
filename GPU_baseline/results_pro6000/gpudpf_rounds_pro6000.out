@@ -1,0 +1,70 @@
+gpu: NVIDIA RTX PRO 6000 Blackwell Server Edition  arch sm_120  repo 477444c223d99b1ac49a8073dbbeb8eb74f7cbfa
+index, name, driver_version, memory.total [MiB], memory.used [MiB], utilization.gpu [%]
+0, NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.06, 97887 MiB, 0 MiB, 0 %
+pid, used_gpu_memory [MiB]
+ROOF kind=setup elements=1073741824 bytes_per_array=16.000 GiB free=94.49 GiB
+ROOF kind=memory name=copy_kernel bytes_per_elem=32 gbytes=34.360 ms=23.4102 GB_per_s=1467.72
+ROOF kind=memory name=memcpy_d2d bytes_per_elem=32 gbytes=34.360 ms=23.3904 GB_per_s=1468.97
+ROOF kind=memory name=memset bytes_per_elem=16 gbytes=17.180 ms=11.2247 GB_per_s=1530.54
+ROOF kind=memory name=read_kernel_k64 bytes_per_elem=16 gbytes=17.180 ms=11.6386 GB_per_s=1476.12
+ROOF kind=memory name=read_kernel_k1024 bytes_per_elem=16 gbytes=17.180 ms=11.1892 GB_per_s=1535.40
+ROOF kind=memory name=read_kernel_k4096 bytes_per_elem=16 gbytes=17.180 ms=11.2474 GB_per_s=1527.46
+ROOF kind=compute name=chacha8 blocks=1073741824 ms=0.8788 Gblocks_per_s=1221.793
+ROOF kind=compute name=chacha8_convert blocks=1073741824 ms=1.1348 Gblocks_per_s=946.232
+ROOF kind=check chacha8=51000800000f0dde9e9193152c004fce convert=369dd79035f921ae
+POINT t=16 logN=23 B=256 n=20 leaves=268435456 nodes=268435200 g_elems=8388608 hash_ms=5.9513 level_ms=11.8465 sum_ms=2.8563 scatter_ms=4.1728 kernel_ms=24.8268 wall_ms=27.1396 fp=0ef717c2567a9ca6 tblocks=4096 STATUS=OK
+ROOF kind=setup elements=1073741824 bytes_per_array=16.000 GiB free=94.49 GiB
+ROOF kind=memory name=copy_kernel bytes_per_elem=32 gbytes=34.360 ms=23.4258 GB_per_s=1466.75
+ROOF kind=memory name=memcpy_d2d bytes_per_elem=32 gbytes=34.360 ms=23.3896 GB_per_s=1469.02
+ROOF kind=memory name=memset bytes_per_elem=16 gbytes=17.180 ms=11.2283 GB_per_s=1530.05
+ROOF kind=memory name=read_kernel_k64 bytes_per_elem=16 gbytes=17.180 ms=11.6296 GB_per_s=1477.26
+ROOF kind=memory name=read_kernel_k1024 bytes_per_elem=16 gbytes=17.180 ms=11.1929 GB_per_s=1534.89
+ROOF kind=memory name=read_kernel_k4096 bytes_per_elem=16 gbytes=17.180 ms=11.3051 GB_per_s=1519.66
+ROOF kind=compute name=chacha8 blocks=1073741824 ms=3.9043 Gblocks_per_s=275.015
+ROOF kind=compute name=chacha8_convert blocks=1073741824 ms=3.5082 Gblocks_per_s=306.062
+ROOF kind=check chacha8=ec92cba079925c7fe80450960830367d convert=0acd0a129c56acc8
+POINT t=16 logN=23 B=256 n=20 leaves=268435456 nodes=268435200 g_elems=8388608 hash_ms=5.9914 level_ms=11.8573 sum_ms=2.8621 scatter_ms=4.1110 kernel_ms=24.8217 wall_ms=27.0414 fp=d7ae7353fcb3c7cc tblocks=4096 STATUS=OK
+ROOF kind=setup elements=1073741824 bytes_per_array=16.000 GiB free=94.49 GiB
+ROOF kind=memory name=copy_kernel bytes_per_elem=32 gbytes=34.360 ms=23.4218 GB_per_s=1467.00
+ROOF kind=memory name=memcpy_d2d bytes_per_elem=32 gbytes=34.360 ms=23.3735 GB_per_s=1470.03
+ROOF kind=memory name=memset bytes_per_elem=16 gbytes=17.180 ms=11.2318 GB_per_s=1529.58
+ROOF kind=memory name=read_kernel_k64 bytes_per_elem=16 gbytes=17.180 ms=11.6424 GB_per_s=1475.63
+ROOF kind=memory name=read_kernel_k1024 bytes_per_elem=16 gbytes=17.180 ms=11.1892 GB_per_s=1535.39
+ROOF kind=memory name=read_kernel_k4096 bytes_per_elem=16 gbytes=17.180 ms=11.3387 GB_per_s=1515.15
+ROOF kind=compute name=chacha8 blocks=1073741824 ms=11.9537 Gblocks_per_s=89.825
+ROOF kind=compute name=chacha8_convert blocks=1073741824 ms=12.0867 Gblocks_per_s=88.837
+ROOF kind=check chacha8=153784dc877328a0b98d3c7c7ff71271 convert=05f95da6f801948b
+POINT t=16 logN=23 B=256 n=20 leaves=268435456 nodes=268435200 g_elems=8388608 hash_ms=6.0556 level_ms=11.8227 sum_ms=3.2272 scatter_ms=4.4553 kernel_ms=25.5608 wall_ms=27.7341 fp=cbf5e46772a0d706 tblocks=4096 STATUS=OK
+ROOF kind=setup elements=1073741824 bytes_per_array=16.000 GiB free=94.49 GiB
+ROOF kind=memory name=copy_kernel bytes_per_elem=32 gbytes=34.360 ms=23.4290 GB_per_s=1466.55
+ROOF kind=memory name=memcpy_d2d bytes_per_elem=32 gbytes=34.360 ms=23.3851 GB_per_s=1469.30
+ROOF kind=memory name=memset bytes_per_elem=16 gbytes=17.180 ms=11.2323 GB_per_s=1529.51
+ROOF kind=memory name=read_kernel_k64 bytes_per_elem=16 gbytes=17.180 ms=11.6439 GB_per_s=1475.44
+ROOF kind=memory name=read_kernel_k1024 bytes_per_elem=16 gbytes=17.180 ms=11.1838 GB_per_s=1536.14
+ROOF kind=memory name=read_kernel_k4096 bytes_per_elem=16 gbytes=17.180 ms=11.3389 GB_per_s=1515.12
+ROOF kind=compute name=chacha8 blocks=1073741824 ms=23.3235 Gblocks_per_s=46.037
+ROOF kind=compute name=chacha8_convert blocks=1073741824 ms=23.1566 Gblocks_per_s=46.369
+ROOF kind=check chacha8=35f9b0bfbb1c0084e1f66b28d8977a9c convert=1a980a23f59a55b3
+POINT t=16 logN=23 B=256 n=20 leaves=268435456 nodes=268435200 g_elems=8388608 hash_ms=6.2243 level_ms=11.8065 sum_ms=6.0096 scatter_ms=6.5154 kernel_ms=30.5558 wall_ms=32.7710 fp=f3a561172e1cde99 tblocks=4096 STATUS=OK
+ROOF kind=setup elements=1073741824 bytes_per_array=16.000 GiB free=94.49 GiB
+ROOF kind=memory name=copy_kernel bytes_per_elem=32 gbytes=34.360 ms=23.4176 GB_per_s=1467.26
+ROOF kind=memory name=memcpy_d2d bytes_per_elem=32 gbytes=34.360 ms=23.3939 GB_per_s=1468.75
+ROOF kind=memory name=memset bytes_per_elem=16 gbytes=17.180 ms=11.2270 GB_per_s=1530.23
+ROOF kind=memory name=read_kernel_k64 bytes_per_elem=16 gbytes=17.180 ms=11.6343 GB_per_s=1476.66
+ROOF kind=memory name=read_kernel_k1024 bytes_per_elem=16 gbytes=17.180 ms=11.1875 GB_per_s=1535.63
+ROOF kind=memory name=read_kernel_k4096 bytes_per_elem=16 gbytes=17.180 ms=11.2458 GB_per_s=1527.67
+ROOF kind=compute name=chacha8 blocks=1073741824 ms=46.0708 Gblocks_per_s=23.306
+ROOF kind=compute name=chacha8_convert blocks=1073741824 ms=45.3101 Gblocks_per_s=23.698
+ROOF kind=check chacha8=2c923cadefd8a8ffe13c65c8dc6c8739 convert=150c43247db1067f
+POINT t=16 logN=23 B=256 n=20 leaves=268435456 nodes=268435200 g_elems=8388608 hash_ms=11.4353 level_ms=11.7820 sum_ms=11.6156 scatter_ms=12.1133 kernel_ms=46.9462 wall_ms=49.1805 fp=98eb99a40d9f6746 tblocks=4096 STATUS=OK
+pid, used_gpu_memory [MiB]
+pro6000: NVIDIA RTX PRO 6000 Blackwell Server Edition, the GPU baseline's kernels with the PRF at R rounds (8 = the baseline; other R: same bytes, not the PCG's function); one block, t = 16, logN = 23, 268,435,456 leaves; kernel-only ms, best of 5; (x) = time / time at 8 rounds
+   R  | PRF alone, G blocks/s (with mod p) | memory roof GB/s |  level hash        children          sums              scatter           | all kernels
+    2 |    1221.79 ( 946.23)          |       1535.4     |    5.951 (0.98x)    11.847 (1.00x)     2.856 (0.89x)     4.173 (0.94x) |   24.827 (0.97x)
+    4 |     275.01 ( 306.06)          |       1534.9     |    5.991 (0.99x)    11.857 (1.00x)     2.862 (0.89x)     4.111 (0.92x) |   24.822 (0.97x)
+    8 |      89.83 (  88.84)          |       1535.4     |    6.056 (1.00x)    11.823 (1.00x)     3.227 (1.00x)     4.455 (1.00x) |   25.561 (1.00x)
+   16 |      46.04 (  46.37)          |       1536.1     |    6.224 (1.03x)    11.806 (1.00x)     6.010 (1.86x)     6.515 (1.46x) |   30.556 (1.20x)
+   32 |      23.31 (  23.70)          |       1535.6     |   11.435 (1.89x)    11.782 (1.00x)    11.616 (3.60x)    12.113 (2.72x) |   46.946 (1.84x)
+  from 2 to 32 rounds the PRF alone slows by 52.4x; the kernels' time grows by: level hash 1.92x, children 0.99x, sums 4.07x, scatter 2.90x
+rounds rows: 5  OK: 5  FP_MISMATCH: 0
+ROUNDS_DONE

@@ -1,0 +1,36 @@
+repo 477444c223d99b1ac49a8073dbbeb8eb74f7cbfa
+index, name, driver_version, memory.used [MiB], utilization.gpu [%], clocks.max.sm [MHz]
+0, NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.06, 0 MiB, 0 %, 2430 MHz
+pid, used_gpu_memory [MiB]
+DEVICE name=NVIDIA RTX PRO 6000 Blackwell Server Edition sm_count=188 max_threads_per_sm=1536 resident_threads=288768 resident_blocks_of_256=1128
+SAT thread_blocks=1 threads=256 K=16384 chacha8_Gblocks_per_s=0.467 convert_Gblocks_per_s=0.450
+SAT thread_blocks=2 threads=512 K=16384 chacha8_Gblocks_per_s=0.935 convert_Gblocks_per_s=0.900
+SAT thread_blocks=4 threads=1024 K=16384 chacha8_Gblocks_per_s=1.870 convert_Gblocks_per_s=1.801
+SAT thread_blocks=8 threads=2048 K=16384 chacha8_Gblocks_per_s=3.738 convert_Gblocks_per_s=3.600
+SAT thread_blocks=16 threads=4096 K=16384 chacha8_Gblocks_per_s=7.463 convert_Gblocks_per_s=7.189
+SAT thread_blocks=32 threads=8192 K=16384 chacha8_Gblocks_per_s=14.933 convert_Gblocks_per_s=14.382
+SAT thread_blocks=64 threads=16384 K=16384 chacha8_Gblocks_per_s=29.856 convert_Gblocks_per_s=28.755
+SAT thread_blocks=128 threads=32768 K=16384 chacha8_Gblocks_per_s=59.729 convert_Gblocks_per_s=57.530
+SAT thread_blocks=256 threads=65536 K=16384 chacha8_Gblocks_per_s=61.339 convert_Gblocks_per_s=59.930
+SAT thread_blocks=512 threads=131072 K=8192 chacha8_Gblocks_per_s=81.358 convert_Gblocks_per_s=79.993
+SAT thread_blocks=1024 threads=262144 K=4096 chacha8_Gblocks_per_s=81.860 convert_Gblocks_per_s=80.727
+SAT thread_blocks=2048 threads=524288 K=2048 chacha8_Gblocks_per_s=89.464 convert_Gblocks_per_s=88.395
+SAT thread_blocks=4096 threads=1048576 K=1024 chacha8_Gblocks_per_s=89.663 convert_Gblocks_per_s=88.612
+SAT thread_blocks=8192 threads=2097152 K=512 chacha8_Gblocks_per_s=89.793 convert_Gblocks_per_s=88.773
+SAT thread_blocks=16384 threads=4194304 K=256 chacha8_Gblocks_per_s=89.826 convert_Gblocks_per_s=88.836
+SAT thread_blocks=32768 threads=8388608 K=256 chacha8_Gblocks_per_s=90.385 convert_Gblocks_per_s=89.397
+SAT thread_blocks=65536 threads=16777216 K=256 chacha8_Gblocks_per_s=90.652 convert_Gblocks_per_s=89.660
+TB t=16 logN=23 hash_ms=6.2251 level_ms=11.9230 sum_ms=3.6706 scatter_ms=4.6416 kernel_ms=26.4604 tblocks=1024  fp_equal
+TB t=16 logN=23 hash_ms=6.0622 level_ms=11.8403 sum_ms=3.2204 scatter_ms=4.4592 kernel_ms=25.5820 tblocks=4096  fp_equal
+TB t=16 logN=23 hash_ms=5.9845 level_ms=11.7138 sum_ms=3.1774 scatter_ms=5.2712 kernel_ms=26.1469 tblocks=16384  fp_equal
+TB t=16 logN=23 hash_ms=5.9349 level_ms=11.6504 sum_ms=3.2012 scatter_ms=4.3940 kernel_ms=25.1804 tblocks=65536  fp_equal
+TB t=4 logN=25 hash_ms=6.2439 level_ms=11.8622 sum_ms=3.6764 scatter_ms=4.9048 kernel_ms=26.6873 tblocks=1024  fp_equal
+TB t=4 logN=25 hash_ms=6.0191 level_ms=11.7705 sum_ms=3.2182 scatter_ms=5.5288 kernel_ms=26.5366 tblocks=4096  fp_equal
+TB t=4 logN=25 hash_ms=6.0000 level_ms=11.7662 sum_ms=3.1789 scatter_ms=5.6245 kernel_ms=26.5695 tblocks=16384  fp_equal
+TB t=4 logN=25 hash_ms=5.9613 level_ms=11.7002 sum_ms=3.1940 scatter_ms=5.7524 kernel_ms=26.6079 tblocks=65536  fp_equal
+TB t=64 logN=21 hash_ms=6.0398 level_ms=11.8036 sum_ms=3.2252 scatter_ms=3.7002 kernel_ms=24.7688 tblocks=1024  fp_equal
+TB t=64 logN=21 hash_ms=6.0537 level_ms=11.7834 sum_ms=3.2186 scatter_ms=3.6990 kernel_ms=24.7547 tblocks=4096  fp_equal
+TB t=64 logN=21 hash_ms=5.9733 level_ms=11.6998 sum_ms=3.1780 scatter_ms=3.5736 kernel_ms=24.4246 tblocks=16384  fp_equal
+TB t=64 logN=21 hash_ms=5.9510 level_ms=11.6591 sum_ms=3.1991 scatter_ms=3.5334 kernel_ms=24.3426 tblocks=65536  fp_equal
+FP_MISMATCH: 0
+COMPUTE_DONE
