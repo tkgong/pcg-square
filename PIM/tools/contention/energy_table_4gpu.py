@@ -37,13 +37,13 @@ for name, tag, wdir, org, nspu, pdir in GPUS:
 
 x = lambda v: f"${v:.2f}\\times$"
 T = ["\\begin{table}[htbp]", "\\centering",
-     "\\caption{Speedup, average-power reduction, and energy-efficiency improvement of \\sys over the GPU-only baseline. Results report the geometric mean and maximum across the evaluated benchmark suite.}",
+     "\\caption{Speedup and energy-efficiency improvement of \\sys over the GPU-only baseline. Results report the geometric mean and maximum across the evaluated benchmark suite.}",
      "\\label{tab:energy_efficiency}", "\\normalsize", "\\setlength{\\tabcolsep}{5pt}", "\\begin{tabular}{@{}llcccc@{}}", "\\toprule",
      "& & \\multicolumn{2}{c}{\\textbf{40 Gbps}}", "& \\multicolumn{2}{c}{\\textbf{400 Mbps}} \\\\", "\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}",
      "\\textbf{Platform} & \\textbf{Metric}", "& \\textbf{Geomean}", "& \\textbf{Max.}", "& \\textbf{Geomean}", "& \\textbf{Max.} \\\\", "\\midrule"]
 for i, (name, tag, *_r) in enumerate(GPUS):
-    for j, (key, lab) in enumerate((("sp", "Speedup"), ("pr", "Power"), ("er", "Energy eff."))):
-        T.append((f"\\multirow{{3}}{{*}}{{{name.replace('RTX ', '')}}}" if j == 0 else "") + f" & {lab} & " + " & ".join(x(RES[(tag, tier)][key][m]) for tier, _ in TIER for m in (0, 1)) + " \\\\")
+    for j, (key, lab) in enumerate((("sp", "Speedup"), ("er", "Energy eff."))):
+        T.append((f"\\multirow{{2}}{{*}}{{{name.replace('RTX ', '')}}}" if j == 0 else "") + f" & {lab} & " + " & ".join(x(RES[(tag, tier)][key][m]) for tier, _ in TIER for m in (0, 1)) + " \\\\")
     T.append("\\midrule" if i < len(GPUS) - 1 else "\\bottomrule")
 T += ["\\end{tabular}", "\\end{table}"]
 txt = "\n".join(L); open(os.path.join(OUT, "energy_table_4gpu.txt"), "w").write(txt + "\n"); open(os.path.join(OUT, "energy_table_4gpu.tex"), "w").write("\n".join(T) + "\n")
