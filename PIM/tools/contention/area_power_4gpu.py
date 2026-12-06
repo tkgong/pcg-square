@@ -97,18 +97,18 @@ proj = lambda F: HP * 1e3 * (F / HP_NM) ** 2
 print(f"\nHBM-PIM projected to 1z, registers {REG} subtracted (1e-3 mm2); F below {HP_NM * (REG / (HP * 1e3)) ** 0.5:.1f} nm leaves no area for the MAC logic:")
 for F in (10.0, 14.0, 15.0, 16.0):
     t = proj(F); print(f"   1z = {F:g} nm: unit {t:.1f}, MAC logic {t - REG:.1f}, SPU added {ADD * 1e3:.3f} = +{100 * ADD * 1e3 / t:.1f}% (Compute +{100 * 24.993 / t:.1f}%, LSU +{100 * 34.877 / t:.1f}%)")
-tot = proj(15.0); pc = lambda a: f"{100 * a / tot:.1f}\\%"
+F1Z = 10.0                                                       # the target node of the SPU's synthesis table (1z = 10 nm)
+tot = proj(F1Z); pc = lambda a: f"{100 * a / tot:.1f}\\%"
 T = ["\\begin{table}[htbp]", "\\centering",
-     "\\caption{Area and power breakdown of the SPU (1z, 1\\,GHz) and its added logic over the Samsung HBM-PIM execution unit~\\cite{hbmpim}. "
-     "The HBM-PIM unit (0.712\\,mm$^2$ at 20\\,nm) is projected to 1z by $(15/20)^2$; it uses the same GRF/SRF registers, and the remainder is its MAC logic.}",
+     "\\caption{Area and power breakdown of the SPU (1z, 1\\,GHz) and its added logic over the Samsung HBM-PIM execution unit~\\cite{hbmpim}, "
+     f"whose 0.712\\,mm$^2$ at 20\\,nm is projected to 1z by $({F1Z:g}/20)^2$.}}",
      "\\label{tab:spu_hbmpim}", "\\footnotesize", "\\setlength{\\tabcolsep}{3.2pt}", "\\renewcommand{\\arraystretch}{1.02}",
      "\\begin{tabular*}{\\columnwidth}{@{\\extracolsep{\\fill}}llrr@{}}", "\\toprule",
      "\\textbf{Unit} & \\textbf{Module} & \\textbf{Area ($10^{-3}$ mm$^2$)} & \\textbf{Power (mW)} \\\\", "\\midrule",
      "\\multirow{5}{*}{\\textbf{SPU}}"]
 for m, a, p_ in SPU_A: T.append(f"& {m} & {a:.3f} & {p_ / 2.25:.3f} \\\\")
 T += ["\\cmidrule(lr){2-4}", f"& \\textbf{{Total}} & \\textbf{{{A * 1e3:.3f}}} & \\textbf{{{P:.3f}}} \\\\", "\\midrule",
-      "\\multirow{3}{*}{\\shortstack[l]{\\textbf{HBM-PIM}\\\\(at 1z)}}", f"& Registers (GRF/SRF) & {REG:.3f} & -- \\\\", f"& MAC logic & {tot - REG:.3f} & -- \\\\", "\\cmidrule(lr){2-4}",
-      f"& \\textbf{{Total}} & \\textbf{{{tot:.3f}}} & -- \\\\", "\\midrule",
+      f"\\textbf{{HBM-PIM}} & Registers + MAC (at 1z) & {tot:.3f} & -- \\\\", "\\midrule",
       "\\multirow{3}{*}{\\shortstack[l]{\\textbf{SPU added}\\\\\\textbf{over HBM-PIM}}}",
       f"& Compute (ChaCha) & {24.993:.3f} ({pc(24.993)}) & {1.907 / 2.25:.3f} \\\\", f"& LSU & {34.877:.3f} ({pc(34.877)}) & {11.242 / 2.25:.3f} \\\\", "\\cmidrule(lr){2-4}",
       f"& \\textbf{{Total}} & \\textbf{{{ADD * 1e3:.3f} ({pc(ADD * 1e3)})}} & \\textbf{{{(1.907 + 11.242) / 2.25:.3f}}} \\\\",
