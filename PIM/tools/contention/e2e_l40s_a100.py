@@ -3,16 +3,16 @@
 A100, for the paper-style figures (plot_fig6_a100.py, plot_fig9_a100.py).  aim_ext.py's accounting.
   L40S (384 SPUs): GPU baseline measured (gpudpf + fastest SM-only NTT), SPU lane = the simulated window, both lanes with
         the co-simulated window's co-run slowdowns (win30_aimext).
-  A100 (1280 SPUs): GPU measured (the Explorer jobs' reports, a100_measured.py), SPU lane = the simulated window, both lanes
+  A100 (1280 SPUs): GPU measured (the Explorer jobs' reports, gpu_measured.py a100), SPU lane = the simulated window, both lanes
         with the co-run slowdowns of the A100's own co-simulated window (win30_aimext_a100: HBM2E_A100, the olepb pipeline's
         memory traffic sized from the A100's measured times).
 SPU lane with another SPU count N: the window's time per subtree x ceil(subtrees of the cell / N) (the per-SPU rate of the
 simulated window is kept)."""
 import csv, glob, io, contextlib, json, math, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, "e2e"))
-_argv, sys.argv = sys.argv, sys.argv[:1]
+_argv, sys.argv = sys.argv, [sys.argv[0], "a100"]
 with contextlib.redirect_stdout(io.StringIO()):
-    import a100_measured as A            # the A100's parsed reports, SPU window and network model
+    import gpu_measured as A             # the A100's parsed reports, SPU window and network model (gpu_measured.py a100)
     from lanes import alpha_bw
     from fig8 import BETA
 sys.argv = _argv

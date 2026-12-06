@@ -1,0 +1,33 @@
+[dev ] NVIDIA L40S  arch=sm_89  nvcc=/usr/local/cuda-12.6/bin/nvcc  commit=d46c0bf
+  [idle_nocontext] 10.0 s energy NA mJ
+  [idle_context] 10.3 s energy NA mJ
+  [dpf_c8t4] 10.4 s energy NA mJ
+  [dpf_c4t16] 10.3 s energy NA mJ
+  [dpf_c8t8] 10.3 s energy NA mJ
+  [dpf_c2t64] 10.5 s energy NA mJ
+  [dpf_c2t128] 11.2 s energy NA mJ
+  [gpudpf_c8t4] 8.8 s energy NA mJ
+  [gpudpf_c4t16] 10.1 s energy NA mJ
+  [gpudpf_c8t8] 10.1 s energy NA mJ
+  [gpudpf_c2t64] 10.4 s energy NA mJ
+  [gpudpf_c2t128] 10.9 s energy NA mJ
+  [ntt_merge_lg20_b4] 10.5 s energy NA mJ
+  [ntt_merge_lg20_b16] 10.4 s energy NA mJ
+  [ntt_merge_lg20_b64] 10.5 s energy NA mJ
+  [ntt_merge_lg22_b4] 10.8 s energy NA mJ
+  [ntt_merge_lg22_b16] 10.9 s energy NA mJ
+  [ntt_merge_lg22_b64] 11.1 s energy NA mJ
+  [ntt_merge_lg24_b4] 13.5 s energy NA mJ
+  [ntt_merge_lg24_b16] 13.6 s energy NA mJ
+  [ntt_merge_lg24_b64] 13.9 s energy NA mJ
+  [ntt_f4g_sm_lg20_b4] 10.4 s energy NA mJ
+  [ntt_f4g_sm_lg20_b16] 10.3 s energy NA mJ
+  [ntt_f4g_sm_lg20_b64] 10.3 s energy NA mJ
+  [ntt_f4g_sm_lg22_b4] 10.4 s energy NA mJ
+  [ntt_f4g_sm_lg22_b16] 10.4 s energy NA mJ
+  [ntt_f4g_sm_lg22_b64] 10.6 s energy NA mJ
+  [ntt_f4g_sm_lg24_b4] 10.6 s energy NA mJ
+  [ntt_f4g_sm_lg24_b16] 10.7 s energy NA mJ
+  [ntt_f4g_sm_lg24_b64] 11.4 s energy NA mJ
+[done] /home/tkgong/pcg-square/GPU_baseline/results_l40s/power_gpudpf
+exit=0
