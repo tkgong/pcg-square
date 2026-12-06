@@ -1,0 +1,29 @@
+#!/usr/bin/env python3
+"""Area and power overhead of the SPU array on four platforms (one SPU per bank, SPU clock 1 GHz), and the public AiM figures beside it.
+Per SPU: area 0.251120 mm^2 (per-unit area table: Compute 24.993 + LSU 34.877 + Registers 188.009 + other 3.241 e-3 mm^2);
+power 34.391 mW at 2.25 GHz scaled linearly with the clock to 1 GHz.
+Die areas and SPUs per die (the paper's accounting: the SPUs of the banks on one die against that die's area):
+  L40S      GDDR6, 16 banks per channel = per die, 36.32 mm^2                                        (the paper's reference)
+  PRO 6000  GDDR7 24 Gb package = 2 dies (DDP), 32 packages -> 64 dies = 64 channels, 16 banks each; 38.85 mm^2/die (Samsung, 1b,
+            ISSCC 2025 paper 30.3, Fig. 30.3.7) or 29.10 mm^2 (SK hynix, 1c, "24Gb DDP", ISSCC 2026 paper 15.9, Fig. 15.9.7).
+            Samsung's table says "24Gb/PKG" and "38.85 mm2/die" without the die count: two dies is an INFERENCE (24 Gb on 38.85 mm^2
+            would be 0.62 Gb/mm^2); which vendor's chips are on the card is not known
+  A100      HBM2E 16 GB stack = 8 dies of 16 Gb, 256 banks -> 32 per die; 10 x 11 mm = 110 mm^2 (ISSCC 2020 report on the 16 GB
+            HBM2E parts; the report does not say die or package: taken as the die-sized stack footprint)
+  B200      HBM3E, 64 banks per die, 121 mm^2                                                         (the paper's reference, AttAcc accounting)
+TDP: L40S 350 W, B200 1000 W (the paper's); RTX PRO 6000 600 W, A100 400 W (NVIDIA specifications, not re-verified here).
+AiM (SK hynix GDDR6-AiM, public): 1y nm, 8 Gb = 4 Gb DDP, 16 PU per die (one per bank), 1 GHz, MAC on 16 BF16 per 32-byte column,
+512 GFLOPS per die, 2 KB global buffer, MAC_REG / AF_REG latches (ASPLOS'23 tutorial, Hot Chips 2024 slides); about 20 % of the die
+(Hot Chips 2024, as reported) and 0.19 mm^2 per PU (PIM-GPT, citing SK hynix) -- both SECONDARY sources.
+Usage: area_power_4gpu.py [OUT_DIR]   -> OUT_DIR/area_power_4gpu.txt"""
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "..", "docs", "figures")
+A, P = 0.251120, 34.391 * 1.0 / 2.25
+ROWS = [("L40S", 384, 16, [(36.32, "GDDR6 die")], 350), ("RTX PRO 6000", 1024, 16, [(38.85, "GDDR7 die, Samsung 1b"), (29.10, "GDDR7 die, SK hynix 1c")], 600),
+        ("A100", 1280, 32, [(110.0, "HBM2E die")], 400), ("B200", 4096, 64, [(121.0, "HBM3 die")], 1000)]
+L = [__doc__.split("Usage")[0].strip(), "", f"per SPU: {A:.6f} mm2, {P:.3f} mW at 1 GHz", ""]
+for name, n, per, dies, tdp in ROWS:
+    L.append(f"{name:13s} {n:5d} SPUs: {n * A:8.2f} mm2, {n * P / 1e3:6.2f} W = {100 * n * P / 1e3 / tdp:.2f}% of {tdp} W | {per} SPUs per die = {per * A:.2f} mm2: "
+             + "; ".join(f"{100 * per * A / d:.2f}% of {d:g} mm2 ({lab})" for d, lab in dies))
+L += ["", f"AiM PU 0.19 mm2 (1y nm, secondary source): the SPU is {A / 0.19:.2f}x; its registers alone (0.188009 mm2) are {0.188009 / 0.19:.2f}x; AiM about 20% of its die for 16 PUs"]
+open(os.path.join(OUT, "area_power_4gpu.txt"), "w").write("\n".join(L) + "\n"); print("\n".join(L[-7:]))
