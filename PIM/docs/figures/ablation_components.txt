@@ -1,0 +1,46 @@
+Component ablation of PCG^2 on four platforms (L40S, RTX PRO 6000, A100, B200), CURRENT configuration (one SPU per bank
+at 1 GHz, no DRU, olepb pipeline on the SMs), geomean over the cells measured on each GPU.  Cumulative rows:
+  GPU baseline          max(T_dpf + T_ntt, T_net)                   measured GPU DPF + fastest measured SM-only NTT, network overlapped
+  + SPU                 T_spu0 + T_ntt + T_net                      the DPF on a BASIC SPU (node-major seeds, no load-compute pipeline); lanes one after another
+  + co-schedule         max(T_spu0 s, T_ntt s', T_net)              SPU lane, NTT lane and network rounds side by side (co-run slowdowns s, s' co-simulated)
+  + SPU data layout     max(T_spu1 s, T_ntt s', T_net)              word-major (SIMD-aligned) seeds
+  + load-compute pipe   max(T_spu  s, T_ntt s', T_net) = full PCG^2  the LSU overlaps load, compute and store
+SPU variants (simulated windows, 16 subtrees of 2^12 leaves per SPU):
+  node-major   gen_dpf_tree_trace.py --node-major: same SPU, no shuffle unit; a 256-bit register (one word of 8 seeds) is gathered
+               from / scattered to the 32-bit slots of 4 columns -> 4 x the seed-column reads and writes of an op, compute unchanged   [MODEL]
+  no pipeline  controller fpu_gate_issue = true, ggm_compute_overlap = false: an op's compute starts when its last load has arrived and
+               the unit takes the next op's last load only when that compute is done.  The op's stores are not ordered after its
+               compute by the simulator, so the cost of the missing pipeline is a LOWER bound                                         [MODEL]
+Each variant's lanes and co-run slowdowns: its own pipelined co-simulation (abl_nopipe_nm, abl_nopipe, win32_stall*); while a
+variant's co-simulation has not finished, its SPU lane = the full design's x (its window alone / the full design's window alone) with
+the full design's slowdowns (printed as "window only").
+T_net = (tree levels + 2) x alpha.
+
+L40S: SPU window abl_nopipe_nm: 7,055,117 CK = x1.198 of the full design's 5,888,582
+L40S: SPU window abl_nopipe: 6,550,441 CK = x1.112 of the full design's 5,888,582
+L40S: co-run slowdowns, geomean (SPU lane / NTT lane): basic x1.0041 / x4.244 | + layout x1.0033 / x1.535 | full x1.0013 / x1.322
+L40S alpha = 500 us (22 cells): GPU baseline 544.8 ms 1.00x | + SPU 312.6 ms 1.74x inc 1.743 | + co-schedule 295.2 ms 1.85x inc 1.059 | + SPU data layout 273.8 ms 1.99x inc 1.078 | + SPU load-compute pipeline (full PCG^2) 245.7 ms 2.22x inc 1.115
+L40S 40 Gbps (22 cells): GPU baseline 544.8 ms 1.00x | + SPU 300.3 ms 1.81x inc 1.814 | + co-schedule 295.2 ms 1.85x inc 1.017 | + SPU data layout 273.8 ms 1.99x inc 1.078 | + SPU load-compute pipeline (full PCG^2) 245.7 ms 2.22x inc 1.115
+L40S 400 Mbps (22 cells): GPU baseline 597.3 ms 1.00x | + SPU 455.4 ms 1.31x inc 1.312 | + co-schedule 358.2 ms 1.67x inc 1.271 | + SPU data layout 338.0 ms 1.77x inc 1.060 | + SPU load-compute pipeline (full PCG^2) 310.7 ms 1.92x inc 1.088
+
+RTX PRO 6000: SPU window abl_nopipe_nm: 5,647,184 CK = x1.228 of the full design's 4,599,675
+RTX PRO 6000: SPU window abl_nopipe: 5,132,646 CK = x1.116 of the full design's 4,599,675
+RTX PRO 6000: co-run slowdowns, geomean (SPU lane / NTT lane): basic x1.0049 / x4.071 | + layout x1.0042 / x1.368 | full x1.0021 / x1.200
+RTX PRO 6000 alpha = 500 us (24 cells): GPU baseline 283.9 ms 1.00x | + SPU 143.4 ms 1.98x inc 1.980 | + co-schedule 126.9 ms 2.24x inc 1.130 | + SPU data layout 115.3 ms 2.46x inc 1.101 | + SPU load-compute pipeline (full PCG^2) 103.1 ms 2.75x inc 1.118
+RTX PRO 6000 40 Gbps (24 cells): GPU baseline 283.9 ms 1.00x | + SPU 131.1 ms 2.17x inc 2.167 | + co-schedule 126.9 ms 2.24x inc 1.033 | + SPU data layout 115.3 ms 2.46x inc 1.101 | + SPU load-compute pipeline (full PCG^2) 103.1 ms 2.75x inc 1.118
+RTX PRO 6000 400 Mbps (24 cells): GPU baseline 358.8 ms 1.00x | + SPU 273.7 ms 1.31x inc 1.311 | + co-schedule 200.9 ms 1.79x inc 1.362 | + SPU data layout 190.6 ms 1.88x inc 1.054 | + SPU load-compute pipeline (full PCG^2) 179.4 ms 2.00x inc 1.063
+
+A100: SPU window abl_nopipe_nm: 5,467,524 CK = x1.281 of the full design's 4,267,961
+A100: SPU window abl_nopipe: 4,859,410 CK = x1.139 of the full design's 4,267,961
+A100: co-run slowdowns, geomean (SPU lane / NTT lane): basic x1.0084 / x2.392 | + layout x1.0051 / x1.001 | full x1.0025 / x1.018
+A100 alpha = 500 us (22 cells): GPU baseline 433.9 ms 1.00x | + SPU 115.7 ms 3.75x inc 3.751 | + co-schedule 97.1 ms 4.47x inc 1.191 | + SPU data layout 86.0 ms 5.04x inc 1.129 | + SPU load-compute pipeline (full PCG^2) 75.4 ms 5.76x inc 1.142
+A100 40 Gbps (22 cells): GPU baseline 433.9 ms 1.00x | + SPU 103.7 ms 4.18x inc 4.183 | + co-schedule 97.1 ms 4.47x inc 1.068 | + SPU data layout 86.0 ms 5.04x inc 1.129 | + SPU load-compute pipeline (full PCG^2) 75.4 ms 5.76x inc 1.142
+A100 400 Mbps (22 cells): GPU baseline 503.2 ms 1.00x | + SPU 229.8 ms 2.19x inc 2.190 | + co-schedule 167.4 ms 3.01x inc 1.373 | + SPU data layout 156.6 ms 3.21x inc 1.069 | + SPU load-compute pipeline (full PCG^2) 145.6 ms 3.46x inc 1.076
+
+B200: SPU window abl_nopipe_nm: 6,647,030 CK = x1.254 of the full design's 5,301,299
+B200: SPU window abl_nopipe: 6,008,390 CK = x1.133 of the full design's 5,301,299
+B200: co-run slowdowns, geomean (SPU lane / NTT lane): basic x1.0051 / x1.258 | + layout x1.0033 / x1.000 | full x1.0004 / x1.005
+B200 alpha = 500 us (25 cells): GPU baseline 247.3 ms 1.00x | + SPU 52.1 ms 4.75x inc 4.751 | + co-schedule 36.8 ms 6.73x inc 1.416 | + SPU data layout 33.6 ms 7.36x inc 1.095 | + SPU load-compute pipeline (full PCG^2) 30.0 ms 8.23x inc 1.118
+B200 40 Gbps (25 cells): GPU baseline 247.3 ms 1.00x | + SPU 40.4 ms 6.13x inc 6.126 | + co-schedule 35.3 ms 7.01x inc 1.145 | + SPU data layout 31.8 ms 7.77x inc 1.108 | + SPU load-compute pipeline (full PCG^2) 28.0 ms 8.83x inc 1.137
+B200 400 Mbps (25 cells): GPU baseline 337.9 ms 1.00x | + SPU 163.8 ms 2.06x inc 2.063 | + co-schedule 119.0 ms 2.84x inc 1.376 | + SPU data layout 116.1 ms 2.91x inc 1.025 | + SPU load-compute pipeline (full PCG^2) 112.5 ms 3.00x inc 1.032
+

@@ -1,0 +1,29 @@
+\begin{table*}[t]
+\centering
+\caption{Component ablation at $\alpha=500\,\mu$s. We report the numbers as the geometric mean over the benchmark suite.}
+\label{tab:component_ablation}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l rr rr rr rr rrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{L40S (GDDR6)} & \multicolumn{2}{c}{RTX PRO 6000 (GDDR7)} & \multicolumn{2}{c}{A100 (HBM2e)} & \multicolumn{2}{c}{B200 (HBM3e)} & \multicolumn{4}{c}{incremental gain} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-13}
+configuration & ms & vs.\ base & ms & vs.\ base & ms & vs.\ base & ms & vs.\ base & L40S & PRO 6000 & A100 & B200 \\
+\midrule
+GPU baseline
+    & 544.8 & $1.00\times$ & 283.9 & $1.00\times$ & 433.9 & $1.00\times$ & 247.3 & $1.00\times$
+    & --- & --- & --- & --- \\
+$+$ SPU
+    & 312.6 & $1.74\times$ & 143.4 & $1.98\times$ & 115.7 & $3.75\times$ & 52.1 & $4.75\times$
+    & $1.743\times$ & $1.980\times$ & $3.751\times$ & $4.751\times$ \\
+$+$ co-schedule
+    & 295.2 & $1.85\times$ & 126.9 & $2.24\times$ & 97.1 & $4.47\times$ & 36.8 & $6.73\times$
+    & $1.059\times$ & $1.130\times$ & $1.191\times$ & $1.416\times$ \\
+$+$ SPU data layout
+    & 273.8 & $1.99\times$ & 115.3 & $2.46\times$ & 86.0 & $5.04\times$ & 33.6 & $7.36\times$
+    & $1.078\times$ & $1.101\times$ & $1.129\times$ & $1.095\times$ \\
+$+$ SPU load-compute pipeline (full \sys)
+    & 245.7 & $2.22\times$ & 103.1 & $2.75\times$ & 75.4 & $5.76\times$ & 30.0 & $8.23\times$
+    & $1.115\times$ & $1.118\times$ & $1.142\times$ & $1.118\times$ \\
+\bottomrule
+\end{tabular}}
+\end{table*}
