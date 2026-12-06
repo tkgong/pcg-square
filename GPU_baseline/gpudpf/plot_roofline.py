@@ -31,7 +31,7 @@ else:
     pts = [r for r in csv.DictReader(open(os.path.join(D, f"gpudpf_roofline_{tag}.csv"))) if r["kind"] == "const_leaves" and r["status"] == "OK"]
 BW = max(float(r["value"]) for r in roofs if r["kind"] == "memory")
 PK = {r["name"]: float(r["value"]) for r in roofs if r["kind"] == "compute"}
-PH, PC = PK["chacha8"], PK["chacha8_convert"]; gpu = roofs[0]["gpu"].replace("NVIDIA ", "").replace("-SXM4-", " ")
+PH, PC = PK["chacha8"], PK["chacha8_convert"]; gpu = roofs[0]["gpu"].replace("NVIDIA ", "").replace("-SXM4-", " ").replace(" Blackwell Server Edition", "")
 
 INK, INK2, GRID, SURF = "#0b0b0b", "#52514e", "#e4e3df", "#fcfcfb"
 # stage -> (colour, marker); fixed order, the palette's first three slots (distinct for every pair), shape as second cue

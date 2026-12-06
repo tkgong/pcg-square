@@ -13,7 +13,11 @@ Bytes and floors are per real channel (device bytes / channels) times `scale`.
 """
 import csv, os
 HERE = os.path.dirname(os.path.abspath(__file__))
-DEV = {"l40s": dict(ch=24, tck=0.444), "b200": dict(ch=256, tck=0.500), "a100": dict(ch=80, tck=0.625)}   # a100: HBM2e, 80 pseudo-channels
+DEV = {"l40s": dict(ch=24, tck=0.444), "b200": dict(ch=256, tck=0.500), "a100": dict(ch=80, tck=0.625),   # a100: HBM2e, 80 pseudo-channels
+       "pro6000": dict(ch=64, tck=0.571)}                                                                   # RTX PRO 6000: GDDR7, 64 channels (GDDR7_RTX6KBW)
+# extra simulator parameters of a memory organisation: the GDDR7 preset has no refresh timing; the GDDR6 datasheet values in ns
+# at tCK = 0.571 ns (as for the SPU-alone window of gpu_estimate.py, pro6000_est/)
+SIMX = {"pro6000": ["-p", "MemorySystem.DRAM.timing.nRFC=281", "-p", "MemorySystem.DRAM.timing.nREFISB=208"]}
 # Channel-count sweep (Q7): B200's HBM3e channels/timing/kernels with a hypothetical channel count;
 # bytes per channel scale with 256/ch, kernel compute floors stay (same SMs), SPUs = 8 per channel.
 for _ch in (8, 16, 32, 48, 96, 128, 192, 512):

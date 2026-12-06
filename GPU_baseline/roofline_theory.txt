@@ -6,9 +6,11 @@ L40S: memory roof 864 GB/s (24 GDDR6 channels x 36 GB/s); compute roof 142 x 64 
     Output layer    x = 0.0588 - 0.0623: under the memory roof (left of the ridge); measured 29.7 - 41.1 G blocks/s = 58 - 76 % of that roof; 24 - 30 % of the DPF's kernel time
     Whole DPF       x = 0.0231 - 0.0234: under the memory roof (left of the ridge); measured 13.5 - 14.5 G blocks/s = 68 - 72 % of that roof
 
-RTX PRO 6000: memory roof 1792 GB/s (512-bit GDDR7 at 28 Gbps); compute roof 188 x 128 x 2.617 GHz / 256 = 246.0 G blocks/s; ridge 0.1373 blocks/B = 7 B per block
-    188 SMs, 2617 MHz boost clock (third-party databases, not read on a card); 128 INT32 cores per SM (NVIDIA's RTX Blackwell paper: INT32 unified with FP32)
-    no measurement on this GPU
+RTX PRO 6000: memory roof 1792 GB/s (512-bit GDDR7 at 28 Gbps); compute roof 188 x 128 x 2.43 GHz / 256 = 228.4 G blocks/s; ridge 0.1275 blocks/B = 8 B per block
+    188 SMs and 2430 MHz read on the card (Server Edition); 128 INT32 cores per SM (NVIDIA's RTX Blackwell paper: INT32 unified with FP32)
+    Tree expansion  x = 0.0104 - 0.0104: under the memory roof (left of the ridge); measured 15.0 - 15.1 G blocks/s = 80 - 81 % of that roof; 67 - 72 % of the DPF's kernel time
+    Output layer    x = 0.0588 - 0.0623: under the memory roof (left of the ridge); measured 61.4 - 77.6 G blocks/s = 58 - 70 % of that roof; 28 - 33 % of the DPF's kernel time
+    Whole DPF       x = 0.0231 - 0.0234: under the memory roof (left of the ridge); measured 30.3 - 32.5 G blocks/s = 73 - 77 % of that roof
 
 A100: memory roof 2048 GB/s (80 HBM2e pseudo-channels x 25.6 GB/s); compute roof 108 x 64 x 1.41 GHz / 256 = 38.1 G blocks/s; ridge 0.0186 blocks/B = 54 B per block
     108 SMs and 1410 MHz read on the card; 64 cores per SM (6912 CUDA cores / 108)

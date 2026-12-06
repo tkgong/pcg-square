@@ -11,15 +11,18 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
+import matplotlib.patheffects as pe
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "GPU_baseline", "gpudpf"))
 from roofline_txt import THEORY, points
 
 COL = {"l40s": "#1a56db", "b200": "#c2410c", "a100": "#15803d", "pro6000": "#7e22ce"}   # L40S, B200: the submitted figure's
-# where each share label sits beside its point: family -> tag -> (dx, dy in points, ha, va); chosen clear of the rooflines
-TXT = {"expand": {"l40s": (9, 0, "left", "center"), "a100": (8, 3, "left", "bottom"), "b200": (-9, 0, "right", "center")},
-       "conv": {"l40s": (0, -11, "center", "top"), "a100": (10, 0, "left", "center"), "b200": (10, 0, "left", "center")}}
+# where each share label sits beside its point: family -> tag -> (dx, dy in points, ha, va); a white outline keeps a label
+# readable where a roofline passes behind it
+TXT = {"expand": {"l40s": (9, 0, "left", "center"), "a100": (8, 3, "left", "bottom"), "b200": (-9, 0, "right", "center"), "pro6000": (-9, 0, "right", "center")},
+       "conv": {"l40s": (0, -11, "center", "top"), "a100": (10, 0, "left", "center"), "b200": (10, 0, "left", "center"), "pro6000": (-10, 0, "right", "center")}}
+TOP = {"pro6000"}   # Leaf Convert label at the cluster's top point (the lower points sit on another GPU's)
 
 
 def shade(base, f):
@@ -38,9 +41,10 @@ for tag, name, bw, _, sms, lanes, clk, _ in THEORY:
         ax.plot(xc, 2 * lv / (s + sc) / 1e6, "s", ms=9, color=shade(c, f), mec="k", mew=0.6, zorder=5)
     if P:   # share of the DPF's kernel time at the deepest tree, as in the submitted figure
         lv, nd, ge, h, ch, s, sc = P[-1]; t = h + ch + s + sc
-        for fam, lab, x, y, sh in (("expand", "Tree Expand", nd / (nd * 96), nd / (h + ch) / 1e6, (h + ch) / t), ("conv", "Leaf Convert", 2 * lv / (lv * 32 + ge * 16), 2 * lv / (s + sc) / 1e6, (s + sc) / t)):
+        cx, cy = max(((2 * q[0] / (q[0] * 32 + q[2] * 16), 2 * q[0] / (q[5] + q[6]) / 1e6) for q in P), key=lambda z: z[1]) if tag in TOP else (2 * lv / (lv * 32 + ge * 16), 2 * lv / (s + sc) / 1e6)
+        for fam, lab, x, y, sh in (("expand", "Tree Expand", nd / (nd * 96), nd / (h + ch) / 1e6, (h + ch) / t), ("conv", "Leaf Convert", cx, cy, (s + sc) / t)):
             dx, dy, ha, va = TXT[fam][tag]
-            ax.annotate(f"{100 * sh:.0f}%", xy=(x, y), xytext=(dx, dy), textcoords="offset points", ha=ha, va=va, fontsize=9, color=c, weight="bold")
+            ax.annotate(f"{100 * sh:.0f}%", xy=(x, y), xytext=(dx, dy), textcoords="offset points", ha=ha, va=va, fontsize=9, color=c, weight="bold", zorder=7, path_effects=[pe.withStroke(linewidth=3, foreground="white")])
         print(f"{name}: Tree Expand {100 * (h + ch) / t:.0f}% of DPF, Leaf Convert {100 * (s + sc) / t:.0f}% (depth 24); roof {bw:.0f} GB/s, {pk:.1f} G/s, ridge {r:.4f}")
     else: print(f"{name}: no measurement; roof {bw:.0f} GB/s, {pk:.1f} G/s, ridge {r:.4f}")
 ax.plot([], [], "o", color="#9a9a9a", mec="k", label="light→dark: tree depth 16→24")

@@ -4,16 +4,17 @@ x = ChaCha8 blocks per byte of the stage, y = G blocks/s (kernel-only).  One roo
 measured bandwidth x blocks per byte, compute = measured ChaCha8 block rate without memory traffic.  One marker shape
 per stage; a GPU with run_roofline.sh's csvs shows one block of t^2 DPFs at 2^28 leaves for every tree depth 16 .. 24,
 a GPU with the rounds sweep's report only (gpudpf_rounds_TAG.txt) shows that sweep's one block (8 rounds).
-Usage: plot_roofline_all.py [TAG ...]   (default l40s a100 b200)   -> ../roofline_all.{png,pdf}"""
+Usage: plot_roofline_all.py [TAG ...]   (default l40s pro6000 a100 b200)   -> ../roofline_all.{png,pdf}"""
 import csv, math, os, re, sys
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); TAGS = sys.argv[1:] or ["l40s", "a100", "b200"]
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); TAGS = sys.argv[1:] or ["l40s", "pro6000", "a100", "b200"]
 INK, INK2, GRID, SURF = "#0b0b0b", "#52514e", "#e4e3df", "#fcfcfb"
-COL = ["#2a78d6", "#eb6834", "#1baf7a", "#8a5cd0"]                      # GPU, fixed order
+COLT = {"l40s": "#2a78d6", "a100": "#eb6834", "b200": "#1baf7a", "pro6000": "#8a5cd0"}   # colour follows the GPU, not its position
+COL = [COLT.get(t, "#52514e") for t in TAGS]
 ST = [("Tree expansion", "^"), ("Output layer", "s"), ("Whole DPF", "o")]   # stage -> marker
 
 
@@ -38,10 +39,10 @@ def stage_xy(p):
     return [(nd / be, nd / (h + c) / 1e6), (2 * lv / bc, 2 * lv / (s + sc) / 1e6), ((nd + 2 * lv) / (be + bc), (nd + 2 * lv) / (h + c + s + sc) / 1e6)]
 
 
-G = [load(t) for t in TAGS]; short = lambda n: n.replace("NVIDIA ", "").replace("-SXM4-80GB", "")
+G = [load(t) for t in TAGS]; short = lambda n: n.replace("NVIDIA ", "").replace("-SXM4-80GB", "").replace(" Blackwell Server Edition", "")
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "axes.edgecolor": GRID, "axes.labelcolor": INK2, "xtick.color": INK2, "ytick.color": INK2, "text.color": INK})
-fig, ax = plt.subplots(figsize=(7.4, 5.0), facecolor=SURF); ax.set_facecolor(SURF)
-X0, X1 = 3e-3, 1.0; mem_lab, rows = [], []
+fig, ax = plt.subplots(figsize=(7.4, 5.6), facecolor=SURF); ax.set_facecolor(SURF)
+X0, X1 = 3e-3, 1.0; rows = []
 for gi, (name, bw, ph, pc, P, one) in enumerate(G):
     col = COL[gi]; ridge = ph / bw
     ax.plot([X0, ridge, X1], [bw * X0, ph, ph], color=col, lw=2, solid_capstyle="round", solid_joinstyle="round", zorder=3)
@@ -50,12 +51,6 @@ for gi, (name, bw, ph, pc, P, one) in enumerate(G):
         xs = [q[si][0] for q in XY]; ys = [q[si][1] for q in XY]; bound = [min((ph, pc, 3 / (1 / ph + 2 / pc))[si], bw * x) for x in xs]
         ax.scatter(xs, ys, s=58, marker=mk, color=col, edgecolors=SURF, linewidths=1.5, zorder=5)
         rows.append((short(name), sn, min(ys), max(ys), min(100 * y / b for y, b in zip(ys, bound)), max(100 * y / b for y, b in zip(ys, bound))))
-    mem_lab.append((ax.text(3.5e-3, bw * 3.5e-3 * 1.16, f"{short(name)}: {bw:.0f} GB/s", rotation_mode="anchor", fontsize=8, color=INK, ha="left", va="bottom"), bw, ph))
-# compute-roof values at the right end of each flat roof: above the line, or below it when the next roof above is closer than a label's height
-order = sorted(range(len(G)), key=lambda i: -G[i][2])
-for j, i in enumerate(order):
-    ph = G[i][2]; below = j > 0 and G[order[j - 1]][2] / ph < 1.35
-    ax.text(X1 * 0.93, ph / 1.09 if below else ph * 1.07, f"{short(G[i][0])}: {ph:.1f} G blocks/s", fontsize=8, color=INK, ha="right", va="top" if below else "bottom")
 ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(X0, X1); ax.set_ylim(1.5, 200)
 ax.set_xticks([0.01, 0.1, 1]); ax.set_xticklabels(["0.01", "0.1", "1"])
 ax.set_yticks([2, 5, 10, 20, 50, 100, 200]); ax.set_yticklabels(["2", "5", "10", "20", "50", "100", "200"])
@@ -63,17 +58,18 @@ ax.minorticks_off(); ax.grid(True, which="major", color=GRID, lw=0.8); ax.set_ax
 for s in ("top", "right"): ax.spines[s].set_visible(False)
 ax.tick_params(length=0)
 ax.set_xlabel("Operation intensity (ChaCha8 blocks per byte moved)"); ax.set_ylabel("Throughput (G ChaCha8 blocks/s)")
-ax.set_title("Roofline of the GPU baseline's DPF stage on three GPUs" if len(G) == 3 else "Roofline of the GPU baseline's DPF stage", fontsize=10, color=INK, loc="left", pad=22)
+ax.set_title(f"Roofline of the GPU baseline's DPF stage on {len(G)} GPUs, measured roofs", fontsize=10, color=INK, loc="left", pad=22)
 ones = [short(g[0]) for g in G if g[5]]
 ax.text(0, 1.035, "Roofs (lines) and points measured on each GPU; kernel-only time; one block of t² DPFs, 2²⁸ leaves, tree depth 16–24"
         + (f" ({', '.join(ones)}: 20)" if ones else ""), transform=ax.transAxes, fontsize=7.4, color=INK2, ha="left", va="bottom")
-hg = [Line2D([], [], color=COL[i], lw=2.4, label=short(g[0])) for i, g in enumerate(G)]
+hg = [Line2D([], [], color=COL[i], lw=2.4, label=f"{short(g[0])}: {g[1]:.0f} GB/s, {g[2]:.1f} G blocks/s") for i, g in enumerate(G)]
 hs = [Line2D([], [], color="none", marker=mk, ms=6.5, mfc=INK2, mec=SURF, mew=1.2, label=sn) for sn, mk in ST]
-leg = ax.legend(handles=hg + hs, loc="lower right", frameon=False, fontsize=8, ncol=2, handletextpad=0.5, columnspacing=1.4, borderaxespad=0.6)
-for t in leg.get_texts(): t.set_color(INK)
-fig.tight_layout()
-for lab, bw, ph in mem_lab:   # the label follows its memory roof's slope on the page
-    (u0, v0), (u1, v1) = ax.transData.transform([(X0, bw * X0), (ph / bw, ph)]); lab.set_rotation(math.degrees(math.atan2(v1 - v0, u1 - u0)))
+l2 = ax.legend(handles=hs, loc="upper left", frameon=False, fontsize=8, handletextpad=0.3, borderaxespad=0.6)
+fig.tight_layout(rect=(0, 0.1, 1, 1))
+l1 = fig.legend(handles=hg, loc="lower center", ncol=2, frameon=False, fontsize=8, handletextpad=0.6, columnspacing=2.2, title="GPU: measured memory roof, measured compute roof", title_fontsize=7.6)   # the roofs' values: four roofs leave no room on the lines
+l1.get_title().set_color(INK2)
+for lg in (l1, l2):
+    for t in lg.get_texts(): t.set_color(INK)
 out = os.path.join(HERE, "..", "roofline_all")
 for ext in ("png", "pdf"): fig.savefig(f"{out}.{ext}", dpi=220, facecolor=SURF)
 print("wrote", os.path.abspath(out + ".png"))

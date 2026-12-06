@@ -17,15 +17,16 @@ Usage: e2e_window.py --sim BIN --out DIR [--clock nom|1.0|0.5] [--gather --spu-p
 import argparse, concurrent.futures as cf, io, contextlib, json, math, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, "e2e"))
-from ntt_jobs import DEV, base, mul_ms, ntt_table, cheddar_table, ole_table, muls_per_output, OLE, phases, write_jobs, SPU_G_ROW
+from ntt_jobs import SIMX, DEV, base, mul_ms, ntt_table, cheddar_table, ole_table, muls_per_output, OLE, phases, write_jobs, SPU_G_ROW
 with contextlib.redirect_stdout(io.StringIO()):
     from reproduce import L_, CFG, LOGN, alpha_bw, gm
     from fig8 import BETA
 PIM = os.path.dirname(os.path.dirname(HERE))
 GEN = os.path.join(PIM, "tools", "gen_dpf_tree_trace.py")
-YAML = {"l40s": os.path.join(PIM, "sim/test/gddr6_dpf_24ch.yaml"), "b200": os.path.join(PIM, "sim/test/hbm3e_dpf_b200d.yaml"), "a100": os.path.join(PIM, "sim/test/hbm2e_dpf_a100.yaml")}
-FNOM = {"l40s": 2.25, "b200": 2.0, "a100": 1.6}; MACH = {"l40s": "L40S", "b200": "B200", "a100": "A100"}
-NO_LANES = ("a100",)   # GPUs outside e2e/lanes.py (their GPU baseline is read elsewhere, a100_measured.py): PIM side and co-run slowdowns only, baseline figures nan
+YAML = {"l40s": os.path.join(PIM, "sim/test/gddr6_dpf_24ch.yaml"), "b200": os.path.join(PIM, "sim/test/hbm3e_dpf_b200d.yaml"), "a100": os.path.join(PIM, "sim/test/hbm2e_dpf_a100.yaml"),
+        "pro6000": os.path.join(PIM, "sim/test/gddr7_dpf.yaml")}
+FNOM = {"l40s": 2.25, "b200": 2.0, "a100": 1.6, "pro6000": 1.75}; MACH = {"l40s": "L40S", "b200": "B200", "a100": "A100", "pro6000": "PRO6000"}
+NO_LANES = ("a100", "pro6000")   # GPUs outside e2e/lanes.py (their GPU baseline is read elsewhere, gpu_measured.py): PIM side and co-run slowdowns only, baseline figures nan
 NSPU = {o: 8 * d["ch"] for o, d in DEV.items()}          # 8 SPUs per channel (192 on L40S, 2048 on B200)
 KERNEL_MIN_CK = 20000
 GOFF = 1024   # rows between the two copies of g (--batches)
@@ -115,7 +116,7 @@ def main():
     def ctrl_for(org):
         fd = FNOM[base(org)] if a.dru_clock == "nom" else float(a.dru_clock)
         slot = max(2, int(round(2 * FNOM[base(org)] / fd)))
-        return ctrl + ["-p", f"MemorySystem.Controller.dru_bus_slot={slot}"]
+        return ctrl + ["-p", f"MemorySystem.Controller.dru_bus_slot={slot}"] + SIMX.get(base(org), [])
 
     def spu_trace(org, f, tag, copy=0):   # copy 1: g at SPU_G_ROW + GOFF (trace only, not simulated)
         tr = os.path.join(a.out, f"spu_{org}_{a.reduce}_x{a.alu_mult:g}_i{a.win_inst}_n{a.win_depth}{'_' + a.spu_tag if a.spu_tag else ''}{f'_u{a.units_per_ch}' if a.units_per_ch != 8 else ''}{'_sb' if single_bank else ''}{'_r' + a.radix.replace(',', '') + f'a{a.leaf_a}' if a.radix else ''}_{tag}{'_g1' if copy else ''}.trace"); o = tr[:-6] + ".out"

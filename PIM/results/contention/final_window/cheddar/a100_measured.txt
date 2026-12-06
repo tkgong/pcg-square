@@ -1,5 +1,4 @@
-A100-SXM4-80GB: GPU MEASURED (reports of the Explorer jobs, GPU_baseline/results_a100/*.txt); SPUs SIMULATED, one per bank: 1280 SPUs at 1 GHz, SPU alone (a100_est/).
-Not available for the A100 yet: the interference measurement on the GPU (job killed at its time limit; it would check the co-simulation's NTT traffic model), power (job failed).
+A100-SXM4-80GB: GPU MEASURED (the jobs' reports and csvs, GPU_baseline/results_a100/); SPUs SIMULATED, one per bank: 1280 SPUs at 1 GHz, SPU alone (a100_est/).
 
 1. Where the GPU baseline's DPF stage sits (rounds sweep, one block, t = 16, logN = 23, 2^28 leaves, 8 rounds)
    measured roofs: memory 1883 GB/s, ChaCha8 34.76 G blocks/s (with mod p 32.90); ridge 0.0185 blocks/B = 54 B per block (L40S 9, B200 107)
@@ -53,7 +52,7 @@ Not available for the A100 yet: the interference measurement on the GPU (job kil
 
 4. Communication-aware scheduling and tree shape (no co-run slowdown), geomean: baseline ms | PCG^2 ms | speedup
    serial = DPF + NTT + network rounds one after another; co-scheduled = the network rounds overlap the computation (max);
-   best shape: the baseline's best measured shape per network (the job's report, baseline_compare_a100.txt: produced before the per-multiply NTT rows existed)
+   best shape: the baseline's best measured shape per network (the job's report, baseline_compare_a100.txt)
                against the best of the six simulated SPU shapes per cell and network; ratio of the two geomeans over the report's cells
    network                  |      binary A = 1, serial      |   binary A = 1, co-scheduled   |       best shape, co-scheduled      
    alpha = 500 us (paper)   |   448.2 |   94.39 |  4.75x |   433.9 |   75.17 |  5.77x |   266.0 |   12.57 | 21.16x   SPU shapes picked: 16-ary, A = 16 x25
@@ -65,7 +64,7 @@ Not available for the A100 yet: the interference measurement on the GPU (job kil
    binary columns: 22 cells (the baseline program's cells); best-shape column: 25 cells (the report's)
    SPU windows of the wide-leaf and m-ary shapes: the per-op cycle counts are the generator's formula (gen_dpf_tree_trace.py --radix / --leaf-a), not RTL.
 
-5. GGM throughput and footprint ADP against Ironman (aim_ext.py's method; Ironman: one core per pseudo-channel), every SPU and every Ironman core at 1 GHz
+5. GGM throughput against Ironman (aim_ext.py's method; Ironman: one core per pseudo-channel), every SPU and every Ironman core at 1 GHz
    simulated array speed vs the revision's array (2 banks per unit, DRAM clock) on HBM2E_A100: 1 unit/bank at 1 GHz 1.278x, at the DRAM clock 1.954x (clock ratio alone: 1.250x)
    GGM throughput 203 G leaves/s vs Ironman 80 G (80 cores) -> 2.53x  (Ironman's cores at the DRAM clock, 1.6 GHz, as in the revision: 128 G, 1.58x; the revision's array against that: 159 G, 1.24x)
    footprint ADP per stack footprint (one die's area), as the revision's B200 row (64 SPUs and 32 Ironman cores on 121 mm2): an HBM2e stack = 16 pseudo-channels, 256 banks on 8 dies
@@ -83,4 +82,4 @@ Not available for the A100 yet: the interference measurement on the GPU (job kil
    20.0% | x1.012 (1.006 - 1.020) | x1.012 (1.006 - 1.020)   (10 rows)
    co-simulated NTT lane (olepb) beside the SPUs, single window (win30_aimext_a100): x1.030 (max 1.201), 25 cells
    co-simulated NTT lane (olepb) beside the SPUs, pipelined batches, two copies of g (win31_pipe): x1.023 (max 1.234), 25 cells
-   (a value below 1 at the 5% share: the smallest aggressor's effect is inside the run-to-run spread of the control)
+   (a value below 1: the smallest aggressor's effect is inside the run-to-run spread of the control)

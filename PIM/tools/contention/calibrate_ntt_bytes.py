@@ -6,9 +6,10 @@ in L2 (the simulator has no L2); f = 1 where the kernel is compute-bound. Writes
 ntt_dram_fraction.json next to this script."""
 import argparse, concurrent.futures as cf, json, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-from ntt_jobs import DEV, ntt_table, ole_table, OLE, mul_ms, phases, write_jobs
+from ntt_jobs import SIMX, DEV, ntt_table, ole_table, OLE, mul_ms, phases, write_jobs
 PIM = os.path.dirname(os.path.dirname(HERE))
-YAML = {"l40s": os.path.join(PIM, "sim/test/gddr6_dpf_24ch.yaml"), "b200": os.path.join(PIM, "sim/test/hbm3e_dpf_b200d.yaml"), "a100": os.path.join(PIM, "sim/test/hbm2e_dpf_a100.yaml")}
+YAML = {"l40s": os.path.join(PIM, "sim/test/gddr6_dpf_24ch.yaml"), "b200": os.path.join(PIM, "sim/test/hbm3e_dpf_b200d.yaml"), "a100": os.path.join(PIM, "sim/test/hbm2e_dpf_a100.yaml"),
+        "pro6000": os.path.join(PIM, "sim/test/gddr7_dpf.yaml")}
 ap = argparse.ArgumentParser(); ap.add_argument("--sim", required=True); ap.add_argument("--out", required=True)
 ap.add_argument("--devs", default="l40s,b200"); ap.add_argument("--designs", default="merge,f4dru"); ap.add_argument("--jobs", type=int, default=60)
 a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
@@ -24,7 +25,7 @@ def t_sim(dev, design, lg, b, f):
     if not (os.path.exists(out) and "pipe0_finish_max" in open(out).read()):
         with open(out, "w") as fo:
             subprocess.run([a.sim, "-f", YAML[dev], "-t", eoc, "-p", "MemorySystem.DRAM.org.channel=2", "-p", "Frontend.issue_width=2",
-                            "-p", f"MemorySystem.host_jobs={jp}", "-p", "MemorySystem.Controller.wr_max_age=1000"], stdout=fo, stderr=subprocess.STDOUT)
+                            "-p", f"MemorySystem.host_jobs={jp}", "-p", "MemorySystem.Controller.wr_max_age=1000"] + SIMX.get(dev, []), stdout=fo, stderr=subprocess.STDOUT)
     t = float(re.search(r"pipe0_finish_max:\s*([0-9.eE+]+)", open(out).read()).group(1))
     return t * DEV[dev]["tck"] / 1e6 / MULS / sc / target          # sim / silicon
 def fit(key):
