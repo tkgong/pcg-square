@@ -3,8 +3,8 @@
 A100, B200.  Roofs are theoretical (GPU_baseline/gpudpf/roofline_txt.py THEORY: nominal memory bandwidth; SMs x INT32
 cores per SM x SM clock / 256 per ChaCha8 block).  Points: the current GPU baseline (GPU_baseline/gpudpf), kernel-only,
 one block of t^2 DPFs at 2^28 leaves, tree depth 16 .. 24 (light -> dark); Tree Expand = level hash + children,
-Leaf Convert = sums + scatter; no whole-DPF point.  Each family is annotated with its share of the DPF's kernel time at
-the deepest tree (depth 24).  A GPU without a measurement is drawn as its roofline alone.
+Leaf Convert = sums + scatter; no whole-DPF point.  Beside each family's point: its share of the DPF's kernel time at
+the deepest tree (depth 24), no leader lines.  A GPU without a measurement is drawn as its roofline alone.
 Usage: plot_dpf_roofline_4gpu.py   -> PIM/docs/figures/dpf_roofline_4gpu.{pdf,png}"""
 import os, sys
 import matplotlib
@@ -17,9 +17,9 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "GPU_baseline", "gpudpf"))
 from roofline_txt import THEORY, points
 
 COL = {"l40s": "#1a56db", "b200": "#c2410c", "a100": "#15803d", "pro6000": "#7e22ce"}   # L40S, B200: the submitted figure's
-# annotation text positions (data coordinates): family -> tag -> (x, y)
-TXT = {"expand": {"l40s": (2.0e-3, 0.42), "a100": (2.2e-2, 3.0), "b200": (1.25e-3, 150)},
-       "conv": {"l40s": (0.25, 17), "a100": (0.25, 7.0), "b200": (0.30, 420)}}
+# where each share label sits beside its point: family -> tag -> (dx, dy in points, ha, va); chosen clear of the rooflines
+TXT = {"expand": {"l40s": (9, 0, "left", "center"), "a100": (8, 3, "left", "bottom"), "b200": (-9, 0, "right", "center")},
+       "conv": {"l40s": (0, -11, "center", "top"), "a100": (10, 0, "left", "center"), "b200": (10, 0, "left", "center")}}
 
 
 def shade(base, f):
@@ -31,7 +31,6 @@ fig, ax = plt.subplots(figsize=(7.4, 5.2)); xs = (1e-3, 8)
 for tag, name, bw, _, sms, lanes, clk, _ in THEORY:
     pk = sms * lanes * clk / 256; r = pk / bw; c = COL[tag]; P = points(tag)
     ax.plot([xs[0], r], [bw * xs[0], pk], "-", color=c, lw=2.2); ax.plot([r, xs[1]], [pk, pk], "-", color=c, lw=2.2)
-    ax.axvline(r, color=c, ls=":", lw=1.0, alpha=0.7)
     ax.plot([], [], "-", color=c, lw=2.2, label=f"{name} roofline" + ("" if P else " (not measured)"))
     for i, (lv, nd, ge, h, ch, s, sc) in enumerate(P):
         f = i / max(1, len(P) - 1); xe, xc = nd / (nd * 96), 2 * lv / (lv * 32 + ge * 16)
@@ -40,12 +39,13 @@ for tag, name, bw, _, sms, lanes, clk, _ in THEORY:
     if P:   # share of the DPF's kernel time at the deepest tree, as in the submitted figure
         lv, nd, ge, h, ch, s, sc = P[-1]; t = h + ch + s + sc
         for fam, lab, x, y, sh in (("expand", "Tree Expand", nd / (nd * 96), nd / (h + ch) / 1e6, (h + ch) / t), ("conv", "Leaf Convert", 2 * lv / (lv * 32 + ge * 16), 2 * lv / (s + sc) / 1e6, (s + sc) / t)):
-            ax.annotate(f"{lab}\n{name} {100 * sh:.0f}% of DPF", xy=(x, y), xytext=TXT[fam][tag], fontsize=8, color=c, weight="bold",
-                        arrowprops=dict(arrowstyle="->", lw=0.9, color=c))
+            dx, dy, ha, va = TXT[fam][tag]
+            ax.annotate(f"{100 * sh:.0f}%", xy=(x, y), xytext=(dx, dy), textcoords="offset points", ha=ha, va=va, fontsize=9, color=c, weight="bold")
         print(f"{name}: Tree Expand {100 * (h + ch) / t:.0f}% of DPF, Leaf Convert {100 * (s + sc) / t:.0f}% (depth 24); roof {bw:.0f} GB/s, {pk:.1f} G/s, ridge {r:.4f}")
     else: print(f"{name}: no measurement; roof {bw:.0f} GB/s, {pk:.1f} G/s, ridge {r:.4f}")
 ax.plot([], [], "o", color="#9a9a9a", mec="k", label="light→dark: tree depth 16→24")
 for m, lab in (("^", "Tree Expand"), ("s", "Leaf Convert")): ax.plot([], [], m, color="w", mec="k", label=lab)
+ax.plot([], [], " ", label="number beside a point: its share of the DPF time")
 ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(*xs); ax.set_ylim(0.1, 900)
 ax.set_xlabel("Operation Intensity (ChaCha/byte)"); ax.set_ylabel("Performance (Giga ChaCha/s)")
 ax.legend(loc="lower right", fontsize=7.2, framealpha=0.95, ncol=1)
