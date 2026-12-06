@@ -104,11 +104,13 @@ def main():
                          "first write into a copy in batch b + 2 waits until the NTT of batch b has read it (JOB_WAIT). Slowdowns: SPU = "
                          "batches 1 .. B-1 (each beside an NTT) against the same trace alone; NTT = release -> finish against the NTT alone")
     ap.add_argument("--fpu-gate", default="true", help="fpu_gate_issue: true = campaign (serial PU, no load/compute overlap), false = LSU overlap as described in Sec. IV")
+    ap.add_argument("--spu-overlap", default="true", help="ggm_compute_overlap: false (with --fpu-gate true) = no load/compute pipeline: an op's compute starts when its "
+                                                           "last load has arrived and the unit accepts the next op's last load only when that compute is done")
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
     import ntt_jobs; ntt_jobs.F4C_SM_BOUND = a.f4c_sm_bound; ntt_jobs.DRU_MUL = a.dru_mul
     NSPU = {o: a.units_per_ch * d["ch"] for o, d in DEV.items()}
     eoc = os.path.join(a.out, "eoc.trace"); open(eoc, "w").write("AiM EOC\n")
-    ctrl = ["-p", f"MemorySystem.Controller.fpu_gate_issue={a.fpu_gate}", "-p", "MemorySystem.Controller.wr_max_age=1000",
+    ctrl = ["-p", f"MemorySystem.Controller.fpu_gate_issue={a.fpu_gate}", "-p", f"MemorySystem.Controller.ggm_compute_overlap={a.spu_overlap}", "-p", "MemorySystem.Controller.wr_max_age=1000",
             "-p", "MemorySystem.Controller.pim_row_wait=0", "-p", "MemorySystem.Controller.class_priority=0,1,3,2",
             "-p", "MemorySystem.Controller.class_min_run=64", "-p", "MemorySystem.DRAM.org.channel=2", "-p", "Frontend.issue_width=2"]
     if a.units_per_ch != 8: ctrl += ["-p", f"MemorySystem.Controller.banks_per_pim_unit={16 // a.units_per_ch}"]
@@ -154,6 +156,8 @@ def main():
         return tr, jp
 
     orgs = a.orgs.split(","); TR, TS, CLK = {}, {}, {}
+    with cf.ThreadPoolExecutor(2 * len(orgs)) as ex:   # the SPU windows alone, all at once (the loops below then read their outputs)
+        list(ex.map(lambda w: spu_trace(*w), [(o, x, tag) for o in orgs for x, tag in ((FNOM[base(o)] if a.clock == "nom" else float(a.clock), "clk"), (FNOM[base(o)], "nom"))]))
     for org in orgs:
         f = FNOM[base(org)] if a.clock == "nom" else float(a.clock)
         TR[org], TS[org] = spu_trace(org, f, "clk")
@@ -161,11 +165,12 @@ def main():
 
     NOREF = {}   # --batches: the SPU window alone without refresh (nREFI out of reach), to separate the refresh stall from the execution
     if a.batches:
-        for org in orgs:
+        def noref(org):
             o = TR[org][:-6] + "_noref.out"
             if not (os.path.exists(o) and "pim_done_cycles" in open(o).read()):
                 with open(o, "w") as fo: subprocess.run([a.sim, "-f", YAML[base(org)], "-t", TR[org]] + ctrl_for(org) + ["-p", "MemorySystem.DRAM.timing.nREFI=2000000000"], stdout=fo, stderr=subprocess.STDOUT)
-            NOREF[org] = parse(o)["pim_done_cycles"]
+            return parse(o)["pim_done_cycles"]
+        with cf.ThreadPoolExecutor(len(orgs)) as ex: NOREF = dict(zip(orgs, ex.map(noref, orgs)))
 
     def build(org, d, lg, c, t, r, g=None):
         """kernel pipeline for the window; returns (jobs file, n muls, scale). g: sub-batch (n = 2c^2/g jobs)"""

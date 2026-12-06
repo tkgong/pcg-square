@@ -55,6 +55,11 @@ REREAD = False   # set by --reread: model child-R parent re-read -> 2*RD reads, 
 SINGLE_BANK = False
 TREE_SPLIT = 512
 G_ROW_BASE = (1 << 10) + 512   # first row of g (pass 2's accumulation target); --g-row-base moves it (a second copy of g)
+# --node-major: the seeds are stored node by node (a 256-bit column = the 4 words of 2 seeds) instead of word by word
+# (a column = one word of 8 seeds).  Same SPU (no shuffle unit): a 256-bit register (word j of 8 seeds) is gathered from /
+# scattered to the 32-bit slots of 4 columns, one column access per slot group -> NODE_MAJOR = 4 x the seed-column reads
+# and writes of an op; its compute is unchanged.  The converted output (C, g: 64-bit elements) is the same in both layouts.
+NODE_MAJOR = 1
 
 def emit_extend(f, ch, rbank, row_in, col_in, wbank, row_out, col_out, cl, nbanks=1):
     if REREAD:
@@ -63,8 +68,8 @@ def emit_extend(f, ch, rbank, row_in, col_in, wbank, row_out, col_out, cl, nbank
         # still-open row. Emit as GGM_REDUCE (decouples reads=opsize from writes=wrsize):
         # 2*RD_COLS reads (4 seed + 4 re-read) + WR_COLS writes + compute on last read.
         f.write("AiM GGM_REDUCE %d %d %d %d %d %d %d %d %d %d %d\n"
-                % (2 * RD_COLS, ch, rbank, row_in, row_out, cl, col_in, col_out, wbank,
-                   WR_COLS, nbanks))
+                % (2 * RD_COLS * NODE_MAJOR, ch, rbank, row_in, row_out, cl, col_in, col_out, wbank,
+                   WR_COLS * NODE_MAJOR, nbanks))
     else:
         f.write("AiM GGM_EXTEND %d %d %d %d %d %d %d %d %d %d\n"
                 % (RD_COLS, ch, rbank, row_in, row_out, cl, col_in, col_out, wbank, nbanks))
@@ -585,7 +590,7 @@ def gen_instances(f, n, instances, channels, cl, modmul_cl, reduce_mode,
                 # read-coalescing artifact (validated: 4112 ABRD collapsed to
                 # 253). Emit DISTINCT cols (stride = reads/op) -- identical
                 # command count, byte count and pacing, no aliasing.
-                rd_stride = (2 * RD_COLS) if REREAD else RD_COLS
+                rd_stride = ((2 * RD_COLS) if REREAD else RD_COLS) * NODE_MAJOR
                 chans = sorted({ch for ch, _ in active})
                 # bank field, first row of the level's read region and of its write region, banks per all-bank command
                 rb = 0 if SINGLE_BANK else lvl % 2
@@ -594,7 +599,7 @@ def gen_instances(f, n, instances, channels, cl, modmul_cl, reduce_mode,
                 wr_row0 = ((lvl + 1) % 2) * TREE_SPLIT if SINGLE_BANK else 0
                 nb = P if SINGLE_BANK else 2 * P
                 if SINGLE_BANK:
-                    wr_cols = 0 if (reduce_mode == "chacha" and lvl == nlev - 1) else per * (RD_COLS * m_lv if radix else WR_COLS)
+                    wr_cols = 0 if (reduce_mode == "chacha" and lvl == nlev - 1) else per * (RD_COLS * m_lv if radix else WR_COLS * NODE_MAJOR)
                     if max(per * rd_stride, wr_cols) > TREE_SPLIT * COLS_PER_ROW:
                         sys.exit("--single-bank: level %d does not fit a %d-row region" % (lvl, TREE_SPLIT))
                 # chacha (new Beaver algo): the LAST level fuses expand + per-child
@@ -641,7 +646,7 @@ def gen_instances(f, n, instances, channels, cl, modmul_cl, reduce_mode,
                                                            cl=(-2 if sm_timing == "full" else 0)))
                         c_lines[ch] = acc
                 for k in range(per):
-                    off_in, off_out = k * rd_stride, k * WR_COLS
+                    off_in, off_out = k * rd_stride, k * WR_COLS * (1 if fuse else NODE_MAJOR)   # the converted output (C) keeps its stride
                     for ch in chans:
                         if radix and fuse:
                             # 8 parents -> 8 m leaf seeds -> 8 m A elements (8 B each): 2 m A columns into the C region
@@ -916,6 +921,9 @@ def main():
     ap.add_argument("--single-bank", action="store_true",
                     help="one processing unit per bank (-P = banks per channel): parents and children in two row regions of the "
                          "unit's own bank (a row change between an op's reads and its writes); all-bank chacha path only")
+    ap.add_argument("--node-major", action="store_true",
+                    help="layout ablation: seeds stored node by node; every register is gathered from / scattered to 4 columns "
+                         "(4x the seed-column reads and writes of an op, same compute); needs --single-bank --reread, binary tree")
     ap.add_argument("--pass2-rmw", action="store_true", help="pass 2 reads the g columns it accumulates into before writing them (read-modify-write)")
     ap.add_argument("--pass2-placement", choices=["block", "trickle"],
                     default="block",
@@ -949,8 +957,11 @@ def main():
     ap.add_argument("-o", "--out", required=True)
     a = ap.parse_args()
 
-    global RD_COLS, WR_COLS, REREAD, ADD64M_CL, SINGLE_BANK, G_ROW_BASE
+    global RD_COLS, WR_COLS, REREAD, ADD64M_CL, SINGLE_BANK, G_ROW_BASE, NODE_MAJOR
     SINGLE_BANK = a.single_bank
+    if a.node_major:
+        if not (a.single_bank and a.reread and not a.radix): sys.exit("--node-major requires --single-bank --reread and a binary tree")
+        NODE_MAJOR = 4
     G_ROW_BASE = a.g_row_base
     if SINGLE_BANK and not (a.mode == "instances" and a.broadcast and a.reduce == "chacha" and a.sm_stream == "off"
                             and a.xpose_stream == "off" and a.block == 0):
