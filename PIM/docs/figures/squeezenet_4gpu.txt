@@ -1,0 +1,62 @@
+Projected end-to-end SqueezeNet speedup (rebuttal CQ4) on four platforms (L40S, RTX PRO 6000, A100, B200), CURRENT
+configuration (one SPU per bank at 1 GHz, no DRU, olepb pipeline on the SMs).  Method of the CQ4 estimate (Table I based):
+  PCG-OLE computation   Table I: 1820 s on the CPU for 84.2 M OLEs.  GPU PCG / PCG^2: the (c,t) = (4,16), N = 2^23 cell scaled
+                        to 84.2 M OLEs (x 84.2e6 / 2^23).  GPU PCG = measured GPU DPF + fastest measured SM-only NTT;
+                        PCG^2 = max(SPU lane x co-run slowdown, NTT lane x co-run slowdown) of the pipelined co-simulation.
+  Other + Online comp.  ASSUMED to move to the GPU with the same GPU/CPU ratio as the PCG-OLE computation, k = 1820 / T_GPU-PCG,
+                        identically for GPU PCG and PCG^2; on the CPU for conventional OLE and CPU PCG.
+  communication         never accelerated, scaled by the link (Table I times are at 200 Mbps).  Conventional = Table I OLE comm
+                        (the whole run's traffic); PCG keeps the non-triple share (1 - 15.15/19.05, Hemi breakdown, used for all
+                        four protocols) and adds its own 0.8 GB (32 s at 200 Mbps).  All terms summed serially.
+  conv    = OLE comp + OLE comm + Other + Online
+  CPU PCG = 1820 + PCG comm + rest comm + Other + Online
+  GPU PCG = T_GPU + PCG comm + rest comm + (Other + Online) / k        PCG^2 = T_PCG2 + PCG comm + rest comm + (Other + Online) / k
+
+L40S: (4,16) 2^23 run GPU 969.6 ms, PCG^2 446.9 ms -> 84.2 M OLEs GPU 9.732 s, PCG^2 4.486 s, kernel speedup 2.17x (geomean over the 4 cells at 2^23: 2.27x); GPU/CPU ratio k = 187x
+     400 Mbps Semi  | conv   5606.1 s | CPU PCG  3251.3 s | GPU PCG  1035.16 s | PCG^2  1029.91 s | vs GPU  1.01x | vs CPU PCG     3.16x | vs conv    5.44x
+     400 Mbps Hemi  | conv    738.3 s | CPU PCG  2152.1 s | GPU PCG   104.80 s | PCG^2    99.56 s | vs GPU  1.05x | vs CPU PCG    21.62x | vs conv    7.42x
+     400 Mbps Temi  | conv    775.0 s | CPU PCG  2152.1 s | GPU PCG   117.02 s | PCG^2   111.77 s | vs GPU  1.05x | vs CPU PCG    19.25x | vs conv    6.93x
+     400 Mbps Soho  | conv   2249.8 s | CPU PCG  2834.1 s | GPU PCG   218.41 s | PCG^2   213.16 s | vs GPU  1.02x | vs CPU PCG    13.30x | vs conv   10.55x
+   40000 Mbps Semi  | conv    735.3 s | CPU PCG  2238.3 s | GPU PCG    22.15 s | PCG^2    16.90 s | vs GPU  1.31x | vs CPU PCG   132.44x | vs conv   43.51x
+   40000 Mbps Hemi  | conv    362.1 s | CPU PCG  2059.2 s | GPU PCG    11.94 s | PCG^2     6.70 s | vs GPU  1.78x | vs CPU PCG   307.43x | vs conv   54.06x
+   40000 Mbps Temi  | conv    339.4 s | CPU PCG  2047.1 s | GPU PCG    12.00 s | PCG^2     6.76 s | vs GPU  1.78x | vs CPU PCG   303.03x | vs conv   50.24x
+   40000 Mbps Soho  | conv   1339.0 s | CPU PCG  2631.8 s | GPU PCG    16.11 s | PCG^2    10.86 s | vs GPU  1.48x | vs CPU PCG   242.35x | vs conv  123.30x
+   L40S 400 Mbps: vs GPU 1.01-1.05x (geomean 1.03x) | vs CPU PCG 3.16-21.62x | vs conv 5.44-10.55x
+   L40S 40000 Mbps: vs GPU 1.31-1.78x (geomean 1.58x) | vs CPU PCG 132.44-307.43x | vs conv 43.51-123.30x
+
+RTX PRO 6000: (4,16) 2^23 run GPU 444.4 ms, PCG^2 168.5 ms -> 84.2 M OLEs GPU 4.461 s, PCG^2 1.692 s, kernel speedup 2.64x (geomean over the 5 cells at 2^23: 2.72x); GPU/CPU ratio k = 408x
+     400 Mbps Semi  | conv   5606.1 s | CPU PCG  3251.3 s | GPU PCG  1028.70 s | PCG^2  1025.94 s | vs GPU  1.00x | vs CPU PCG     3.17x | vs conv    5.46x
+     400 Mbps Hemi  | conv    738.3 s | CPU PCG  2152.1 s | GPU PCG    98.84 s | PCG^2    96.07 s | vs GPU  1.03x | vs CPU PCG    22.40x | vs conv    7.68x
+     400 Mbps Temi  | conv    775.0 s | CPU PCG  2152.1 s | GPU PCG   111.09 s | PCG^2   108.32 s | vs GPU  1.03x | vs CPU PCG    19.87x | vs conv    7.15x
+     400 Mbps Soho  | conv   2249.8 s | CPU PCG  2834.1 s | GPU PCG   210.79 s | PCG^2   208.02 s | vs GPU  1.01x | vs CPU PCG    13.62x | vs conv   10.82x
+   40000 Mbps Semi  | conv    735.3 s | CPU PCG  2238.3 s | GPU PCG    15.69 s | PCG^2    12.92 s | vs GPU  1.21x | vs CPU PCG   173.19x | vs conv   56.89x
+   40000 Mbps Hemi  | conv    362.1 s | CPU PCG  2059.2 s | GPU PCG     5.98 s | PCG^2     3.21 s | vs GPU  1.86x | vs CPU PCG   640.76x | vs conv  112.67x
+   40000 Mbps Temi  | conv    339.4 s | CPU PCG  2047.1 s | GPU PCG     6.08 s | PCG^2     3.31 s | vs GPU  1.84x | vs CPU PCG   619.12x | vs conv  102.65x
+   40000 Mbps Soho  | conv   1339.0 s | CPU PCG  2631.8 s | GPU PCG     8.49 s | PCG^2     5.72 s | vs GPU  1.48x | vs CPU PCG   460.12x | vs conv  234.09x
+   RTX PRO 6000 400 Mbps: vs GPU 1.00-1.03x (geomean 1.02x) | vs CPU PCG 3.17-22.40x | vs conv 5.46-10.82x
+   RTX PRO 6000 40000 Mbps: vs GPU 1.21-1.86x (geomean 1.58x) | vs CPU PCG 173.19-640.76x | vs conv 56.89-234.09x
+
+A100: (4,16) 2^23 run GPU 706.8 ms, PCG^2 137.1 ms -> 84.2 M OLEs GPU 7.095 s, PCG^2 1.376 s, kernel speedup 5.16x (geomean over the 4 cells at 2^23: 5.68x); GPU/CPU ratio k = 257x
+     400 Mbps Semi  | conv   5606.1 s | CPU PCG  3251.3 s | GPU PCG  1031.93 s | PCG^2  1026.21 s | vs GPU  1.01x | vs CPU PCG     3.17x | vs conv    5.46x
+     400 Mbps Hemi  | conv    738.3 s | CPU PCG  2152.1 s | GPU PCG   101.82 s | PCG^2    96.10 s | vs GPU  1.06x | vs CPU PCG    22.39x | vs conv    7.68x
+     400 Mbps Temi  | conv    775.0 s | CPU PCG  2152.1 s | GPU PCG   114.05 s | PCG^2   108.34 s | vs GPU  1.05x | vs CPU PCG    19.86x | vs conv    7.15x
+     400 Mbps Soho  | conv   2249.8 s | CPU PCG  2834.1 s | GPU PCG   214.60 s | PCG^2   208.88 s | vs GPU  1.03x | vs CPU PCG    13.57x | vs conv   10.77x
+   40000 Mbps Semi  | conv    735.3 s | CPU PCG  2238.3 s | GPU PCG    18.92 s | PCG^2    13.20 s | vs GPU  1.43x | vs CPU PCG   169.58x | vs conv   55.71x
+   40000 Mbps Hemi  | conv    362.1 s | CPU PCG  2059.2 s | GPU PCG     8.96 s | PCG^2     3.24 s | vs GPU  2.76x | vs CPU PCG   635.00x | vs conv  111.66x
+   40000 Mbps Temi  | conv    339.4 s | CPU PCG  2047.1 s | GPU PCG     9.04 s | PCG^2     3.32 s | vs GPU  2.72x | vs CPU PCG   617.00x | vs conv  102.30x
+   40000 Mbps Soho  | conv   1339.0 s | CPU PCG  2631.8 s | GPU PCG    12.30 s | PCG^2     6.58 s | vs GPU  1.87x | vs CPU PCG   400.20x | vs conv  203.61x
+   A100 400 Mbps: vs GPU 1.01-1.06x (geomean 1.04x) | vs CPU PCG 3.17-22.39x | vs conv 5.46-10.77x
+   A100 40000 Mbps: vs GPU 1.43-2.76x (geomean 2.12x) | vs CPU PCG 169.58-635.00x | vs conv 55.71-203.61x
+
+B200: (4,16) 2^23 run GPU 333.9 ms, PCG^2 42.4 ms -> 84.2 M OLEs GPU 3.352 s, PCG^2 0.426 s, kernel speedup 7.87x (geomean over the 5 cells at 2^23: 8.33x); GPU/CPU ratio k = 543x
+     400 Mbps Semi  | conv   5606.1 s | CPU PCG  3251.3 s | GPU PCG  1027.35 s | PCG^2  1024.42 s | vs GPU  1.00x | vs CPU PCG     3.17x | vs conv    5.47x
+     400 Mbps Hemi  | conv    738.3 s | CPU PCG  2152.1 s | GPU PCG    97.59 s | PCG^2    94.66 s | vs GPU  1.03x | vs CPU PCG    22.74x | vs conv    7.80x
+     400 Mbps Temi  | conv    775.0 s | CPU PCG  2152.1 s | GPU PCG   109.85 s | PCG^2   106.92 s | vs GPU  1.03x | vs CPU PCG    20.13x | vs conv    7.25x
+     400 Mbps Soho  | conv   2249.8 s | CPU PCG  2834.1 s | GPU PCG   209.19 s | PCG^2   206.26 s | vs GPU  1.01x | vs CPU PCG    13.74x | vs conv   10.91x
+   40000 Mbps Semi  | conv    735.3 s | CPU PCG  2238.3 s | GPU PCG    14.34 s | PCG^2    11.41 s | vs GPU  1.26x | vs CPU PCG   196.18x | vs conv   64.45x
+   40000 Mbps Hemi  | conv    362.1 s | CPU PCG  2059.2 s | GPU PCG     4.73 s | PCG^2     1.80 s | vs GPU  2.62x | vs CPU PCG  1142.45x | vs conv  200.89x
+   40000 Mbps Temi  | conv    339.4 s | CPU PCG  2047.1 s | GPU PCG     4.83 s | PCG^2     1.90 s | vs GPU  2.54x | vs CPU PCG  1075.89x | vs conv  178.38x
+   40000 Mbps Soho  | conv   1339.0 s | CPU PCG  2631.8 s | GPU PCG     6.89 s | PCG^2     3.96 s | vs GPU  1.74x | vs CPU PCG   664.53x | vs conv  338.09x
+   B200 400 Mbps: vs GPU 1.00-1.03x (geomean 1.02x) | vs CPU PCG 3.17-22.74x | vs conv 5.47-10.91x
+   B200 40000 Mbps: vs GPU 1.26-2.62x (geomean 1.95x) | vs CPU PCG 196.18-1142.45x | vs conv 64.45-338.09x
+
