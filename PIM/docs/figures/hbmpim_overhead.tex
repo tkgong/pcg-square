@@ -1,0 +1,22 @@
+\begin{table}[htbp]
+\centering
+\caption{Incremental overhead of the SPU's added logic (compute and LSU) over a Samsung HBM-PIM execution unit~\cite{hbmpim}. The added logic is projected from 1z to HBM-PIM's 20\,nm DRAM process by $(20/F)^2$ with $F=15$\,nm; $F=14$/$16$\,nm in parentheses. The general registers are shared.}
+\label{tab:hbmpim_overhead}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+& \textbf{HBM-PIM unit} & \textbf{SPU increment} & \textbf{Overhead} \\
+\midrule
+Datapath & 16 FP16 MUL + 16 ADD & ARX + modular ALU, LSU & -- \\
+Registers & GRF $256\text{b}\times16$, CRF, SRF & shared & -- \\
+Clock & 250--300\,MHz & 1\,GHz & -- \\
+Compute area & -- & 0.0444\,mm$^2$ & -- \\
+LSU area & -- & 0.0620\,mm$^2$ & -- \\
+Area per unit & 0.712\,mm$^2$ & 0.1064\,mm$^2$ & $14.9\%$ ($17.2$/$13.1\%$) \\
+Per die, 32 units & 22.78\,mm$^2$ (27.0\% of die) & 3.41\,mm$^2$ & $4.04\%$ of die \\
+Per die, 64 units & -- & 6.81\,mm$^2$ & $8.07\%$ of die \\
+Power & device $+5.4\%$ over HBM & 5.844\,mW per unit & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

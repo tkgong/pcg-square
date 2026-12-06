@@ -44,3 +44,25 @@ for F in (15.0, 14.0, 16.0):
     x = ADD * (HP_NM / F) ** 2
     L.append(f"   1z = {F:g} nm: {x:.4f} mm2 per unit = +{100 * x / HP:.1f}% of the {HP} mm2 unit | per die: 32 units {32 * x:.2f} mm2 = {100 * 32 * x / HP_DIE:.2f}% of {HP_DIE} mm2, 64 units {64 * x:.2f} mm2 = {100 * 64 * x / HP_DIE:.2f}%")
 open(os.path.join(OUT, "area_power_4gpu.txt"), "w").write("\n".join(L) + "\n"); print("\n".join(L[-4:]))
+
+# LaTeX: the SPU's added logic over one HBM-PIM execution unit.  Power of the added logic = (Compute 1.907 + LSU 11.242 mW at 2.25 GHz,
+# the per-module power table) scaled to 1 GHz; HBM-PIM reports no per-unit power, only the device: +5.4% over HBM (Sec. VII-C).
+pr = lambda v, F: v / 1e3 * (HP_NM / F) ** 2
+rng = lambda v: f"{pr(v, 15):.4f}\\,mm$^2$"
+x15, x14, x16 = (pr(59.870, F) for F in (15, 14, 16))
+T = ["\\begin{table}[htbp]", "\\centering",
+     "\\caption{Incremental overhead of the SPU's added logic (compute and LSU) over a Samsung HBM-PIM execution unit~\\cite{hbmpim}. The added logic is "
+     "projected from 1z to HBM-PIM's 20\\,nm DRAM process by $(20/F)^2$ with $F=15$\\,nm; $F=14$/$16$\\,nm in parentheses. The general registers are shared.}",
+     "\\label{tab:hbmpim_overhead}", "\\footnotesize", "\\setlength{\\tabcolsep}{3pt}", "\\begin{tabular}{@{}lccc@{}}", "\\toprule",
+     "& \\textbf{HBM-PIM unit} & \\textbf{SPU increment} & \\textbf{Overhead} \\\\", "\\midrule",
+     "Datapath & 16 FP16 MUL + 16 ADD & ARX + modular ALU, LSU & -- \\\\",
+     "Registers & GRF $256\\text{b}\\times16$, CRF, SRF & shared & -- \\\\",
+     "Clock & 250--300\\,MHz & 1\\,GHz & -- \\\\",
+     f"Compute area & -- & {rng(24.993)} & -- \\\\",
+     f"LSU area & -- & {rng(34.877)} & -- \\\\",
+     f"Area per unit & {HP}\\,mm$^2$ & {x15:.4f}\\,mm$^2$ & ${100 * x15 / HP:.1f}\\%$ (${100 * x14 / HP:.1f}$/${100 * x16 / HP:.1f}\\%$) \\\\",
+     f"Per die, 32 units & {HP_N * HP:.2f}\\,mm$^2$ ({100 * HP_N * HP / HP_DIE:.1f}\\% of die) & {32 * x15:.2f}\\,mm$^2$ & ${100 * 32 * x15 / HP_DIE:.2f}\\%$ of die \\\\",
+     f"Per die, 64 units & -- & {64 * x15:.2f}\\,mm$^2$ & ${100 * 64 * x15 / HP_DIE:.2f}\\%$ of die \\\\",
+     f"Power & device $+5.4\\%$ over HBM & {(1.907 + 11.242) / 2.25:.3f}\\,mW per unit & -- \\\\",
+     "\\bottomrule", "\\end{tabular}", "\\end{table}"]
+open(os.path.join(OUT, "hbmpim_overhead.tex"), "w").write("\n".join(T) + "\n"); print("\n".join(T))
