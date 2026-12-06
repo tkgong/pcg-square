@@ -86,34 +86,28 @@ for name, n, per, dies, tdp in ROWS:
 T += ["\\bottomrule", "\\end{tabular}", "\\end{table*}"]
 open(os.path.join(OUT, "area_power_4gpu.tex"), "w").write("\n".join(T) + "\n"); print("\n".join(T))
 
-# LaTeX (single column): SPU area / power breakdown, the HBM-PIM unit rebuilt in the SPU's own area accounting, and the SPU's added logic over it.
-# HBM-PIM unit (ISCA 2021, Table IV) = the GRF / SRF register architecture the SPU keeps + FP16 MAC logic of 200,000 gates; 0.712 mm^2 at 20 nm (silicon).
-# The SPU's accounting (the synthesis table behind Table III): logic = ASAP7 area x (10/7)^2 x 10 (DRAM-process density), registers = P-CACTI 22 nm x (10/22)^2 x 10.
-#   registers    the same GRF / SRF                                -> 188.009e-3 mm^2 (the SPU's own register rows)
-#   MAC logic    200,000 gates x ASAP7 NAND2x1 0.08748 um^2 (asap7sc7p5t RVT TT liberty) x (10/7)^2 x 10
-#   -> the unit in the SPU's accounting; against its 0.712 mm^2 of silicon: area scale s = 0.712 / that, i.e. the projected "1z" has the
-#      density of Samsung's DRAM process at 20 nm / sqrt(s).  Added logic over the unit = (Compute + LSU) / that (same accounting on both sides).
+# LaTeX (single column): SPU area / power breakdown, the HBM-PIM unit projected to the SPU's process, and the SPU's added logic over it.
+#   HBM-PIM unit (ISCA 2021): 0.712 mm^2 at 20 nm DRAM (silicon) -> projected to 1z by (F / 20 nm)^2, F of 1z = 15 nm ASSUMED (14 / 16 printed beside it)
+#   its registers = the SPU's (the same GRF / SRF architecture) = 188.009e-3 mm^2;  its MAC logic = projected total - registers
+#   SPU added over the unit = (Compute + LSU) / projected total.   The registers bound F from below: projected total >= registers.
 # Power: per-module power at 2.25 GHz (1.907 / 11.242 / 20.989 / 0.253 = 34.391 mW) scaled linearly to 1 GHz.
 SPU_A = [("Compute (ChaCha)", 24.993, 1.907), ("LSU", 34.877, 11.242), ("Registers (GRF/SRF)", 188.009, 20.989), ("Other logic", 3.241, 0.253)]
-REG, K = 188.009, (10 / 7) ** 2 * 10
-def hp(nand2):
-    mac = 200000 * nand2 * K / 1e3; tot = REG + mac; sc = HP * 1e3 / tot           # 1e-3 mm^2
-    return mac, tot, sc, HP_NM / sc ** 0.5
-mac, tot, S, feq = hp(0.08748); mac5, tot5, S5, feq5 = hp(0.05832)
-print(f"\nHBM-PIM in the SPU's accounting: registers {REG:.3f} + MAC logic {mac:.3f} = {tot:.3f} e-3 mm2; silicon 712 -> s {S:.3f}, 1z-equivalent {feq:.1f} nm; "
-      f"added {ADD * 1e3:.3f} = +{100 * ADD * 1e3 / tot:.1f}% (Compute +{100 * 24.993 / tot:.1f}%, LSU +{100 * 34.877 / tot:.1f}%); at 20 nm: registers {REG * S:.1f}, MAC {mac * S:.1f}, added {ADD * 1e3 * S:.1f}")
-print(f"   with NAND2xp5 0.05832 um2 as the gate: MAC {mac5:.3f}, unit {tot5:.3f}, s {S5:.3f}, 1z-equivalent {feq5:.1f} nm, added +{100 * ADD * 1e3 / tot5:.1f}%")
-pc = lambda a: f"{100 * a / tot:.1f}\\%"
+REG = 188.009
+proj = lambda F: HP * 1e3 * (F / HP_NM) ** 2
+print(f"\nHBM-PIM projected to 1z, registers {REG} subtracted (1e-3 mm2); F below {HP_NM * (REG / (HP * 1e3)) ** 0.5:.1f} nm leaves no area for the MAC logic:")
+for F in (10.0, 14.0, 15.0, 16.0):
+    t = proj(F); print(f"   1z = {F:g} nm: unit {t:.1f}, MAC logic {t - REG:.1f}, SPU added {ADD * 1e3:.3f} = +{100 * ADD * 1e3 / t:.1f}% (Compute +{100 * 24.993 / t:.1f}%, LSU +{100 * 34.877 / t:.1f}%)")
+tot = proj(15.0); pc = lambda a: f"{100 * a / tot:.1f}\\%"
 T = ["\\begin{table}[htbp]", "\\centering",
      "\\caption{Area and power breakdown of the SPU (1z, 1\\,GHz) and its added logic over the Samsung HBM-PIM execution unit~\\cite{hbmpim}. "
-     "HBM-PIM is rebuilt in the SPU's area accounting: the same GRF/SRF registers plus its 200k-gate FP16 MAC logic; its silicon area is 0.712\\,mm$^2$ at 20\\,nm.}",
+     "The HBM-PIM unit (0.712\\,mm$^2$ at 20\\,nm) is projected to 1z by $(15/20)^2$; it uses the same GRF/SRF registers, and the remainder is its MAC logic.}",
      "\\label{tab:spu_hbmpim}", "\\footnotesize", "\\setlength{\\tabcolsep}{3.2pt}", "\\renewcommand{\\arraystretch}{1.02}",
      "\\begin{tabular*}{\\columnwidth}{@{\\extracolsep{\\fill}}llrr@{}}", "\\toprule",
      "\\textbf{Unit} & \\textbf{Module} & \\textbf{Area ($10^{-3}$ mm$^2$)} & \\textbf{Power (mW)} \\\\", "\\midrule",
      "\\multirow{5}{*}{\\textbf{SPU}}"]
 for m, a, p_ in SPU_A: T.append(f"& {m} & {a:.3f} & {p_ / 2.25:.3f} \\\\")
 T += ["\\cmidrule(lr){2-4}", f"& \\textbf{{Total}} & \\textbf{{{A * 1e3:.3f}}} & \\textbf{{{P:.3f}}} \\\\", "\\midrule",
-      "\\multirow{3}{*}{\\textbf{HBM-PIM}}", f"& Registers (GRF/SRF) & {REG:.3f} & -- \\\\", f"& FP16 MAC (200k gates) & {mac:.3f} & -- \\\\", "\\cmidrule(lr){2-4}",
+      "\\multirow{3}{*}{\\shortstack[l]{\\textbf{HBM-PIM}\\\\(at 1z)}}", f"& Registers (GRF/SRF) & {REG:.3f} & -- \\\\", f"& MAC logic & {tot - REG:.3f} & -- \\\\", "\\cmidrule(lr){2-4}",
       f"& \\textbf{{Total}} & \\textbf{{{tot:.3f}}} & -- \\\\", "\\midrule",
       "\\multirow{3}{*}{\\shortstack[l]{\\textbf{SPU added}\\\\\\textbf{over HBM-PIM}}}",
       f"& Compute (ChaCha) & {24.993:.3f} ({pc(24.993)}) & {1.907 / 2.25:.3f} \\\\", f"& LSU & {34.877:.3f} ({pc(34.877)}) & {11.242 / 2.25:.3f} \\\\", "\\cmidrule(lr){2-4}",
