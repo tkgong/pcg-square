@@ -26,4 +26,14 @@ for name, n, per, dies, tdp in ROWS:
     L.append(f"{name:13s} {n:5d} SPUs: {n * A:8.2f} mm2, {n * P / 1e3:6.2f} W = {100 * n * P / 1e3 / tdp:.2f}% of {tdp} W | {per} SPUs per die = {per * A:.2f} mm2: "
              + "; ".join(f"{100 * per * A / d:.2f}% of {d:g} mm2 ({lab})" for d, lab in dies))
 L += ["", f"AiM PU 0.19 mm2 (1y nm, secondary source): the SPU is {A / 0.19:.2f}x; its registers alone (0.188009 mm2) are {0.188009 / 0.19:.2f}x; AiM about 20% of its die for 16 PUs"]
-open(os.path.join(OUT, "area_power_4gpu.txt"), "w").write("\n".join(L) + "\n"); print("\n".join(L[-7:]))
+# Samsung HBM-PIM (Lee et al., ISCA 2021, Tables IV and V): PIM execution unit = 16 FP16 multipliers + 16 adders, CRF 32 x 32 b, GRF 16 x 256 b,
+# SRF 16 x 16 b, about 200,000 logic gates, 0.712 mm^2 in a 20 nm DRAM process (silicon); 32 units on an 84.4 mm^2 die (one per two banks).
+# DRAM process -> DRAM process: area scaled with the square of the feature size.  The feature size of "1z" is an ASSUMPTION (15 nm; 14 and 16 beside it).
+HP, HP_NM, HP_DIE, HP_N = 0.712, 20.0, 84.4, 32
+L += ["", f"Samsung HBM-PIM execution unit: {HP} mm2 at {HP_NM:g} nm DRAM (silicon), {HP_N} per {HP_DIE} mm2 die = {HP_N * HP:.2f} mm2 = {100 * HP_N * HP / HP_DIE:.1f}% of the die",
+      "projected to 1z by (F / 20 nm)^2 [F of 1z ASSUMED]:"]
+for F in (15.0, 14.0, 16.0):
+    h = HP * (F / HP_NM) ** 2
+    L.append(f"   1z = {F:g} nm: unit {h:.3f} mm2 -> SPU {A:.6f} mm2 = {100 * A / h:.1f}% of it ({100 * (A / h - 1):+.1f}%)" + (" | one such unit per bank on our dies against the SPU: "
+             + "; ".join(f"{name} {100 * per * h / dies[0][0]:.1f}% vs {100 * per * A / dies[0][0]:.1f}%" for name, n, per, dies, tdp in ROWS) if F == 15.0 else ""))
+open(os.path.join(OUT, "area_power_4gpu.txt"), "w").write("\n".join(L) + "\n"); print("\n".join(L[-6:]))

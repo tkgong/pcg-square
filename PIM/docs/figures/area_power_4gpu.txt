@@ -23,3 +23,9 @@ A100           1280 SPUs:   321.43 mm2,  19.56 W = 4.89% of 400 W | 32 SPUs per 
 B200           4096 SPUs:  1028.59 mm2,  62.61 W = 6.26% of 1000 W | 64 SPUs per die = 16.07 mm2: 13.28% of 121 mm2 (HBM3 die)
 
 AiM PU 0.19 mm2 (1y nm, secondary source): the SPU is 1.32x; its registers alone (0.188009 mm2) are 0.99x; AiM about 20% of its die for 16 PUs
+
+Samsung HBM-PIM execution unit: 0.712 mm2 at 20 nm DRAM (silicon), 32 per 84.4 mm2 die = 22.78 mm2 = 27.0% of the die
+projected to 1z by (F / 20 nm)^2 [F of 1z ASSUMED]:
+   1z = 15 nm: unit 0.400 mm2 -> SPU 0.251120 mm2 = 62.7% of it (-37.3%) | one such unit per bank on our dies against the SPU: L40S 17.6% vs 11.1%; RTX PRO 6000 16.5% vs 10.3%; A100 11.7% vs 7.3%; B200 21.2% vs 13.3%
+   1z = 14 nm: unit 0.349 mm2 -> SPU 0.251120 mm2 = 72.0% of it (-28.0%)
+   1z = 16 nm: unit 0.456 mm2 -> SPU 0.251120 mm2 = 55.1% of it (-44.9%)
