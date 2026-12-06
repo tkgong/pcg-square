@@ -7,7 +7,7 @@ Runtime of PCG^2 against the SPU budget N under six network latencies (plot_fig9
   NTT lane = the olepb pipeline on the SMs (calibrated to the GPU's measured time) x its co-run slowdown
   (slowdowns: the pipelined co-simulation at the built SPU count, win32_stall / win32_stall_pro6000; kept at every N)
 Ceiling = one SPU per bank (L40S 384, RTX PRO 6000 1024, A100 1280, B200 4096); beyond it the curve is dashed.
-Star = the optimal budget = the smallest N within 2 % of the 8192-SPU runtime.  Area = N x 0.253970 mm^2 (the paper's SPU).
+Star = the optimal budget = the smallest N within 2 % of the 8192-SPU runtime.  Area = N x 0.251120 mm^2 (the synthesised SPU, per-unit area table).
 Usage: plot_budget_4gpu.py [OUT_DIR]   -> OUT_DIR/budget_4gpu.{png,pdf,txt}"""
 import io, contextlib, json, math, os, sys, tempfile
 import matplotlib
@@ -27,7 +27,7 @@ GPUS = [("L40S", "l40s", "win32_stall", "l40s", 384, "o", 4.4), ("RTX PRO 6000",
 NS = [8, 16, 32, 64, 128, 192, 256, 384, 512, 768, 1024, 1280, 1536, 2048, 3072, 4096, 6144, 8192]
 ALPHA = [(100, "100 µs"), (500, "500 µs"), (10000, "10 ms"), (20000, "20 ms"), (30000, "30 ms"), (60000, "60 ms")]
 COL = {100: "#1f3a93", 500: "#6a1b9a", 10000: "#e6a700", 20000: "#2e8b57", 30000: "#e8641b", 60000: "#c62828"}     # the paper's
-AREA = lambda n: n * 0.253970
+AREA = lambda n: n * 0.251120
 
 curves = {}; L = ["Runtime against the SPU budget (geomean over the cells, ms): at the ceiling | plateau (8192 SPUs) | optimal budget = smallest within 2 % of the plateau"]
 for name, tag, wd, org, built, mk, sz in GPUS:

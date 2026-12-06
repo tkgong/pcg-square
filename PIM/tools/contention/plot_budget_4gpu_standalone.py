@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """SPU-budget figure for four platforms (L40S, RTX PRO 6000, A100, B200), self-contained (needs only matplotlib; the data
 is in this file).  Runtime of PCG^2 against the SPU count under six network latencies; ceiling = one SPU per bank;
-star = the optimal budget (the smallest SPU count within 2 % of the 8192-SPU runtime).  Area = SPUs x 0.253970 mm^2.
+star = the optimal budget (the smallest SPU count within 2 % of the 8192-SPU runtime).  Area = SPUs x 0.251120 mm^2.
 Usage: python3 plot_budget_4gpu_standalone.py [OUT_BASENAME]   -> OUT.png, OUT.pdf"""
 import sys
 import matplotlib
@@ -12,7 +12,7 @@ from matplotlib.lines import Line2D
 NS = [8, 16, 32, 64, 128, 192, 256, 384, 512, 768, 1024, 1280, 1536, 2048, 3072, 4096, 6144, 8192]          # SPU counts of the curves
 ALPHA = [(100, "100 µs"), (500, "500 µs"), (10000, "10 ms"), (20000, "20 ms"), (30000, "30 ms"), (60000, "60 ms")]   # network latency, us
 COL = {100: "#1f3a93", 500: "#6a1b9a", 10000: "#e6a700", 20000: "#2e8b57", 30000: "#e8641b", 60000: "#c62828"}
-AREA = lambda n: n * 0.253970
+AREA = lambda n: n * 0.251120
 # name: (built SPUs = the ceiling, marker, marker size, {alpha us: runtime ms at every SPU count of NS})
 #   runtime = geomean over the cells measured on that GPU of max(SPU lane with N SPUs, NTT lane, network rounds x alpha)
 GPUS = {

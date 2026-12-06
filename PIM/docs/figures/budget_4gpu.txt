@@ -1,26 +1,26 @@
 Runtime against the SPU budget (geomean over the cells, ms): at the ceiling | plateau (8192 SPUs) | optimal budget = smallest within 2 % of the plateau
-L40S: 384 SPUs = 97.5 mm2, 22 cells, SPU window 5,888,582 CK x 0.444 ns
+L40S: 384 SPUs = 96.4 mm2, 22 cells, SPU window 5,888,582 CK x 0.444 ns
    alpha 100 µs:   245.7 |    11.5 |  8192 SPUs (beyond the ceiling)
    alpha 500 µs:   245.7 |    15.8 |  8192 SPUs (beyond the ceiling)
    alpha 10 ms :   328.1 |   205.3 |  2048 SPUs (beyond the ceiling)
    alpha 20 ms :   483.3 |   410.6 |  1024 SPUs (beyond the ceiling)
    alpha 30 ms :   662.6 |   616.0 |   768 SPUs (beyond the ceiling)
    alpha 60 ms :  1244.1 |  1231.9 |   384 SPUs (within the ceiling)
-RTX PRO 6000: 1024 SPUs = 260.1 mm2, 24 cells, SPU window 4,599,675 CK x 0.571 ns
+RTX PRO 6000: 1024 SPUs = 257.1 mm2, 24 cells, SPU window 4,599,675 CK x 0.571 ns
    alpha 100 µs:   103.1 |    12.9 |  8192 SPUs (beyond the ceiling)
    alpha 500 µs:   103.1 |    17.2 |  8192 SPUs (beyond the ceiling)
    alpha 10 ms :   233.5 |   204.9 |  2048 SPUs (beyond the ceiling)
    alpha 20 ms :   415.5 |   409.7 |  1024 SPUs (within the ceiling)
    alpha 30 ms :   614.6 |   614.6 |   768 SPUs (within the ceiling)
    alpha 60 ms :  1229.1 |  1229.1 |   384 SPUs (within the ceiling)
-A100: 1280 SPUs = 325.1 mm2, 22 cells, SPU window 4,267,961 CK x 0.625 ns
+A100: 1280 SPUs = 321.4 mm2, 22 cells, SPU window 4,267,961 CK x 0.625 ns
    alpha 100 µs:    75.4 |    11.8 |  8192 SPUs (beyond the ceiling)
    alpha 500 µs:    75.4 |    16.1 |  8192 SPUs (beyond the ceiling)
    alpha 10 ms :   217.5 |   205.3 |  2048 SPUs (beyond the ceiling)
    alpha 20 ms :   413.1 |   410.6 |  1024 SPUs (within the ceiling)
    alpha 30 ms :   616.0 |   616.0 |   768 SPUs (within the ceiling)
    alpha 60 ms :  1231.9 |  1231.9 |   384 SPUs (within the ceiling)
-B200: 4096 SPUs = 1040.3 mm2, 25 cells, SPU window 5,301,299 CK x 0.5 ns
+B200: 4096 SPUs = 1028.6 mm2, 25 cells, SPU window 5,301,299 CK x 0.5 ns
    alpha 100 µs:    28.0 |    14.0 |  8192 SPUs (beyond the ceiling)
    alpha 500 µs:    30.0 |    18.4 |  8192 SPUs (beyond the ceiling)
    alpha 10 ms :   204.7 |   204.7 |  3072 SPUs (within the ceiling)
