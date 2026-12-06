@@ -159,6 +159,14 @@ def main():
         TR[org], TS[org] = spu_trace(org, f, "clk")
         CLK[org] = TS[org] / spu_trace(org, FNOM[base(org)], "nom")[1]          # SPU lane scale vs the anchor clock
 
+    NOREF = {}   # --batches: the SPU window alone without refresh (nREFI out of reach), to separate the refresh stall from the execution
+    if a.batches:
+        for org in orgs:
+            o = TR[org][:-6] + "_noref.out"
+            if not (os.path.exists(o) and "pim_done_cycles" in open(o).read()):
+                with open(o, "w") as fo: subprocess.run([a.sim, "-f", YAML[base(org)], "-t", TR[org]] + ctrl_for(org) + ["-p", "MemorySystem.DRAM.timing.nREFI=2000000000"], stdout=fo, stderr=subprocess.STDOUT)
+            NOREF[org] = parse(o)["pim_done_cycles"]
+
     def build(org, d, lg, c, t, r, g=None):
         """kernel pipeline for the window; returns (jobs file, n muls, scale). g: sub-batch (n = 2c^2/g jobs)"""
         tm = mul_ms(org, d, lg, g or c * c)
@@ -274,8 +282,12 @@ def main():
             spu_slow = (rel(x, B - 1) - rel(x, 0)) / (rel(ya, B - 1) - rel(ya, 0))             # batches 1 .. B-1, each beside the NTT of the batch before
             nb = [(x[f"pipe{b}_finish_max"] - rel(x, b)) / fin(y) for b in range(B - 1)]      # NTT of batch b: release -> finish, against the NTT alone
             ntt_slow = gm(nb)
-            pipe = dict(ntt_slow_batches=nb, ntt_slow_max=max(nb), job_wait_ck=x["job_wait_cycles"], batch_ck=[rel(x, 0)] + [rel(x, b) - rel(x, b - 1) for b in range(1, B)],
+            SK = ("ref", "row", "bus", "arb")   # the controller's stall counters, mean over the simulated channels: cycles a class's oldest request waited, by cause
+            stall = lambda o, cls: [sum(v for k_, v in o.items() if re.fullmatch(rf"CH\d+_{cls}_stall_{k}", k_)) / max(1, sum(1 for k_ in o if re.fullmatch(rf"CH\d+_{cls}_stall_{k}", k_))) for k in SK]
+            pipe = dict(stall_keys=SK, stall_pim_co=stall(x, "pim"), stall_pim_alone=stall(ya, "pim"), stall_gpu_co=stall(x, "gpu"), stall_gpu_alone=stall(y, "gpu"),
+                        spu_noref_ck=NOREF[org], spu_alone_ck=TS[org], ntt_alone_ck=fin(y), ntt_slow_batches=nb, ntt_slow_max=max(nb), job_wait_ck=x["job_wait_cycles"], batch_ck=[rel(x, 0)] + [rel(x, b) - rel(x, b - 1) for b in range(1, B)],
                         batch_alone_ck=[rel(ya, 0)] + [rel(ya, b) - rel(ya, b - 1) for b in range(1, B)], ntt_ck=[x[f"pipe{b}_finish_max"] - rel(x, b) for b in range(B - 1)])
+            pipe.pop("ntt_slow_batches"); pipe["ntt_slow_batches"] = nb
         mm = ntt_table(org)[(lg, c * c)][0]
         mc = cheddar_table(org).get((lg, c * c), (float("nan"),))[0]          # Cheddar's NTT as the GPU baseline's NTT
         xs = 1.0; sm_slow = ntt_slow

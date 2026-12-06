@@ -116,6 +116,15 @@ private:
     // per-class statistics
     size_t s_cls_rd[NCLS] = {}, s_cls_wr[NCLS] = {}, s_cls_bus_cycles[NCLS] = {};
     size_t s_cls_row_hit[NCLS] = {}, s_cls_row_miss[NCLS] = {}, s_cls_row_conflict[NCLS] = {};
+    // Stall accounting (statistics only): every cycle in which the PIM (0) or the GPU (1) class has a request pending and
+    // issues no command, charged to one cause, judged on the class's oldest request:
+    //   ref  a refresh is pending or in progress
+    //   row  the request must first close / open a row, or waits for the row it opened (tRP, tRCD)
+    //   bus  its column access is not allowed yet (command spacing, read/write turnaround on the shared bus)
+    //   arb  its command could issue, the controller served the other class
+    static constexpr int NSTALL = 4;
+    size_t s_stall[2][NSTALL] = {};
+    Clk_t m_ref_block_until = 0;
     size_t s_cls_q_count[NCLS] = {}, s_cls_r_count[NCLS] = {};
     double s_cls_q_mean[NCLS] = {}, s_cls_q_p50[NCLS] = {}, s_cls_q_p95[NCLS] = {}, s_cls_q_p99[NCLS] = {};
     double s_cls_r_mean[NCLS] = {}, s_cls_r_p50[NCLS] = {}, s_cls_r_p95[NCLS] = {}, s_cls_r_p99[NCLS] = {};
@@ -237,6 +246,10 @@ public:
             register_stat(s_cls_row_hit[c]).name(fmt::format("CH{}_{}_row_hit", m_channel_id, CN[c]));
             register_stat(s_cls_row_miss[c]).name(fmt::format("CH{}_{}_row_miss", m_channel_id, CN[c]));
             register_stat(s_cls_row_conflict[c]).name(fmt::format("CH{}_{}_row_conflict", m_channel_id, CN[c]));
+            if (c < 2) {
+                static const char* SN[NSTALL] = {"ref", "row", "bus", "arb"};
+                for (int k = 0; k < NSTALL; k++) register_stat(s_stall[c][k]).name(fmt::format("CH{}_{}_stall_{}", m_channel_id, CN[c], SN[k]));
+            }
             register_stat(s_cls_q_count[c]).name(fmt::format("CH{}_{}_q_count", m_channel_id, CN[c]));
             register_stat(s_cls_q_mean[c]).name(fmt::format("CH{}_{}_q_mean", m_channel_id, CN[c]));
             register_stat(s_cls_q_p50[c]).name(fmt::format("CH{}_{}_q_p50", m_channel_id, CN[c]));
@@ -399,6 +412,8 @@ public:
         // for (auto plugin : m_plugins) {
         //     plugin->update(request_found, req_it);
         // }
+
+        account_stalls(request_found ? ((buffer == &m_priority_buffer) ? -2 : (int)req_it->req_class) : -1);
 
         // 4. Finally, issue the commands to serve the request
         if (request_found) {
@@ -742,6 +757,30 @@ private:
             }
         }
         return fallback;
+    }
+
+    void account_stalls(int issued_cls) {
+        if (issued_cls == -2) {   // a refresh command issues now: the bank(s) are blocked for nRFC (all-bank) or nRFCSB (same-bank)
+            const int rfc = m_dram->m_timing_vals("nRFC") > 0 ? m_dram->m_timing_vals("nRFC") : m_dram->m_timing_vals("nRFCSB");
+            m_ref_block_until = std::max(m_ref_block_until, (Clk_t)m_clk + rfc);
+        }
+        const bool ref = issued_cls == -2 || m_priority_buffer.size() != 0 || (Clk_t)m_clk < m_ref_block_until;
+        for (int c = 0; c < 2; c++) {
+            if (issued_cls == c) continue;                                   // the class made progress
+            const Request *old = nullptr; bool act = false;
+            for (auto &r : m_active_buffer) if (r.req_class == c && (!old || r.arrive < old->arrive)) { old = &r; act = true; }
+            for (auto &r : m_read_buffer)   if (r.req_class == c && (!old || r.arrive < old->arrive)) { old = &r; act = false; }
+            for (auto &r : m_write_buffer)  if (r.req_class == c && (!old || r.arrive < old->arrive)) { old = &r; act = false; }
+            if (!old) continue;                                              // nothing pending
+            const int cmd = m_dram->get_preq_command(old->final_command, old->addr_vec);
+            const auto &m = m_dram->m_command_meta(cmd);
+            int k;
+            if (ref) k = 0;
+            else if (m.is_opening || m.is_closing) k = 1;
+            else if (!m_dram->check_ready(cmd, old->addr_vec)) k = act ? 1 : 2;
+            else k = 3;
+            s_stall[c][k] += 1;
+        }
     }
 
     void record_issue(const Request &r, bool first_cmd) {
