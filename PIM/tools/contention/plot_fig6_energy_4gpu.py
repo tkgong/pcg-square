@@ -105,7 +105,7 @@ def figure(name, D, ncell, has_e, path):
             x = np.arange(n) + (si - (nser - 1) / 2) * (span / nser); a_ = ax if si < 2 else rax
             if si >= 2 and not has_e: continue
             a_.bar(x, [D[tier][i][si] for i in range(n)], w, color=COL[si], edgecolor="black", linewidth=0.35, zorder=3, label=LAB[si] if ax is axes[0] else None)
-        if not has_e: ax.text(0.985, 0.93, "energy: no power samples of this GPU", transform=ax.transAxes, fontsize=6.0, ha="right", va="top", color="0.35")
+        if not has_e: ax.text(0.985, 0.95, "energy: no power samples", transform=ax.transAxes, fontsize=6.0, ha="right", va="top", color="0.35")
         tk = [t_ for e_ in range(-2, 6) for t_ in (10 ** e_, 2 * 10 ** e_, 5 * 10 ** e_) if elo <= t_ <= ehi]
         rax.set_yticks(tk); rax.set_yticklabels([(f"{t_:g}" if abs(math.log10(t_) - round(math.log10(t_))) < 1e-9 else "") for t_ in tk] if ax is axes[1] else []); rax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator())
         rax.tick_params(labelsize=6.4, pad=1.5)
