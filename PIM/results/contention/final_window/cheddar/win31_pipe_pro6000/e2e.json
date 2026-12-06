@@ -1,0 +1,2502 @@
+[
+ {
+  "org": "pro6000",
+  "c": 8,
+  "t": 4,
+  "logN": 20,
+  "tier": "fast",
+  "design": "olepb",
+  "spu_ms": 21.011315399999997,
+  "ntt_ms": 1.03040376,
+  "ntt_meas_ms": 1.0304,
+  "spu_slow": 1.003619814276352,
+  "ntt_slow": 1.0868509060424723,
+  "nic_ms": 0.13762560000000001,
+  "pcg_ms": 21.08737245944985,
+  "pcg_nocont_ms": 21.011315399999997,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.0868509060424723,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.0862215720175554,
+   1.08748060469034
+  ],
+  "ntt_slow_max": 1.08748060469034,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4616432.0,
+   4616235.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   245019.0,
+   245303.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 8,
+  "t": 4,
+  "logN": 20,
+  "tier": "slow",
+  "design": "olepb",
+  "spu_ms": 21.011315399999997,
+  "ntt_ms": 1.03040376,
+  "ntt_meas_ms": 1.0304,
+  "spu_slow": 1.003619814276352,
+  "ntt_slow": 1.0868509060424723,
+  "nic_ms": 13.76256,
+  "pcg_ms": 21.08737245944985,
+  "pcg_nocont_ms": 21.011315399999997,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.0868509060424723,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.0862215720175554,
+   1.08748060469034
+  ],
+  "ntt_slow_max": 1.08748060469034,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4616432.0,
+   4616235.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   245019.0,
+   245303.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 8,
+  "t": 4,
+  "logN": 21,
+  "tier": "fast",
+  "design": "olepb",
+  "spu_ms": 42.022630799999995,
+  "ntt_ms": 2.1439999359999993,
+  "ntt_meas_ms": 2.144,
+  "spu_slow": 1.003619814276352,
+  "ntt_slow": 1.065217404715146,
+  "nic_ms": 0.1441792,
+  "pcg_ms": 42.1747449188997,
+  "pcg_nocont_ms": 42.022630799999995,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.065217404715146,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.0646124870033578,
+   1.0658226661439603
+  ],
+  "ntt_slow_max": 1.0658226661439603,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4616432.0,
+   4616235.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   249839.0,
+   250123.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 8,
+  "t": 4,
+  "logN": 21,
+  "tier": "slow",
+  "design": "olepb",
+  "spu_ms": 42.022630799999995,
+  "ntt_ms": 2.1439999359999993,
+  "ntt_meas_ms": 2.144,
+  "spu_slow": 1.003619814276352,
+  "ntt_slow": 1.065217404715146,
+  "nic_ms": 14.41792,
+  "pcg_ms": 42.1747449188997,
+  "pcg_nocont_ms": 42.022630799999995,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.065217404715146,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.0646124870033578,
+   1.0658226661439603
+  ],
+  "ntt_slow_max": 1.0658226661439603,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4616432.0,
+   4616235.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   249839.0,
+   250123.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 8,
+  "t": 4,
+  "logN": 22,
+  "tier": "fast",
+  "design": "olepb",
+  "spu_ms": 84.04526159999999,
+  "ntt_ms": 4.595188735999999,
+  "ntt_meas_ms": 4.5952,
+  "spu_slow": 1.003619814276352,
+  "ntt_slow": 1.0293968740276382,
+  "nic_ms": 0.1507328,
+  "pcg_ms": 84.3494898377994,
+  "pcg_nocont_ms": 84.04526159999999,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.0293968740276382,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.0288323896169995,
+   1.0299616681511643
+  ],
+  "ntt_slow_max": 1.0299616681511643,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4616432.0,
+   4616235.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   258739.0,
+   259023.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 8,
+  "t": 4,
+  "logN": 22,
+  "tier": "slow",
+  "design": "olepb",
+  "spu_ms": 84.04526159999999,
+  "ntt_ms": 4.595188735999999,
+  "ntt_meas_ms": 4.5952,
+  "spu_slow": 1.003619814276352,
+  "ntt_slow": 1.0293968740276382,
+  "nic_ms": 15.07328,
+  "pcg_ms": 84.3494898377994,
+  "pcg_nocont_ms": 84.04526159999999,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.0293968740276382,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.0288323896169995,
+   1.0299616681511643
+  ],
+  "ntt_slow_max": 1.0299616681511643,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4616432.0,
+   4616235.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   258739.0,
+   259023.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 8,
+  "t": 4,
+  "logN": 23,
+  "tier": "fast",
+  "design": "olepb",
+  "spu_ms": 168.09052319999998,
+  "ntt_ms": 9.932768831999997,
+  "ntt_meas_ms": 9.9328,
+  "spu_slow": 1.003619814276352,
+  "ntt_slow": 1.0,
+  "nic_ms": 0.15728640000000002,
+  "pcg_ms": 168.6989796755988,
+  "pcg_nocont_ms": 168.09052319999998,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.0,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.0,
+   1.0
+  ],
+  "ntt_slow_max": 1.0,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4616432.0,
+   4616235.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   271803.0,
+   271803.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 8,
+  "t": 4,
+  "logN": 23,
+  "tier": "slow",
+  "design": "olepb",
+  "spu_ms": 168.09052319999998,
+  "ntt_ms": 9.932768831999997,
+  "ntt_meas_ms": 9.9328,
+  "spu_slow": 1.003619814276352,
+  "ntt_slow": 1.0,
+  "nic_ms": 15.728640000000002,
+  "pcg_ms": 168.6989796755988,
+  "pcg_nocont_ms": 168.09052319999998,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.0,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.0,
+   1.0
+  ],
+  "ntt_slow_max": 1.0,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4616432.0,
+   4616235.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   271803.0,
+   271803.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 8,
+  "t": 4,
+  "logN": 24,
+  "tier": "fast",
+  "design": "olepb",
+  "spu_ms": 336.18104639999996,
+  "ntt_ms": 21.644791935999997,
+  "ntt_meas_ms": 21.6448,
+  "spu_slow": 1.003619814276352,
+  "ntt_slow": 1.0,
+  "nic_ms": 0.16384,
+  "pcg_ms": 337.3979593511976,
+  "pcg_nocont_ms": 336.18104639999996,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.0,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.0,
+   1.0
+  ],
+  "ntt_slow_max": 1.0,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4616432.0,
+   4616235.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   296147.0,
+   296147.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 8,
+  "t": 4,
+  "logN": 24,
+  "tier": "slow",
+  "design": "olepb",
+  "spu_ms": 336.18104639999996,
+  "ntt_ms": 21.644791935999997,
+  "ntt_meas_ms": 21.6448,
+  "spu_slow": 1.003619814276352,
+  "ntt_slow": 1.0,
+  "nic_ms": 16.384,
+  "pcg_ms": 337.3979593511976,
+  "pcg_nocont_ms": 336.18104639999996,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.0,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.0,
+   1.0
+  ],
+  "ntt_slow_max": 1.0,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4616432.0,
+   4616235.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   296147.0,
+   296147.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 4,
+  "t": 16,
+  "logN": 20,
+  "tier": "fast",
+  "design": "olepb",
+  "spu_ms": 21.011315399999997,
+  "ntt_ms": 0.3108889439999999,
+  "ntt_meas_ms": 0.3104,
+  "spu_slow": 1.0025338699934463,
+  "ntt_slow": 1.455658311069378,
+  "nic_ms": 0.49807360000000006,
+  "pcg_ms": 21.064555341614895,
+  "pcg_nocont_ms": 21.011315399999997,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.455658311069378,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.4592847277322285,
+   1.452040906285815
+  ],
+  "ntt_slow_max": 1.4592847277322285,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4610627.0,
+   4612050.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   99316.0,
+   98823.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 4,
+  "t": 16,
+  "logN": 20,
+  "tier": "slow",
+  "design": "olepb",
+  "spu_ms": 21.011315399999997,
+  "ntt_ms": 0.3108889439999999,
+  "ntt_meas_ms": 0.3104,
+  "spu_slow": 1.0025338699934463,
+  "ntt_slow": 1.455658311069378,
+  "nic_ms": 49.80736,
+  "pcg_ms": 49.80736,
+  "pcg_nocont_ms": 49.80736,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.455658311069378,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.4592847277322285,
+   1.452040906285815
+  ],
+  "ntt_slow_max": 1.4592847277322285,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4610627.0,
+   4612050.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   99316.0,
+   98823.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 4,
+  "t": 16,
+  "logN": 21,
+  "tier": "fast",
+  "design": "olepb",
+  "spu_ms": 42.022630799999995,
+  "ntt_ms": 0.6800016159999998,
+  "ntt_meas_ms": 0.68,
+  "spu_slow": 1.003619814276352,
+  "ntt_slow": 1.3358111592532234,
+  "nic_ms": 0.5242880000000001,
+  "pcg_ms": 42.1747449188997,
+  "pcg_nocont_ms": 42.022630799999995,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.3358111592532234,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.3409735190982253,
+   1.3306686729991535
+  ],
+  "ntt_slow_max": 1.3409735190982253,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4616432.0,
+   4616235.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   99810.0,
+   99043.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 4,
+  "t": 16,
+  "logN": 21,
+  "tier": "slow",
+  "design": "olepb",
+  "spu_ms": 42.022630799999995,
+  "ntt_ms": 0.6800016159999998,
+  "ntt_meas_ms": 0.68,
+  "spu_slow": 1.003619814276352,
+  "ntt_slow": 1.3358111592532234,
+  "nic_ms": 52.4288,
+  "pcg_ms": 52.4288,
+  "pcg_nocont_ms": 52.4288,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.3358111592532234,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.3409735190982253,
+   1.3306686729991535
+  ],
+  "ntt_slow_max": 1.3409735190982253,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4616432.0,
+   4616235.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   99810.0,
+   99043.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 4,
+  "t": 16,
+  "logN": 22,
+  "tier": "fast",
+  "design": "olepb",
+  "spu_ms": 84.04526159999999,
+  "ntt_ms": 1.441605984,
+  "ntt_meas_ms": 1.4416,
+  "spu_slow": 1.0019645916941895,
+  "ntt_slow": 1.1065525342524465,
+  "nic_ms": 0.5505024000000001,
+  "pcg_ms": 84.21037622287534,
+  "pcg_nocont_ms": 84.04526159999999,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.1065525342524465,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.0264141855837356,
+   1.192947767342231
+  ],
+  "ntt_slow_max": 1.192947767342231,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4610627.0,
+   4606813.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   80981.0,
+   94120.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 4,
+  "t": 16,
+  "logN": 22,
+  "tier": "slow",
+  "design": "olepb",
+  "spu_ms": 84.04526159999999,
+  "ntt_ms": 1.441605984,
+  "ntt_meas_ms": 1.4416,
+  "spu_slow": 1.0019645916941895,
+  "ntt_slow": 1.1065525342524465,
+  "nic_ms": 55.05024,
+  "pcg_ms": 84.21037622287534,
+  "pcg_nocont_ms": 84.04526159999999,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.1065525342524465,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.0264141855837356,
+   1.192947767342231
+  ],
+  "ntt_slow_max": 1.192947767342231,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4610627.0,
+   4606813.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   80981.0,
+   94120.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 4,
+  "t": 16,
+  "logN": 23,
+  "tier": "fast",
+  "design": "olepb",
+  "spu_ms": 168.09052319999998,
+  "ntt_ms": 3.014404928,
+  "ntt_meas_ms": 3.0144,
+  "spu_slow": 1.0026885545494597,
+  "ntt_slow": 1.0847940084525625,
+  "nic_ms": 0.5767168,
+  "pcg_ms": 168.5424437408704,
+  "pcg_nocont_ms": 168.09052319999998,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.0847940084525625,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.0059160837465297,
+   1.1698570683865337
+  ],
+  "ntt_slow_max": 1.1698570683865337,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4610627.0,
+   4613473.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   82975.0,
+   96498.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 4,
+  "t": 16,
+  "logN": 23,
+  "tier": "slow",
+  "design": "olepb",
+  "spu_ms": 168.09052319999998,
+  "ntt_ms": 3.014404928,
+  "ntt_meas_ms": 3.0144,
+  "spu_slow": 1.0026885545494597,
+  "ntt_slow": 1.0847940084525625,
+  "nic_ms": 57.67168,
+  "pcg_ms": 168.5424437408704,
+  "pcg_nocont_ms": 168.09052319999998,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.0847940084525625,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.0059160837465297,
+   1.1698570683865337
+  ],
+  "ntt_slow_max": 1.1698570683865337,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4610627.0,
+   4613473.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   82975.0,
+   96498.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 4,
+  "t": 16,
+  "logN": 24,
+  "tier": "fast",
+  "design": "olepb",
+  "spu_ms": 336.18104639999996,
+  "ntt_ms": 6.460833023999999,
+  "ntt_meas_ms": 6.4608,
+  "spu_slow": 1.0019645916941895,
+  "ntt_slow": 1.1411683522251634,
+  "nic_ms": 0.6029312,
+  "pcg_ms": 336.84150489150136,
+  "pcg_nocont_ms": 336.18104639999996,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.1411683522251634,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.1411683522251634,
+   1.1411683522251634
+  ],
+  "ntt_slow_max": 1.1411683522251634,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4608720.0,
+   4608720.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   100877.0,
+   100877.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 4,
+  "t": 16,
+  "logN": 24,
+  "tier": "slow",
+  "design": "olepb",
+  "spu_ms": 336.18104639999996,
+  "ntt_ms": 6.460833023999999,
+  "ntt_meas_ms": 6.4608,
+  "spu_slow": 1.0019645916941895,
+  "ntt_slow": 1.1411683522251634,
+  "nic_ms": 60.29312,
+  "pcg_ms": 336.84150489150136,
+  "pcg_nocont_ms": 336.18104639999996,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.1411683522251634,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.1411683522251634,
+   1.1411683522251634
+  ],
+  "ntt_slow_max": 1.1411683522251634,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4608720.0,
+   4608720.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   100877.0,
+   100877.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 8,
+  "t": 8,
+  "logN": 20,
+  "tier": "fast",
+  "design": "olepb",
+  "spu_ms": 42.022630799999995,
+  "ntt_ms": 1.0303854879999998,
+  "ntt_meas_ms": 1.0304,
+  "spu_slow": 1.002171888565811,
+  "ntt_slow": 1.1746467436402341,
+  "nic_ms": 0.5242880000000001,
+  "pcg_ms": 42.11389927133982,
+  "pcg_nocont_ms": 42.022630799999995,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.1746467436402341,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.1772164244611334,
+   1.172082672033906
+  ],
+  "ntt_slow_max": 1.1772164244611334,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4610627.0,
+   4608720.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   132770.0,
+   132191.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 8,
+  "t": 8,
+  "logN": 20,
+  "tier": "slow",
+  "design": "olepb",
+  "spu_ms": 42.022630799999995,
+  "ntt_ms": 1.0303854879999998,
+  "ntt_meas_ms": 1.0304,
+  "spu_slow": 1.002171888565811,
+  "ntt_slow": 1.1746467436402341,
+  "nic_ms": 52.4288,
+  "pcg_ms": 52.4288,
+  "pcg_nocont_ms": 52.4288,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.1746467436402341,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.1772164244611334,
+   1.172082672033906
+  ],
+  "ntt_slow_max": 1.1772164244611334,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4610627.0,
+   4608720.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   132770.0,
+   132191.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 8,
+  "t": 8,
+  "logN": 21,
+  "tier": "fast",
+  "design": "olepb",
+  "spu_ms": 84.04526159999999,
+  "ntt_ms": 2.144018207999999,
+  "ntt_meas_ms": 2.144,
+  "spu_slow": 1.002171888565811,
+  "ntt_slow": 1.13082763777246,
+  "nic_ms": 0.5505024000000001,
+  "pcg_ms": 84.22779854267964,
+  "pcg_nocont_ms": 84.04526159999999,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.13082763777246,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.133297539607462,
+   1.1283631188266476
+  ],
+  "ntt_slow_max": 1.133297539607462,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4610627.0,
+   4608720.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   132980.0,
+   132401.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 8,
+  "t": 8,
+  "logN": 21,
+  "tier": "slow",
+  "design": "olepb",
+  "spu_ms": 84.04526159999999,
+  "ntt_ms": 2.144018207999999,
+  "ntt_meas_ms": 2.144,
+  "spu_slow": 1.002171888565811,
+  "ntt_slow": 1.13082763777246,
+  "nic_ms": 55.05024,
+  "pcg_ms": 84.22779854267964,
+  "pcg_nocont_ms": 84.04526159999999,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.13082763777246,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.133297539607462,
+   1.1283631188266476
+  ],
+  "ntt_slow_max": 1.133297539607462,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4610627.0,
+   4608720.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   132980.0,
+   132401.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 8,
+  "t": 8,
+  "logN": 22,
+  "tier": "fast",
+  "design": "olepb",
+  "spu_ms": 168.09052319999998,
+  "ntt_ms": 4.595261823999998,
+  "ntt_meas_ms": 4.5952,
+  "spu_slow": 1.002171888565811,
+  "ntt_slow": 1.0586386922361897,
+  "nic_ms": 0.5767168,
+  "pcg_ms": 168.45559708535927,
+  "pcg_nocont_ms": 168.09052319999998,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.0586386922361897,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.0612981725064814,
+   1.0559858762902994
+  ],
+  "ntt_slow_max": 1.0612981725064814,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4610627.0,
+   4608720.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   133454.0,
+   132786.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 8,
+  "t": 8,
+  "logN": 22,
+  "tier": "slow",
+  "design": "olepb",
+  "spu_ms": 168.09052319999998,
+  "ntt_ms": 4.595261823999998,
+  "ntt_meas_ms": 4.5952,
+  "spu_slow": 1.002171888565811,
+  "ntt_slow": 1.0586386922361897,
+  "nic_ms": 57.67168,
+  "pcg_ms": 168.45559708535927,
+  "pcg_nocont_ms": 168.09052319999998,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.0586386922361897,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.0612981725064814,
+   1.0559858762902994
+  ],
+  "ntt_slow_max": 1.0612981725064814,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4610627.0,
+   4608720.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   133454.0,
+   132786.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 8,
+  "t": 8,
+  "logN": 23,
+  "tier": "fast",
+  "design": "olepb",
+  "spu_ms": 336.18104639999996,
+  "ntt_ms": 9.932805375999996,
+  "ntt_meas_ms": 9.9328,
+  "spu_slow": 1.003619814276352,
+  "ntt_slow": 1.005505577663008,
+  "nic_ms": 0.6029312,
+  "pcg_ms": 337.3979593511976,
+  "pcg_nocont_ms": 336.18104639999996,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.005505577663008,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.0089108328059926,
+   1.0021118158673161
+  ],
+  "ntt_slow_max": 1.0089108328059926,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4616432.0,
+   4616235.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   137113.0,
+   136189.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 8,
+  "t": 8,
+  "logN": 23,
+  "tier": "slow",
+  "design": "olepb",
+  "spu_ms": 336.18104639999996,
+  "ntt_ms": 9.932805375999996,
+  "ntt_meas_ms": 9.9328,
+  "spu_slow": 1.003619814276352,
+  "ntt_slow": 1.005505577663008,
+  "nic_ms": 60.29312,
+  "pcg_ms": 337.3979593511976,
+  "pcg_nocont_ms": 336.18104639999996,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.005505577663008,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.0089108328059926,
+   1.0021118158673161
+  ],
+  "ntt_slow_max": 1.0089108328059926,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4616432.0,
+   4616235.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   137113.0,
+   136189.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 8,
+  "t": 8,
+  "logN": 24,
+  "tier": "fast",
+  "design": "olepb",
+  "spu_ms": 672.3620927999999,
+  "ntt_ms": 21.644865023999998,
+  "ntt_meas_ms": 21.6448,
+  "spu_slow": 1.002171888565811,
+  "ntt_slow": 1.0,
+  "nic_ms": 0.6291456000000001,
+  "pcg_ms": 673.8223883414371,
+  "pcg_nocont_ms": 672.3620927999999,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.0,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.0,
+   1.0
+  ],
+  "ntt_slow_max": 1.0,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4610627.0,
+   4608720.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   148074.0,
+   148074.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 8,
+  "t": 8,
+  "logN": 24,
+  "tier": "slow",
+  "design": "olepb",
+  "spu_ms": 672.3620927999999,
+  "ntt_ms": 21.644865023999998,
+  "ntt_meas_ms": 21.6448,
+  "spu_slow": 1.002171888565811,
+  "ntt_slow": 1.0,
+  "nic_ms": 62.91456000000001,
+  "pcg_ms": 673.8223883414371,
+  "pcg_nocont_ms": 672.3620927999999,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.0,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.0,
+   1.0
+  ],
+  "ntt_slow_max": 1.0,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4610627.0,
+   4608720.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   148074.0,
+   148074.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 2,
+  "t": 64,
+  "logN": 20,
+  "tier": "fast",
+  "design": "olepb",
+  "spu_ms": 21.011315399999997,
+  "ntt_ms": 0.10782763999999999,
+  "ntt_meas_ms": 0.1076,
+  "spu_slow": 1.0010859442829056,
+  "ntt_slow": 1.4705969503720608,
+  "nic_ms": 1.7825792000000003,
+  "pcg_ms": 21.034132517834955,
+  "pcg_nocont_ms": 21.011315399999997,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.4705969503720608,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.478966320694768,
+   1.4622749417496292
+  ],
+  "ntt_slow_max": 1.478966320694768,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4606442.0,
+   4602915.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   34911.0,
+   34517.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 2,
+  "t": 64,
+  "logN": 20,
+  "tier": "slow",
+  "design": "olepb",
+  "spu_ms": 21.011315399999997,
+  "ntt_ms": 0.10782763999999999,
+  "ntt_meas_ms": 0.1076,
+  "spu_slow": 1.0010859442829056,
+  "ntt_slow": 1.4705969503720608,
+  "nic_ms": 178.25792,
+  "pcg_ms": 178.25792,
+  "pcg_nocont_ms": 178.25792,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.4705969503720608,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.478966320694768,
+   1.4622749417496292
+  ],
+  "ntt_slow_max": 1.478966320694768,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4606442.0,
+   4602915.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   34911.0,
+   34517.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 2,
+  "t": 64,
+  "logN": 21,
+  "tier": "fast",
+  "design": "olepb",
+  "spu_ms": 42.022630799999995,
+  "ntt_ms": 0.21318855999999994,
+  "ntt_meas_ms": 0.2124,
+  "spu_slow": 1.0010859442829056,
+  "ntt_slow": 1.4845270988521608,
+  "nic_ms": 1.8874368000000001,
+  "pcg_ms": 42.06826503566991,
+  "pcg_nocont_ms": 42.022630799999995,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.4845270988521608,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.492993357617313,
+   1.4761088493679022
+  ],
+  "ntt_slow_max": 1.492993357617313,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4606442.0,
+   4602915.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   34839.0,
+   34445.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 2,
+  "t": 64,
+  "logN": 21,
+  "tier": "slow",
+  "design": "olepb",
+  "spu_ms": 42.022630799999995,
+  "ntt_ms": 0.21318855999999994,
+  "ntt_meas_ms": 0.2124,
+  "spu_slow": 1.0010859442829056,
+  "ntt_slow": 1.4845270988521608,
+  "nic_ms": 188.74368,
+  "pcg_ms": 188.74368,
+  "pcg_nocont_ms": 188.74368,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.4845270988521608,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.492993357617313,
+   1.4761088493679022
+  ],
+  "ntt_slow_max": 1.492993357617313,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4606442.0,
+   4602915.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   34839.0,
+   34445.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 2,
+  "t": 64,
+  "logN": 22,
+  "tier": "fast",
+  "design": "olepb",
+  "spu_ms": 84.04526159999999,
+  "ntt_ms": 0.526014336,
+  "ntt_meas_ms": 0.526,
+  "spu_slow": 1.0010859442829056,
+  "ntt_slow": 1.2486265170321724,
+  "nic_ms": 1.9922944000000002,
+  "pcg_ms": 84.13653007133982,
+  "pcg_nocont_ms": 84.04526159999999,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.2486265170321724,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.2554883979435876,
+   1.2418021397804642
+  ],
+  "ntt_slow_max": 1.2554883979435876,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4606442.0,
+   4602915.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   36143.0,
+   35749.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 2,
+  "t": 64,
+  "logN": 22,
+  "tier": "slow",
+  "design": "olepb",
+  "spu_ms": 84.04526159999999,
+  "ntt_ms": 0.526014336,
+  "ntt_meas_ms": 0.526,
+  "spu_slow": 1.0010859442829056,
+  "ntt_slow": 1.2486265170321724,
+  "nic_ms": 199.22944,
+  "pcg_ms": 199.22944,
+  "pcg_nocont_ms": 199.22944,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.2486265170321724,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.2554883979435876,
+   1.2418021397804642
+  ],
+  "ntt_slow_max": 1.2554883979435876,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4606442.0,
+   4602915.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   36143.0,
+   35749.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 2,
+  "t": 64,
+  "logN": 23,
+  "tier": "fast",
+  "design": "olepb",
+  "spu_ms": 168.09052319999998,
+  "ntt_ms": 1.1307444479999997,
+  "ntt_meas_ms": 1.1308,
+  "spu_slow": 1.0010859442829056,
+  "ntt_slow": 1.1780579040115484,
+  "nic_ms": 2.0971520000000003,
+  "pcg_ms": 168.27306014267964,
+  "pcg_nocont_ms": 168.09052319999998,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.1780579040115484,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.1844418589619288,
+   1.171708357572232
+  ],
+  "ntt_slow_max": 1.1844418589619288,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4606442.0,
+   4602915.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   36649.0,
+   36255.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 2,
+  "t": 64,
+  "logN": 23,
+  "tier": "slow",
+  "design": "olepb",
+  "spu_ms": 168.09052319999998,
+  "ntt_ms": 1.1307444479999997,
+  "ntt_meas_ms": 1.1308,
+  "spu_slow": 1.0010859442829056,
+  "ntt_slow": 1.1780579040115484,
+  "nic_ms": 209.7152,
+  "pcg_ms": 209.7152,
+  "pcg_nocont_ms": 209.7152,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.1780579040115484,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.1844418589619288,
+   1.171708357572232
+  ],
+  "ntt_slow_max": 1.1844418589619288,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4606442.0,
+   4602915.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   36649.0,
+   36255.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 2,
+  "t": 64,
+  "logN": 24,
+  "tier": "fast",
+  "design": "olepb",
+  "spu_ms": 336.18104639999996,
+  "ntt_ms": 2.4159969279999998,
+  "ntt_meas_ms": 2.416,
+  "spu_slow": 1.0010859442829056,
+  "ntt_slow": 1.1177842098454847,
+  "nic_ms": 2.2020096000000002,
+  "pcg_ms": 336.5461202853593,
+  "pcg_nocont_ms": 336.18104639999996,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.1177842098454847,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.1237596805421104,
+   1.1118405130687319
+  ],
+  "ntt_slow_max": 1.1237596805421104,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4606442.0,
+   4602915.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   37147.0,
+   36753.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 2,
+  "t": 64,
+  "logN": 24,
+  "tier": "slow",
+  "design": "olepb",
+  "spu_ms": 336.18104639999996,
+  "ntt_ms": 2.4159969279999998,
+  "ntt_meas_ms": 2.416,
+  "spu_slow": 1.0010859442829056,
+  "ntt_slow": 1.1177842098454847,
+  "nic_ms": 220.20096,
+  "pcg_ms": 336.5461202853593,
+  "pcg_nocont_ms": 336.18104639999996,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.1177842098454847,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.1237596805421104,
+   1.1118405130687319
+  ],
+  "ntt_slow_max": 1.1237596805421104,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4606442.0,
+   4602915.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   37147.0,
+   36753.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 2,
+  "t": 128,
+  "logN": 20,
+  "tier": "fast",
+  "design": "olepb",
+  "spu_ms": 42.022630799999995,
+  "ntt_ms": 0.10761294399999999,
+  "ntt_meas_ms": 0.1076,
+  "spu_slow": 1.0007239628552704,
+  "ntt_slow": 1.6436516355801636,
+  "nic_ms": 6.710886400000001,
+  "pcg_ms": 42.05305362377994,
+  "pcg_nocont_ms": 42.022630799999995,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.6436516355801636,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.6598183207403006,
+   1.6276424144664232
+  ],
+  "ntt_slow_max": 1.6598183207403006,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4603112.0,
+   4602915.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   19551.0,
+   19172.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 2,
+  "t": 128,
+  "logN": 20,
+  "tier": "slow",
+  "design": "olepb",
+  "spu_ms": 42.022630799999995,
+  "ntt_ms": 0.10761294399999999,
+  "ntt_meas_ms": 0.1076,
+  "spu_slow": 1.0007239628552704,
+  "ntt_slow": 1.6436516355801636,
+  "nic_ms": 671.08864,
+  "pcg_ms": 671.08864,
+  "pcg_nocont_ms": 671.08864,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.6436516355801636,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.6598183207403006,
+   1.6276424144664232
+  ],
+  "ntt_slow_max": 1.6598183207403006,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4603112.0,
+   4602915.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   19551.0,
+   19172.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 2,
+  "t": 128,
+  "logN": 21,
+  "tier": "fast",
+  "design": "olepb",
+  "spu_ms": 84.04526159999999,
+  "ntt_ms": 0.21241199999999993,
+  "ntt_meas_ms": 0.2124,
+  "spu_slow": 1.0007239628552704,
+  "ntt_slow": 1.6640597701762179,
+  "nic_ms": 7.130316800000001,
+  "pcg_ms": 84.10610724755988,
+  "pcg_nocont_ms": 84.04526159999999,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.6640597701762179,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.6793118279569892,
+   1.6489462365591399
+  ],
+  "ntt_slow_max": 1.6793118279569892,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4603112.0,
+   4602915.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   19522.0,
+   19169.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 2,
+  "t": 128,
+  "logN": 21,
+  "tier": "slow",
+  "design": "olepb",
+  "spu_ms": 84.04526159999999,
+  "ntt_ms": 0.21241199999999993,
+  "ntt_meas_ms": 0.2124,
+  "spu_slow": 1.0007239628552704,
+  "ntt_slow": 1.6640597701762179,
+  "nic_ms": 713.03168,
+  "pcg_ms": 713.03168,
+  "pcg_nocont_ms": 713.03168,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.6640597701762179,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.6793118279569892,
+   1.6489462365591399
+  ],
+  "ntt_slow_max": 1.6793118279569892,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4603112.0,
+   4602915.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   19522.0,
+   19169.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 2,
+  "t": 128,
+  "logN": 22,
+  "tier": "fast",
+  "design": "olepb",
+  "spu_ms": 168.09052319999998,
+  "ntt_ms": 0.5259777919999999,
+  "ntt_meas_ms": 0.526,
+  "spu_slow": 1.0007239628552704,
+  "ntt_slow": 1.3870279428405974,
+  "nic_ms": 7.5497472000000005,
+  "pcg_ms": 168.21221449511975,
+  "pcg_nocont_ms": 168.09052319999998,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.3870279428405974,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.4010282776349614,
+   1.3731675119849927
+  ],
+  "ntt_slow_max": 1.4010282776349614,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4603112.0,
+   4602915.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   20165.0,
+   19764.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 2,
+  "t": 128,
+  "logN": 22,
+  "tier": "slow",
+  "design": "olepb",
+  "spu_ms": 168.09052319999998,
+  "ntt_ms": 0.5259777919999999,
+  "ntt_meas_ms": 0.526,
+  "spu_slow": 1.0007239628552704,
+  "ntt_slow": 1.3870279428405974,
+  "nic_ms": 754.97472,
+  "pcg_ms": 754.97472,
+  "pcg_nocont_ms": 754.97472,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.3870279428405974,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.4010282776349614,
+   1.3731675119849927
+  ],
+  "ntt_slow_max": 1.4010282776349614,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4603112.0,
+   4602915.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   20165.0,
+   19764.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 2,
+  "t": 128,
+  "logN": 23,
+  "tier": "fast",
+  "design": "olepb",
+  "spu_ms": 336.18104639999996,
+  "ntt_ms": 1.1308175359999997,
+  "ntt_meas_ms": 1.1308,
+  "spu_slow": 1.0007239628552704,
+  "ntt_slow": 1.3067157336054909,
+  "nic_ms": 7.969177600000001,
+  "pcg_ms": 336.4244289902395,
+  "pcg_nocont_ms": 336.18104639999996,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.3067157336054909,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.3197388831437435,
+   1.293821096173733
+  ],
+  "ntt_slow_max": 1.3197388831437435,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4603112.0,
+   4602915.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   20419.0,
+   20018.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 2,
+  "t": 128,
+  "logN": 23,
+  "tier": "slow",
+  "design": "olepb",
+  "spu_ms": 336.18104639999996,
+  "ntt_ms": 1.1308175359999997,
+  "ntt_meas_ms": 1.1308,
+  "spu_slow": 1.0007239628552704,
+  "ntt_slow": 1.3067157336054909,
+  "nic_ms": 796.91776,
+  "pcg_ms": 796.91776,
+  "pcg_nocont_ms": 796.91776,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.3067157336054909,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.3197388831437435,
+   1.293821096173733
+  ],
+  "ntt_slow_max": 1.3197388831437435,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4603112.0,
+   4602915.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   20419.0,
+   20018.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 2,
+  "t": 128,
+  "logN": 24,
+  "tier": "fast",
+  "design": "olepb",
+  "spu_ms": 672.3620927999999,
+  "ntt_ms": 2.415850752,
+  "ntt_meas_ms": 2.416,
+  "spu_slow": 1.0007239628552704,
+  "ntt_slow": 1.2383080944902245,
+  "nic_ms": 8.388608000000001,
+  "pcg_ms": 672.848857980479,
+  "pcg_nocont_ms": 672.3620927999999,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.2383080944902245,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.2504991831548375,
+   1.2262358564772795
+  ],
+  "ntt_slow_max": 1.2504991831548375,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4603112.0,
+   4602915.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   20667.0,
+   20266.0
+  ]
+ },
+ {
+  "org": "pro6000",
+  "c": 2,
+  "t": 128,
+  "logN": 24,
+  "tier": "slow",
+  "design": "olepb",
+  "spu_ms": 672.3620927999999,
+  "ntt_ms": 2.415850752,
+  "ntt_meas_ms": 2.416,
+  "spu_slow": 1.0007239628552704,
+  "ntt_slow": 1.2383080944902245,
+  "nic_ms": 838.8608,
+  "pcg_ms": 838.8608,
+  "pcg_nocont_ms": 838.8608,
+  "gpu_ms": NaN,
+  "spu_share": 1.0,
+  "sm_slow": 1.2383080944902245,
+  "base_serial_ms": NaN,
+  "base_overlap_ms": NaN,
+  "gpu_cheddar_ms": NaN,
+  "base_overlap_cheddar_ms": NaN,
+  "gpu_ole_ms": NaN,
+  "base_overlap_ole_ms": NaN,
+  "gpu_olep_ms": NaN,
+  "tail_ms": 0.0,
+  "base_paper_ms": NaN,
+  "g": null,
+  "n": 1,
+  "ntt_slow_batches": [
+   1.2504991831548375,
+   1.2262358564772795
+  ],
+  "ntt_slow_max": 1.2504991831548375,
+  "job_wait_ck": 0.0,
+  "batch_ck": [
+   4599674.0,
+   4603112.0,
+   4602915.0
+  ],
+  "batch_alone_ck": [
+   4599674.0,
+   4599782.0,
+   4599585.0
+  ],
+  "ntt_ck": [
+   20667.0,
+   20266.0
+  ]
+ }
+]

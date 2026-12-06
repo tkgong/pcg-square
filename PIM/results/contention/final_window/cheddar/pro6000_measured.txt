@@ -6,7 +6,7 @@ RTX PRO 6000 Blackwell (96 GB GDDR7): GPU MEASURED (the jobs' reports and csvs, 
    children    11.823 ms    1453.1 GB/s       =  95% of its bound (memory roof);  time at 2 / 32 rounds: 1.00x / 1.00x
    sums         3.227 ms      83.2 G blocks/s =  94% of its bound (compute roof);  time at 2 / 32 rounds: 0.89x / 3.60x
    scatter      4.455 ms      60.3 G blocks/s =  68% of its bound (compute roof);  time at 2 / 32 rounds: 0.94x / 2.72x
-   kernels bound by the compute roof: 54% of the kernel time; the PRF alone at 2 / 32 rounds: 13.6x / 0.26x its rate at 8
+   kernels bound by the compute roof: 30% of the kernel time; the PRF alone at 2 / 32 rounds: 13.6x / 0.26x its rate at 8
 
 2. DPF stage, binary tree, A = 1: GPU baseline ms (measured: expand, output layer, total) | 1024 SPUs ms (simulated, alone) | GPU / SPU
    SPU window: 4,599,675 CK x 0.571 ns = 2.626 ms per 16 subtrees of 2^12 leaves per SPU = 25.6 G leaves/s
@@ -46,8 +46,10 @@ RTX PRO 6000 Blackwell (96 GB GDDR7): GPU MEASURED (the jobs' reports and csvs, 
    baseline NTT = fastest SM-only design of the report (geomean 1.48 ms; DPF 281.8 ms); NTT lane of PCG^2 = olepb (geomean 1.48 ms)
    co-run slowdowns of the two lanes       |   alpha = 500 us (paper)   |      40 Gbps (paper)       |      400 Mbps (paper)     
    none (the lanes alone)                  |     2.76x (24 / 0 / 0)     |     2.76x (24 / 0 / 0)     |     2.00x (13 / 0 / 11)      [24 cells]
+   PRO 6000's co-simulated window          |     2.75x (24 / 0 / 0)     |     2.75x (24 / 0 / 0)     |     2.00x (13 / 0 / 11)      [24 cells]
    L40S's co-simulated window              |     2.78x (22 / 0 / 0)     |     2.78x (22 / 0 / 0)     |     2.04x (12 / 0 / 10)      [22 cells]
    B200's co-simulated window              |     2.76x (24 / 0 / 0)     |     2.76x (24 / 0 / 0)     |     2.00x (13 / 0 / 11)      [24 cells]
+   contention on the PRO 6000 (its co-simulated window, 25 cells): SPU lane x 1.0021 (max 1.0036), NTT lane x 1.202 (max 1.664)
    before the measurement (pro6000_estimate.txt): 3.1x .. 3.5x / the same / 2.2x .. 2.4x; measured L40S 2.22 / 2.22 / 1.92, B200 8.46 / 9.16 / 3.29 (22 cells)
 
 4. Communication-aware scheduling and tree shape (no co-run slowdown), geomean: baseline ms | PCG^2 ms | speedup
@@ -65,7 +67,7 @@ RTX PRO 6000 Blackwell (96 GB GDDR7): GPU MEASURED (the jobs' reports and csvs, 
    SPU windows of the wide-leaf and m-ary shapes: the per-op cycle counts are the generator's formula (gen_dpf_tree_trace.py --radix / --leaf-a), not RTL.
 
 5. GGM throughput against Ironman (aim_ext.py's method; Ironman: one core per channel), every SPU and every Ironman core at 1 GHz
-   simulated array speed vs the revision's array (2 banks per unit, DRAM clock) on GDDR7_RTX6KBW: 1 unit/bank at 1 GHz 1.170x (clock ratio alone: 1.143x)
+   simulated array speed vs the revision's array (2 banks per unit, DRAM clock) on GDDR7_RTX6KBW: 1 unit/bank at 1 GHz 1.170x, at the DRAM clock 2.000x (clock ratio alone: 1.143x)
    GGM throughput 162 G leaves/s vs Ironman 64 G (64 cores) -> 2.54x  (Ironman's cores at the DRAM clock, 1.75 GHz, as in the revision: 112 G, 1.45x; the revision's array against that: 139 G, 1.24x)
 
 6. Interference measured on the PRO 6000 (360 rows, 0 with mismatches; aggressor sizes 8 .. 64 thread blocks, every run complete:
@@ -75,3 +77,4 @@ RTX PRO 6000 Blackwell (96 GB GDDR7): GPU MEASURED (the jobs' reports and csvs, 
    10.0% | x1.033 (1.010 - 1.069) | x1.033 (1.010 - 1.069)   (10 rows)
    15.0% | x1.048 (1.019 - 1.092) | x1.051 (1.021 - 1.094)   (10 rows)
    20.0% | x1.066 (1.029 - 1.140) | x1.068 (1.035 - 1.150)   (10 rows)
+   co-simulated NTT lane (olepb) beside the SPUs, pipelined batches, two copies of g (win31_pipe_pro6000): x1.202 (max 1.679), 25 cells
