@@ -24,18 +24,18 @@ RTX PRO 6000: 1024 SPUs, PIM power 15.65 W; GPU board power: idle with a context
   400 Mbps (2,64)    5 |       299.1      216.3    1.38x |      100.0     19.87     5.03x
   400 Mbps (2,128)   4 |       738.8      732.5    1.01x |      175.2     62.95     2.78x
 
-A100: 1280 SPUs, PIM power 19.56 W; no power samples: energy not computed
+A100: 1280 SPUs, PIM power 19.56 W; GPU board power: idle with a context 74.7 W, DPF (gpudpf_c*t*) (8,4) 239, (4,16) 322, (8,8) 290, (2,64) 359, (2,128) 361 W, NTT (merge, logN 22) b4 389, b16 363, b64 397 W
   tier     (c,t)   cells | baseline ms   PCG^2 ms  speedup | baseline J   PCG^2 J  energy ratio
-  40 Gbps  (8,4)     5 |       538.9       68.7    7.84x |       -         -        -
-  40 Gbps  (4,16)    5 |       359.9       68.6    5.25x |       -         -        -
-  40 Gbps  (8,8)     5 |       838.7      137.1    6.12x |       -         -        -
-  40 Gbps  (2,64)    4 |       233.7       48.4    4.82x |       -         -        -
-  40 Gbps  (2,128)   3 |       314.0       68.4    4.59x |       -         -        -
-  400 Mbps (8,4)     5 |       538.9       68.7    7.84x |       -         -        -
-  400 Mbps (4,16)    5 |       359.9       92.4    3.90x |       -         -        -
-  400 Mbps (8,8)     5 |       838.7      149.2    5.62x |       -         -        -
-  400 Mbps (2,64)    4 |       285.7      193.6    1.48x |       -         -        -
-  400 Mbps (2,128)   3 |       712.2      712.2    1.00x |       -         -        -
+  40 Gbps  (8,4)     5 |       538.9       68.7    7.84x |      130.4      9.68    13.47x
+  40 Gbps  (4,16)    5 |       359.9       68.6    5.25x |      115.9      7.39    15.69x
+  40 Gbps  (8,8)     5 |       838.7      137.1    6.12x |      243.8     16.17    15.08x
+  40 Gbps  (2,64)    4 |       233.7       48.4    4.82x |       83.9      4.83    17.35x
+  40 Gbps  (2,128)   3 |       314.0       68.4    4.59x |      113.4      6.65    17.05x
+  400 Mbps (8,4)     5 |       538.9       68.7    7.84x |      130.4      9.68    13.47x
+  400 Mbps (4,16)    5 |       359.9       92.4    3.90x |      115.9      9.29    12.48x
+  400 Mbps (8,8)     5 |       838.7      149.2    5.62x |      243.8     17.13    14.23x
+  400 Mbps (2,64)    4 |       285.7      193.6    1.48x |       88.3     15.99     5.52x
+  400 Mbps (2,128)   3 |       712.2      712.2    1.00x |      147.3     54.97     2.68x
 
 B200: 4096 SPUs, PIM power 62.61 W; GPU board power: idle with a context 235.4 W, DPF (dpf_c*t*) (8,4) 477, (4,16) 636, (8,8) 534, (2,64) 682, (2,128) 619 W, NTT (merge, logN 22) b4 623, b16 559, b64 634 W  [DPF power: the archived half-tree bench's phase]
   tier     (c,t)   cells | baseline ms   PCG^2 ms  speedup | baseline J   PCG^2 J  energy ratio
