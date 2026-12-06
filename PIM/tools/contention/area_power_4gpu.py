@@ -36,4 +36,11 @@ for F in (15.0, 14.0, 16.0):
     h = HP * (F / HP_NM) ** 2
     L.append(f"   1z = {F:g} nm: unit {h:.3f} mm2 -> SPU {A:.6f} mm2 = {100 * A / h:.1f}% of it ({100 * (A / h - 1):+.1f}%)" + (" | one such unit per bank on our dies against the SPU: "
              + "; ".join(f"{name} {100 * per * h / dies[0][0]:.1f}% vs {100 * per * A / dies[0][0]:.1f}%" for name, n, per, dies, tdp in ROWS) if F == 15.0 else ""))
-open(os.path.join(OUT, "area_power_4gpu.txt"), "w").write("\n".join(L) + "\n"); print("\n".join(L[-6:]))
+# The SPU's added logic (Compute 24.993 + LSU 34.877 = 59.870 e-3 mm^2 at 1z) projected to the HBM-PIM unit's 20 nm DRAM process, (20 nm / F)^2,
+# and added to that unit: overhead over the 0.712 mm^2 unit and over the 84.4 mm^2 die (32 units as fabricated; 64 = one per bank).
+ADD = (24.993 + 34.877) / 1e3
+L += ["", f"SPU added logic (Compute + LSU) {ADD:.6f} mm2 at 1z, projected to 20 nm and added to the HBM-PIM unit [F of 1z ASSUMED]:"]
+for F in (15.0, 14.0, 16.0):
+    x = ADD * (HP_NM / F) ** 2
+    L.append(f"   1z = {F:g} nm: {x:.4f} mm2 per unit = +{100 * x / HP:.1f}% of the {HP} mm2 unit | per die: 32 units {32 * x:.2f} mm2 = {100 * 32 * x / HP_DIE:.2f}% of {HP_DIE} mm2, 64 units {64 * x:.2f} mm2 = {100 * 64 * x / HP_DIE:.2f}%")
+open(os.path.join(OUT, "area_power_4gpu.txt"), "w").write("\n".join(L) + "\n"); print("\n".join(L[-4:]))

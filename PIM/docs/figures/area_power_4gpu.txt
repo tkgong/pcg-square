@@ -29,3 +29,8 @@ projected to 1z by (F / 20 nm)^2 [F of 1z ASSUMED]:
    1z = 15 nm: unit 0.400 mm2 -> SPU 0.251120 mm2 = 62.7% of it (-37.3%) | one such unit per bank on our dies against the SPU: L40S 17.6% vs 11.1%; RTX PRO 6000 16.5% vs 10.3%; A100 11.7% vs 7.3%; B200 21.2% vs 13.3%
    1z = 14 nm: unit 0.349 mm2 -> SPU 0.251120 mm2 = 72.0% of it (-28.0%)
    1z = 16 nm: unit 0.456 mm2 -> SPU 0.251120 mm2 = 55.1% of it (-44.9%)
+
+SPU added logic (Compute + LSU) 0.059870 mm2 at 1z, projected to 20 nm and added to the HBM-PIM unit [F of 1z ASSUMED]:
+   1z = 15 nm: 0.1064 mm2 per unit = +14.9% of the 0.712 mm2 unit | per die: 32 units 3.41 mm2 = 4.04% of 84.4 mm2, 64 units 6.81 mm2 = 8.07%
+   1z = 14 nm: 0.1222 mm2 per unit = +17.2% of the 0.712 mm2 unit | per die: 32 units 3.91 mm2 = 4.63% of 84.4 mm2, 64 units 7.82 mm2 = 9.27%
+   1z = 16 nm: 0.0935 mm2 per unit = +13.1% of the 0.712 mm2 unit | per die: 32 units 2.99 mm2 = 3.55% of 84.4 mm2, 64 units 5.99 mm2 = 7.09%
