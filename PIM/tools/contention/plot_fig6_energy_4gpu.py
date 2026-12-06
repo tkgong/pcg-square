@@ -36,6 +36,7 @@ GPUS = [("L40S", "l40s", "win31_pipe", "l40s", 384, "results_l40s/power_gpudpf")
         ("A100", "a100", "win31_pipe", "a100", 1280, "results_a100/power"), ("B200", "b200", "win31_pipe", "b200", 4096, "results_b200/power")]
 SPU_MW = 34.391 * 1.0 / 2.25
 PER_MUL = ("merge", "cheddar", "f4c_full"); PER_OUT = ("ole", "ole_t", "olep", "olepb", "tpf", "tptf", "tpcf", "mpf", "strmf")   # aim_ext.py's
+HEIGHT = 1.30                                                              # inches; the submitted figure is 2.35
 COL = ["#C8322B", "#F2A5A0", "#D9A21B", "#F6E9AB"]                         # the submitted figure's four colours
 LAB = ["GPU baseline runtime", "PCG$^2$ runtime", "GPU baseline energy", "PCG$^2$ energy"]
 
@@ -75,6 +76,8 @@ def power(pdir):
         for r in csv.reader(open(tr)):
             try: trace.append((ts(r[0]), float(r[1].replace(" W", ""))))
             except Exception: pass
+    pp = os.path.join(GB, pdir, "phase_power.csv")   # phase,watts: the same mean computed beside the trace (the trace itself not in the repository)
+    if not trace and os.path.exists(pp): return {r["phase"]: float(r["watts"]) for r in csv.DictReader(open(pp)) if r["watts"] not in ("", "nan", "NA")}
     for r in csv.DictReader(open(ph)):
         s, e = float(r["start"]), float(r["end"]); en = r.get("energy_mJ", "NA")
         if en not in ("NA", "", None): P[r["phase"]] = float(en) / 1e3 / (e - s)
@@ -91,7 +94,8 @@ def p_ntt(P, lg, b):
 
 
 def figure(name, D, ncell, has_e, path):
-    fig, axes = plt.subplots(1, 2, figsize=(7.16, 2.35), sharey=True, gridspec_kw=dict(wspace=0.06, left=0.075, right=0.925, top=0.80, bottom=0.24))
+    # compact: the least height that keeps 6.4 pt labels apart (panel titles inside the axes, tick labels at the decades only)
+    fig, axes = plt.subplots(1, 2, figsize=(7.16, HEIGHT), sharey=True, gridspec_kw=dict(wspace=0.06, left=0.075, right=0.925, top=0.86, bottom=0.34))
     n = len(CFG); span, nser = 0.86, 4; w = span / nser * 0.92
     ev = [D[t][i][k] for t in D for i in range(n) for k in (2, 3)] if has_e else [1.0]
     elo = 10 ** math.floor(math.log10(min(ev) / 1.5)); ehi = elo * 25000 / 15            # as many decades as the runtime axis
@@ -101,21 +105,21 @@ def figure(name, D, ncell, has_e, path):
             x = np.arange(n) + (si - (nser - 1) / 2) * (span / nser); a_ = ax if si < 2 else rax
             if si >= 2 and not has_e: continue
             a_.bar(x, [D[tier][i][si] for i in range(n)], w, color=COL[si], edgecolor="black", linewidth=0.35, zorder=3, label=LAB[si] if ax is axes[0] else None)
-        if not has_e: ax.text(0.5, 0.93, "energy: no power samples of this GPU in the repository", transform=ax.transAxes, fontsize=6.0, ha="center", va="top", color="0.35")
+        if not has_e: ax.text(0.985, 0.93, "energy: no power samples of this GPU", transform=ax.transAxes, fontsize=6.0, ha="right", va="top", color="0.35")
         tk = [t_ for e_ in range(-2, 6) for t_ in (10 ** e_, 2 * 10 ** e_, 5 * 10 ** e_) if elo <= t_ <= ehi]
-        rax.set_yticks(tk); rax.set_yticklabels([f"{t_:g}" for t_ in tk] if ax is axes[1] else []); rax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator())
+        rax.set_yticks(tk); rax.set_yticklabels([(f"{t_:g}" if abs(math.log10(t_) - round(math.log10(t_))) < 1e-9 else "") for t_ in tk] if ax is axes[1] else []); rax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator())
         rax.tick_params(labelsize=6.4, pad=1.5)
         if ax is axes[1]: rax.set_ylabel("energy (J, log)", fontsize=7.6, labelpad=2)
         ax.set_yscale("log"); ax.set_ylim(15, 25000)
-        ax.set_yticks([20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]); ax.set_yticklabels(["0.02", "0.05", "0.1", "0.2", "0.5", "1", "2", "5", "10", "20"])
+        ax.set_yticks([20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]); ax.set_yticklabels(["0.02", "", "0.1", "", "", "1", "", "", "10", ""])
         ax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator()); ax.set_xticks(range(n))
         ax.set_xticklabels([f"{c},{t}\n" + (f"{a:.0f}µs" if a < 1000 else f"{a / 1000:.1f}ms") for (c, t), a in zip(CFG, ALPHA[tier])], fontsize=6.4)
-        ax.set_xlabel(r"$(c,t)$  /  resulting $\alpha$", fontsize=7.6, labelpad=1); ax.set_title(f"{name}, Comm. BW {title}", fontsize=7.6, pad=2.5)
+        ax.set_xlabel(r"$(c,t)$  /  resulting $\alpha$", fontsize=7.6, labelpad=1); ax.text(0.012, 0.95, f"{name}, Comm. BW {title}", transform=ax.transAxes, fontsize=7.0, ha="left", va="top", zorder=9, bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.85))
         ax.grid(axis="y", lw=0.4, color="0.9", zorder=0); ax.set_axisbelow(True); ax.tick_params(labelsize=6.4, pad=1.5); ax.set_xlim(-0.58, n - 0.42)
     axes[0].set_ylabel("runtime (ms, log)", fontsize=7.6, labelpad=2)
-    axes[0].text(0.0, 1.015, r"$\times10^3$", transform=axes[0].transAxes, fontsize=6.4, ha="left", va="bottom")
+    axes[0].text(0.0, 1.02, r"$\times10^3$", transform=axes[0].transAxes, fontsize=6.4, ha="left", va="bottom")
     hs = [matplotlib.patches.Patch(facecolor=COL[i], edgecolor="black", linewidth=0.35, label=LAB[i]) for i in range(4 if has_e else 2)]
-    fig.legend(handles=hs, fontsize=6.4, ncol=4, loc="upper center", bbox_to_anchor=(0.5, 1.03), frameon=False, columnspacing=1.4, handlelength=1.2, handletextpad=0.5)
+    fig.legend(handles=hs, fontsize=6.4, ncol=4, loc="lower center", bbox_to_anchor=(0.5, 0.86), frameon=False, borderaxespad=0.15, columnspacing=1.4, handlelength=1.2, handletextpad=0.5)
     for ext in ("png", "pdf"): fig.savefig(f"{path}.{ext}", bbox_inches="tight", dpi=300, pad_inches=0.02)
     plt.close(fig)
 
