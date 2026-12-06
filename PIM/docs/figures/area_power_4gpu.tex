@@ -1,0 +1,19 @@
+\begin{table*}[t]
+\centering
+\caption{Area and power overhead of the SPU array (one SPU per bank, 0.251120\,mm$^2$ and 15.285\,mW per SPU at 1\,GHz). HBM-PIM ref.: one Samsung HBM-PIM execution unit~\cite{hbmpim} per bank on the same dies, its 0.712\,mm$^2$ at 20\,nm projected to 1z (0.400\,mm$^2$, $F=15$\,nm); its per-unit power is not reported.}
+\label{tab:area_power}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l rr rr rr rr@{}}
+\toprule
+& & & \multicolumn{2}{c}{\textbf{Area per die}} & \multicolumn{2}{c}{\textbf{Power}} & \multicolumn{2}{c}{\textbf{HBM-PIM ref.}} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+\textbf{Platform} & \textbf{SPUs} & \textbf{Total (mm$^2$)} & \textbf{mm$^2$} & \textbf{\% of die} & \textbf{W} & \textbf{\% of TDP} & \textbf{mm$^2$/die} & \textbf{\% of die} \\
+\midrule
+L40S (GDDR6, 16/die, 36.32\,mm$^2$) & 384 & 96.43 & 4.02 & $11.06\%$ & 5.87 & $1.68\%$ & 6.41 & $17.64\%$ \\
+PRO 6000 (GDDR7, 16/die, 38.85\,mm$^2$) & 1,024 & 257.15 & 4.02 & $10.34\%$ & 15.65 & $2.61\%$ & 6.41 & $16.49\%$ \\
+A100 (HBM2E, 32/die, 110\,mm$^2$) & 1,280 & 321.43 & 8.04 & $7.31\%$ & 19.56 & $4.89\%$ & 12.82 & $11.65\%$ \\
+B200 (HBM3, 64/die, 121\,mm$^2$) & 4,096 & 1028.59 & 16.07 & $13.28\%$ & 62.61 & $6.26\%$ & 25.63 & $21.18\%$ \\
+\bottomrule
+\end{tabular}
+\end{table*}

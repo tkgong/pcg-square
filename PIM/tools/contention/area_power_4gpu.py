@@ -66,3 +66,22 @@ T = ["\\begin{table}[htbp]", "\\centering",
      f"Power & device $+5.4\\%$ over HBM & {(1.907 + 11.242) / 2.25:.3f}\\,mW per unit & -- \\\\",
      "\\bottomrule", "\\end{tabular}", "\\end{table}"]
 open(os.path.join(OUT, "hbmpim_overhead.tex"), "w").write("\n".join(T) + "\n"); print("\n".join(T))
+
+# LaTeX: area and power of the SPU array per platform, with the HBM-PIM reference = one HBM-PIM execution unit per bank on the same
+# dies, its 0.712 mm^2 projected from 20 nm to 1z by (F / 20 nm)^2, F = 15 nm ASSUMED.  HBM-PIM reports no per-unit power.
+H15 = HP * (15.0 / HP_NM) ** 2
+T = ["\\begin{table*}[t]", "\\centering",
+     f"\\caption{{Area and power overhead of the SPU array (one SPU per bank, {A:.6f}\\,mm$^2$ and {P:.3f}\\,mW per SPU at 1\\,GHz). "
+     f"HBM-PIM ref.: one Samsung HBM-PIM execution unit~\\cite{{hbmpim}} per bank on the same dies, its 0.712\\,mm$^2$ at 20\\,nm projected to 1z "
+     f"({H15:.3f}\\,mm$^2$, $F=15$\\,nm); its per-unit power is not reported.}}", "\\label{tab:area_power}", "\\footnotesize", "\\setlength{\\tabcolsep}{4pt}",
+     "\\begin{tabular}{@{}l rr rr rr rr@{}}", "\\toprule",
+     "& & & \\multicolumn{2}{c}{\\textbf{Area per die}} & \\multicolumn{2}{c}{\\textbf{Power}} & \\multicolumn{2}{c}{\\textbf{HBM-PIM ref.}} \\\\",
+     "\\cmidrule(lr){4-5}\\cmidrule(lr){6-7}\\cmidrule(lr){8-9}",
+     "\\textbf{Platform} & \\textbf{SPUs} & \\textbf{Total (mm$^2$)} & \\textbf{mm$^2$} & \\textbf{\\% of die} & \\textbf{W} & \\textbf{\\% of TDP} & \\textbf{mm$^2$/die} & \\textbf{\\% of die} \\\\",
+     "\\midrule"]
+for name, n, per, dies, tdp in ROWS:
+    d, lab = dies[0]
+    T.append(f"{name.replace('RTX ', '')} ({lab.split(',')[0].replace(' die', '')}, {per}/die, {d:g}\\,mm$^2$) & {n:,} & {n * A:.2f} & {per * A:.2f} & ${100 * per * A / d:.2f}\\%$ & "
+             f"{n * P / 1e3:.2f} & ${100 * n * P / 1e3 / tdp:.2f}\\%$ & {per * H15:.2f} & ${100 * per * H15 / d:.2f}\\%$ \\\\")
+T += ["\\bottomrule", "\\end{tabular}", "\\end{table*}"]
+open(os.path.join(OUT, "area_power_4gpu.tex"), "w").write("\n".join(T) + "\n"); print("\n".join(T))
