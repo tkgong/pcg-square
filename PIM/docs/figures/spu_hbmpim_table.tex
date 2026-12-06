@@ -1,6 +1,6 @@
 \begin{table}[htbp]
 \centering
-\caption{Area and power breakdown of the SPU (1z, 1\,GHz), the Samsung HBM-PIM execution unit~\cite{hbmpim} (20\,nm DRAM, silicon), and the SPU's added logic mapped onto an HBM-PIM unit. The mapping scales area by the ratio of the two units' register area per bit; the HBM-PIM register area is estimated from its gate count.}
+\caption{Area and power breakdown of the SPU (1z, 1\,GHz), and its added logic mapped onto the Samsung HBM-PIM execution unit~\cite{hbmpim} (20\,nm DRAM, silicon). HBM-PIM uses the same GRF/SRF registers with BF16 MACs; the register area calibrates the two processes ($\times3.79$ in area, i.e., 1z $\approx$ 10\,nm).}
 \label{tab:spu_hbmpim}
 \footnotesize
 \setlength{\tabcolsep}{3.2pt}
@@ -9,26 +9,23 @@
 \toprule
 \textbf{Unit} & \textbf{Module} & \textbf{Area ($10^{-3}$ mm$^2$)} & \textbf{Power (mW)} \\
 \midrule
-\multirow{5}{*}{\textbf{SPU}}
-& Compute & 24.993 & 0.848 \\
+\multirow{5}{*}{\shortstack[l]{\textbf{SPU}\\(1z)}}
+& Compute (ChaCha) & 24.993 & 0.848 \\
 & LSU & 34.877 & 4.996 \\
-& Registers (4{,}096\,b) & 188.009 & 9.328 \\
+& Registers (GRF/SRF) & 188.009 & 9.328 \\
 & Other logic & 3.241 & 0.112 \\
 \cmidrule(lr){2-4}
 & \textbf{Total} & \textbf{251.120} & \textbf{15.285} \\
 \midrule
-\multirow{3}{*}{\textbf{HBM-PIM}}
-& FP16 logic (200k gates) & 521--613 & -- \\
-& Registers (5{,}376\,b) & 99--191 & -- \\
-\cmidrule(lr){2-4}
-& \textbf{Total} & \textbf{712.000} & -- \\
+\shortstack[l]{\textbf{HBM-PIM}\\(20\,nm)}
+& Registers + BF16 MAC & 712.000 & -- \\
 \midrule
-\multirow{4}{*}{\shortstack[l]{\textbf{SPU added}\\\textbf{on HBM-PIM}}}
-& Compute & 10.0--19.4 & 0.848 \\
-& LSU & 14.0--27.1 & 4.996 \\
+\multirow{4}{*}{\shortstack[l]{\textbf{SPU added}\\\textbf{on HBM-PIM}\\(20\,nm)}}
+& Compute (ChaCha) & 94.6 & 0.848 \\
+& LSU & 132.1 & 4.996 \\
 \cmidrule(lr){2-4}
-& \textbf{Total} & \textbf{24.0--46.4} & \textbf{5.844} \\
-& \textbf{Overhead} & \textbf{3.4--6.5\%} & -- \\
+& \textbf{Total} & \textbf{226.7} & \textbf{5.844} \\
+& \textbf{Overhead} & \textbf{31.8\%} & -- \\
 \bottomrule
 \end{tabular*}
 \end{table}
