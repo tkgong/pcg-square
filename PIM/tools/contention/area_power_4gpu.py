@@ -118,3 +118,19 @@ T += ["\\cmidrule(lr){2-4}", f"& \\textbf{{Total}} & \\textbf{{{A * 1e3:.3f}}} &
       f"& \\textbf{{Total}} & \\textbf{{{ADD * 1e3:.3f} ({pc(ADD * 1e3)})}} & \\textbf{{{(1.907 + 11.242) / 2.25:.3f}}} \\\\",
       "\\bottomrule", "\\end{tabular*}", "\\end{table}"]
 open(os.path.join(OUT, "spu_hbmpim_table.tex"), "w").write("\n".join(T) + "\n"); print("\n".join(T))
+
+# Platform overhead split: (a) the PCG^2-only SPU (ChaCha only, one per bank); (b) a full unit = the HBM-PIM unit (in the SPU's accounting, above)
+# extended with the SPU's added logic, one per bank; and the increment of (b) over a die that already carries one HBM-PIM unit per bank.
+# Added logic in two readings: Compute + LSU (the table), or everything of the SPU except the shared registers (Compute + LSU + Other logic).
+# Power of the HBM-PIM unit is not published: only the SPU-only power and the added-logic power are given.
+S = ["Platform overhead split (one unit per bank, SPUs at 1 GHz; per-die area share = units of one die / die area)", ""]
+for lab, add, addp in (("Compute + LSU", 59.870, (1.907 + 11.242) / 2.25), ("Compute + LSU + Other logic (all but the registers)", 63.111, (1.907 + 11.242 + 0.253) / 2.25)):
+    full = tot + add
+    S.append(f"added = {lab}: {add:.3f}e-3 mm2 = +{100 * add / tot:.1f}% of the HBM-PIM unit ({tot:.3f}); full unit {full:.3f}e-3 mm2; added power {addp:.3f} mW")
+    for name, n, per, dies, tdp in ROWS:
+        d = dies[0][0]
+        S.append(f"   {name:13s} SPU only: area {100 * per * A / d:5.2f}% of the die, power {n * P / 1e3:6.2f} W = {100 * n * P / 1e3 / tdp:.2f}% of TDP | "
+                 f"HBM-PIM unit {100 * per * tot / 1e3 / d:5.2f}% | full unit {100 * per * full / 1e3 / d:5.2f}% | increment over HBM-PIM: area {100 * per * add / 1e3 / d:.2f}% of the die, "
+                 f"power {n * addp / 1e3:5.2f} W = {100 * n * addp / 1e3 / tdp:.2f}% of TDP")
+    S.append("")
+open(os.path.join(OUT, "overhead_split.txt"), "w").write("\n".join(S) + "\n"); print("\n".join(S))
