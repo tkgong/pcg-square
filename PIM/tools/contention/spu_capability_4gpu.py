@@ -7,7 +7,8 @@ contention are re-co-simulated at every point (e2e_window.py --alu-mult; cap_x0.
 Per cell: baseline = max(T_dpf + T_ntt, T_net) (measured GPU), PCG^2 = max(T_spu s, T_ntt s', T_net); speedup = their ratio,
 geomean over the cells measured on that GPU.  Aggregate SPU throughput = leaves of the cell (2 c^2 t N) / SPU lane, geomean.
 ChaCha compute capability (absolute, no memory traffic), G ChaCha8 blocks/s:
-  GPU        the MEASURED compute roof of that GPU: the register-only ChaCha8 kernel of gpudpf_roofline (results_<gpu>/gpudpf_roofline_<gpu>.txt)
+  GPU        the THEORETICAL compute roof of that GPU (GPU_baseline/roofline_theory.txt): SMs x INT32 cores per SM x SM clock / 256 operations
+             per ChaCha8 block.  (Measured register-only ChaCha8 kernel, for reference: L40S 79.20, PRO 6000 89.83, A100 34.78, B200 69.13.)
   SPU array  the simulated datapath: 8 lanes = 8 ChaCha8 blocks per 155-cycle expand op (gen_dpf_tree_trace.py: 144 ticks per block + feed-forward
              and load/store) at 1 GHz, x the capability ratio, x the SPUs of the platform (16 per channel = one per bank) [datapath MODEL, not measured]
   SPU / GPU  their ratio
@@ -23,7 +24,8 @@ GPUS = [("L40S", "l40s", "win32_stall"), ("RTX PRO 6000", "pro6000", "win32_stal
 CAPS = [("0.5", "cap_x0.5"), ("0.75", "cap_x0.75"), ("1.0", None)]
 NSPU = {"l40s": 16 * 24, "pro6000": 16 * 64, "a100": 16 * 80, "b200": 16 * 256}; SPU_HZ, LANES, CL = 1e9, 8, 155
 GB = os.path.join(HERE, "..", "..", "..", "GPU_baseline")
-roof = lambda org: float(re.search(r"compute roof: ChaCha8 \(H\) ([\d.]+) G blocks/s", open(os.path.join(GB, f"results_{org}", f"gpudpf_roofline_{org}.txt")).read()).group(1))
+TH = {"l40s": "L40S", "pro6000": "RTX PRO 6000", "a100": "A100", "b200": "B200"}
+roof = lambda org: float(re.search(rf"^{TH[org]}:.*compute roof [^=]*= ([\d.]+) G blocks/s", open(os.path.join(GB, "roofline_theory.txt")).read(), re.M).group(1))
 
 L = [__doc__.split("Usage")[0].strip(), "", "platform      capability cells | SPU window CK | SPU lane ms  SPU slow  NTT slow | agg. SPU G leaves/s | ChaCha8 G blocks/s: SPU array   GPU roof   SPU / GPU | speedup 40 Gbps | speedup 400 Mbps | SPU-bound cells (40 Gbps)"]
 TAB = {}
