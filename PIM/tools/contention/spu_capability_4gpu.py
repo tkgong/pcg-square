@@ -38,7 +38,7 @@ for name, org, wfull in GPUS:
         TAB[(org, cap)] = (thr, sp["fast"], sp["slow"], rel)
         L.append(f"{name:13s} x{cap:<5s} {len(F):5d}   | {F[0]['spu_alone_ck']:13,.0f} | {gm(r['spu_ms'] for r in F):11.1f} {gm(r['spu_slow'] for r in F):9.4f} {gm(r['ntt_slow'] for r in F):9.3f} | {thr:19.1f} | {gthr:21.1f} | {rel:8.2f}x | {sp['fast']:14.2f}x | {sp['slow']:15.2f}x | {nb}/{len(F)}")
 
-B = lambda x: f"\\textcolor{{blue}}{{{x}}}"
+B = lambda x: x
 T = ["\\begin{table}[htbp]", "\\centering",
      "\\caption{" + B("Sensitivity to the SPU compute capability. SPU/GPU is the aggregate SPU throughput over the GPU's ChaCha throughput. End-to-end speedups are reported as geometric means over baseline.") + "}",
      "\\label{tab:spu_compute_sensitivity}", "\\small", "\\setlength{\\tabcolsep}{2pt}", "\\renewcommand{\\arraystretch}{1.05}",
