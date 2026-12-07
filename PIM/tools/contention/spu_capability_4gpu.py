@@ -6,6 +6,8 @@ arithmetic latency x2 / x1.33 / x1; DRAM timing, the GPU request streams and the
 contention are re-co-simulated at every point (e2e_window.py --alu-mult; cap_x0.5, cap_x0.75; x1 = win32_stall, win32_stall_pro6000).
 Per cell: baseline = max(T_dpf + T_ntt, T_net) (measured GPU), PCG^2 = max(T_spu s, T_ntt s', T_net); speedup = their ratio,
 geomean over the cells measured on that GPU.  Aggregate SPU throughput = leaves of the cell (2 c^2 t N) / SPU lane, geomean.
+GPU ChaCha throughput = the same leaves / the measured GPU DPF time of the cell (T_dpf, the GPU's ChaCha8 tree expansion), geomean;
+SPU vs. GPU = geomean of T_dpf / SPU lane over the same cells (= the ratio of the two geomean throughputs).
 Usage: spu_capability_4gpu.py [OUT_DIR]   -> OUT_DIR/spu_capability_4gpu.{txt,tex}"""
 import io, contextlib, json, os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.dirname(HERE))
@@ -17,7 +19,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "..", "docs
 GPUS = [("L40S", "l40s", "win32_stall"), ("RTX PRO 6000", "pro6000", "win32_stall_pro6000"), ("A100", "a100", "win32_stall"), ("B200", "b200", "win32_stall")]
 CAPS = [("0.5", "cap_x0.5"), ("0.75", "cap_x0.75"), ("1.0", None)]
 
-L = [__doc__.split("Usage")[0].strip(), "", "platform      capability cells | SPU window CK | SPU lane ms  SPU slow  NTT slow | agg. SPU G leaves/s | speedup 40 Gbps | speedup 400 Mbps | SPU-bound cells (40 Gbps)"]
+L = [__doc__.split("Usage")[0].strip(), "", "platform      capability cells | SPU window CK | SPU lane ms  SPU slow  NTT slow | agg. SPU G leaves/s | GPU ChaCha G leaves/s | SPU / GPU | speedup 40 Gbps | speedup 400 Mbps | SPU-bound cells (40 Gbps)"]
 TAB = {}
 for name, org, wfull in GPUS:
     G, NT = gpu_times(org)
@@ -31,17 +33,23 @@ for name, org, wfull in GPUS:
         F = [r for r in R if r["tier"] == "fast"]
         thr = gm(2 * r["c"] ** 2 * r["t"] * (1 << r["logN"]) / (r["spu_ms"] * 1e-3) / 1e9 for r in F)
         nb = sum(1 for r in F if r["spu_ms"] * r["spu_slow"] >= max(r["ntt_ms"] * r["ntt_slow"], r["nic_ms"]))
-        TAB[(org, cap)] = (thr, sp["fast"], sp["slow"])
-        L.append(f"{name:13s} x{cap:<5s} {len(F):5d}   | {F[0]['spu_alone_ck']:13,.0f} | {gm(r['spu_ms'] for r in F):11.1f} {gm(r['spu_slow'] for r in F):9.4f} {gm(r['ntt_slow'] for r in F):9.3f} | {thr:19.1f} | {sp['fast']:14.2f}x | {sp['slow']:15.2f}x | {nb}/{len(F)}")
+        key = lambda r: (r["c"], r["t"], r["logN"])
+        gthr = gm(2 * r["c"] ** 2 * r["t"] * (1 << r["logN"]) / (G[key(r)] * 1e-3) / 1e9 for r in F); rel = gm(G[key(r)] / r["spu_ms"] for r in F)
+        TAB[(org, cap)] = (thr, sp["fast"], sp["slow"], rel)
+        L.append(f"{name:13s} x{cap:<5s} {len(F):5d}   | {F[0]['spu_alone_ck']:13,.0f} | {gm(r['spu_ms'] for r in F):11.1f} {gm(r['spu_slow'] for r in F):9.4f} {gm(r['ntt_slow'] for r in F):9.3f} | {thr:19.1f} | {gthr:21.1f} | {rel:8.2f}x | {sp['fast']:14.2f}x | {sp['slow']:15.2f}x | {nb}/{len(F)}")
 
-T = ["\\begin{table}[htbp]", "\\centering", "\\caption{Sensitivity to the SPU compute capability. End-to-end speedups are reported as geometric means over baseline.}",
-     "\\label{tab:spu_compute_sensitivity}", "\\normalsize", "\\setlength{\\tabcolsep}{2pt}", "\\renewcommand{\\arraystretch}{1.05}",
-     "\\begin{tabularx}{\\columnwidth}{@{}l>{\\centering\\arraybackslash}X>{\\centering\\arraybackslash}X>{\\centering\\arraybackslash}X>{\\centering\\arraybackslash}X@{}}", "\\toprule",
-     "\\textbf{Platform} &", "\\textbf{PIM Compute ratio} &", "\\textbf{Agg. SPU Thruput. (G leaves/s)} &", "\\textbf{Speedup at 40 Gbps} &", "\\textbf{Speedup at 400 Mbps} \\\\", "\\midrule"]
+B = lambda x: f"\\textcolor{{blue}}{{{x}}}"
+T = ["\\begin{table}[htbp]", "\\centering",
+     "\\caption{" + B("Sensitivity to the SPU compute capability. SPU/GPU is the aggregate SPU throughput over the GPU's ChaCha throughput. End-to-end speedups are reported as geometric means over baseline.") + "}",
+     "\\label{tab:spu_compute_sensitivity}", "\\small", "\\setlength{\\tabcolsep}{2pt}", "\\renewcommand{\\arraystretch}{1.05}",
+     "\\begin{tabularx}{\\columnwidth}{@{}l" + ">{\\centering\\arraybackslash}X" * 5 + "@{}}", "\\toprule",
+     B("\\textbf{Platform}") + " &", B("\\textbf{PIM Compute ratio}") + " &", B("\\textbf{Agg. SPU Thruput. (G leaves/s)}") + " &", B("\\textbf{SPU/GPU ChaCha Thruput.}") + " &",
+     B("\\textbf{Speedup at 40 Gbps}") + " &", B("\\textbf{Speedup at 400 Mbps}") + " \\\\", "\\midrule"]
 for i, (name, org, _w) in enumerate(GPUS):
-    T.append(f"\\multirow{{3}}{{*}}{{{name.replace('RTX ', '')}}}")
+    T.append(f"\\multirow{{3}}{{*}}{{{B(name.replace('RTX ', ''))}}}")
     for cap, _d in CAPS:
-        v = TAB.get((org, cap)); T.append(f"& ${cap}\\times$ & " + (f"${v[0]:.1f}$ & ${v[1]:.2f}\\times$ & ${v[2]:.2f}\\times$" if v else "-- & -- & --") + " \\\\")
+        v = TAB.get((org, cap))
+        T.append(" & ".join([""] + [B(x) for x in ([f"${cap}\\times$"] + ([f"${v[0]:.1f}$", f"${v[3]:.2f}\\times$", f"${v[1]:.2f}\\times$", f"${v[2]:.2f}\\times$"] if v else ["--"] * 4))]).strip() + " \\\\")
     T.append("\\midrule" if i < len(GPUS) - 1 else "\\bottomrule")
 T += ["\\end{tabularx}", "\\end{table}"]
 txt = "\n".join(L); open(os.path.join(OUT, "spu_capability_4gpu.txt"), "w").write(txt + "\n"); open(os.path.join(OUT, "spu_capability_4gpu.tex"), "w").write("\n".join(T) + "\n")

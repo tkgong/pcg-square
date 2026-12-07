@@ -5,17 +5,19 @@ arithmetic latency x2 / x1.33 / x1; DRAM timing, the GPU request streams and the
 contention are re-co-simulated at every point (e2e_window.py --alu-mult; cap_x0.5, cap_x0.75; x1 = win32_stall, win32_stall_pro6000).
 Per cell: baseline = max(T_dpf + T_ntt, T_net) (measured GPU), PCG^2 = max(T_spu s, T_ntt s', T_net); speedup = their ratio,
 geomean over the cells measured on that GPU.  Aggregate SPU throughput = leaves of the cell (2 c^2 t N) / SPU lane, geomean.
+GPU ChaCha throughput = the same leaves / the measured GPU DPF time of the cell (T_dpf, the GPU's ChaCha8 tree expansion), geomean;
+SPU vs. GPU = geomean of T_dpf / SPU lane over the same cells (= the ratio of the two geomean throughputs).
 
-platform      capability cells | SPU window CK | SPU lane ms  SPU slow  NTT slow | agg. SPU G leaves/s | speedup 40 Gbps | speedup 400 Mbps | SPU-bound cells (40 Gbps)
-L40S          x0.5      22   |    11,669,178 |       486.2    1.0005     1.174 |                 4.9 |           1.12x |            1.12x | 22/22
-L40S          x0.75     22   |     7,808,930 |       325.4    1.0011     1.221 |                 7.3 |           1.67x |            1.55x | 22/22
-L40S          x1.0      22   |     5,888,582 |       245.4    1.0013     1.322 |                 9.6 |           2.22x |            1.92x | 22/22
-RTX PRO 6000  x0.5      24   |     9,089,715 |       203.3    1.0005     1.095 |                12.9 |           1.40x |            1.31x | 24/24
-RTX PRO 6000  x0.75     24   |     6,092,220 |       136.3    1.0012     1.177 |                19.3 |           2.08x |            1.71x | 24/24
-RTX PRO 6000  x1.0      24   |     4,599,675 |       102.9    1.0021     1.200 |                25.6 |           2.75x |            2.00x | 24/24
-A100          x0.5      22   |     8,352,362 |       147.1    1.0005     1.013 |                16.0 |           2.95x |            2.32x | 22/22
-A100          x0.75     22   |     5,615,296 |        98.9    1.0013     1.002 |                23.9 |           4.38x |            2.98x | 22/22
-A100          x1.0      22   |     4,267,961 |        75.2    1.0025     1.018 |                31.4 |           5.76x |            3.46x | 22/22
-B200          x0.5      25   |    10,406,708 |        54.9    1.0001     1.002 |                51.6 |           4.50x |            2.44x | 25/25
-B200          x0.75     25   |     6,989,505 |        36.9    1.0008     1.004 |                76.8 |           6.70x |            2.81x | 25/25
-B200          x1.0      25   |     5,301,299 |        28.0    1.0004     1.005 |               101.3 |           8.83x |            3.00x | 25/25
+platform      capability cells | SPU window CK | SPU lane ms  SPU slow  NTT slow | agg. SPU G leaves/s | GPU ChaCha G leaves/s | SPU / GPU | speedup 40 Gbps | speedup 400 Mbps | SPU-bound cells (40 Gbps)
+L40S          x0.5      22   |    11,669,178 |       486.2    1.0005     1.174 |                 4.9 |                   4.4 |     1.11x |           1.12x |            1.12x | 22/22
+L40S          x0.75     22   |     7,808,930 |       325.4    1.0011     1.221 |                 7.3 |                   4.4 |     1.66x |           1.67x |            1.55x | 22/22
+L40S          x1.0      22   |     5,888,582 |       245.4    1.0013     1.322 |                 9.6 |                   4.4 |     2.20x |           2.22x |            1.92x | 22/22
+RTX PRO 6000  x0.5      24   |     9,089,715 |       203.3    1.0005     1.095 |                12.9 |                   9.3 |     1.39x |           1.40x |            1.31x | 24/24
+RTX PRO 6000  x0.75     24   |     6,092,220 |       136.3    1.0012     1.177 |                19.3 |                   9.3 |     2.07x |           2.08x |            1.71x | 24/24
+RTX PRO 6000  x1.0      24   |     4,599,675 |       102.9    1.0021     1.200 |                25.6 |                   9.3 |     2.74x |           2.75x |            2.00x | 24/24
+A100          x0.5      22   |     8,352,362 |       147.1    1.0005     1.013 |                16.0 |                   5.5 |     2.92x |           2.95x |            2.32x | 22/22
+A100          x0.75     22   |     5,615,296 |        98.9    1.0013     1.002 |                23.9 |                   5.5 |     4.34x |           4.38x |            2.98x | 22/22
+A100          x1.0      22   |     4,267,961 |        75.2    1.0025     1.018 |                31.4 |                   5.5 |     5.71x |           5.76x |            3.46x | 22/22
+B200          x0.5      25   |    10,406,708 |        54.9    1.0001     1.002 |                51.6 |                  11.5 |     4.47x |           4.50x |            2.44x | 25/25
+B200          x0.75     25   |     6,989,505 |        36.9    1.0008     1.004 |                76.8 |                  11.5 |     6.65x |           6.70x |            2.81x | 25/25
+B200          x1.0      25   |     5,301,299 |        28.0    1.0004     1.005 |               101.3 |                  11.5 |     8.77x |           8.83x |            3.00x | 25/25

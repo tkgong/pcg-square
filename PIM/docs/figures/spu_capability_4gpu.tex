@@ -1,37 +1,38 @@
 \begin{table}[htbp]
 \centering
-\caption{Sensitivity to the SPU compute capability. End-to-end speedups are reported as geometric means over baseline.}
+\caption{\textcolor{blue}{Sensitivity to the SPU compute capability. SPU/GPU is the aggregate SPU throughput over the GPU's ChaCha throughput. End-to-end speedups are reported as geometric means over baseline.}}
 \label{tab:spu_compute_sensitivity}
-\normalsize
+\small
 \setlength{\tabcolsep}{2pt}
 \renewcommand{\arraystretch}{1.05}
-\begin{tabularx}{\columnwidth}{@{}l>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X@{}}
+\begin{tabularx}{\columnwidth}{@{}l>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X>{\centering\arraybackslash}X@{}}
 \toprule
-\textbf{Platform} &
-\textbf{PIM Compute ratio} &
-\textbf{Agg. SPU Thruput. (G leaves/s)} &
-\textbf{Speedup at 40 Gbps} &
-\textbf{Speedup at 400 Mbps} \\
+\textcolor{blue}{\textbf{Platform}} &
+\textcolor{blue}{\textbf{PIM Compute ratio}} &
+\textcolor{blue}{\textbf{Agg. SPU Thruput. (G leaves/s)}} &
+\textcolor{blue}{\textbf{SPU/GPU ChaCha Thruput.}} &
+\textcolor{blue}{\textbf{Speedup at 40 Gbps}} &
+\textcolor{blue}{\textbf{Speedup at 400 Mbps}} \\
 \midrule
-\multirow{3}{*}{L40S}
-& $0.5\times$ & $4.9$ & $1.12\times$ & $1.12\times$ \\
-& $0.75\times$ & $7.3$ & $1.67\times$ & $1.55\times$ \\
-& $1.0\times$ & $9.6$ & $2.22\times$ & $1.92\times$ \\
+\multirow{3}{*}{\textcolor{blue}{L40S}}
+& \textcolor{blue}{$0.5\times$} & \textcolor{blue}{$4.9$} & \textcolor{blue}{$1.11\times$} & \textcolor{blue}{$1.12\times$} & \textcolor{blue}{$1.12\times$} \\
+& \textcolor{blue}{$0.75\times$} & \textcolor{blue}{$7.3$} & \textcolor{blue}{$1.66\times$} & \textcolor{blue}{$1.67\times$} & \textcolor{blue}{$1.55\times$} \\
+& \textcolor{blue}{$1.0\times$} & \textcolor{blue}{$9.6$} & \textcolor{blue}{$2.20\times$} & \textcolor{blue}{$2.22\times$} & \textcolor{blue}{$1.92\times$} \\
 \midrule
-\multirow{3}{*}{PRO 6000}
-& $0.5\times$ & $12.9$ & $1.40\times$ & $1.31\times$ \\
-& $0.75\times$ & $19.3$ & $2.08\times$ & $1.71\times$ \\
-& $1.0\times$ & $25.6$ & $2.75\times$ & $2.00\times$ \\
+\multirow{3}{*}{\textcolor{blue}{PRO 6000}}
+& \textcolor{blue}{$0.5\times$} & \textcolor{blue}{$12.9$} & \textcolor{blue}{$1.39\times$} & \textcolor{blue}{$1.40\times$} & \textcolor{blue}{$1.31\times$} \\
+& \textcolor{blue}{$0.75\times$} & \textcolor{blue}{$19.3$} & \textcolor{blue}{$2.07\times$} & \textcolor{blue}{$2.08\times$} & \textcolor{blue}{$1.71\times$} \\
+& \textcolor{blue}{$1.0\times$} & \textcolor{blue}{$25.6$} & \textcolor{blue}{$2.74\times$} & \textcolor{blue}{$2.75\times$} & \textcolor{blue}{$2.00\times$} \\
 \midrule
-\multirow{3}{*}{A100}
-& $0.5\times$ & $16.0$ & $2.95\times$ & $2.32\times$ \\
-& $0.75\times$ & $23.9$ & $4.38\times$ & $2.98\times$ \\
-& $1.0\times$ & $31.4$ & $5.76\times$ & $3.46\times$ \\
+\multirow{3}{*}{\textcolor{blue}{A100}}
+& \textcolor{blue}{$0.5\times$} & \textcolor{blue}{$16.0$} & \textcolor{blue}{$2.92\times$} & \textcolor{blue}{$2.95\times$} & \textcolor{blue}{$2.32\times$} \\
+& \textcolor{blue}{$0.75\times$} & \textcolor{blue}{$23.9$} & \textcolor{blue}{$4.34\times$} & \textcolor{blue}{$4.38\times$} & \textcolor{blue}{$2.98\times$} \\
+& \textcolor{blue}{$1.0\times$} & \textcolor{blue}{$31.4$} & \textcolor{blue}{$5.71\times$} & \textcolor{blue}{$5.76\times$} & \textcolor{blue}{$3.46\times$} \\
 \midrule
-\multirow{3}{*}{B200}
-& $0.5\times$ & $51.6$ & $4.50\times$ & $2.44\times$ \\
-& $0.75\times$ & $76.8$ & $6.70\times$ & $2.81\times$ \\
-& $1.0\times$ & $101.3$ & $8.83\times$ & $3.00\times$ \\
+\multirow{3}{*}{\textcolor{blue}{B200}}
+& \textcolor{blue}{$0.5\times$} & \textcolor{blue}{$51.6$} & \textcolor{blue}{$4.47\times$} & \textcolor{blue}{$4.50\times$} & \textcolor{blue}{$2.44\times$} \\
+& \textcolor{blue}{$0.75\times$} & \textcolor{blue}{$76.8$} & \textcolor{blue}{$6.65\times$} & \textcolor{blue}{$6.70\times$} & \textcolor{blue}{$2.81\times$} \\
+& \textcolor{blue}{$1.0\times$} & \textcolor{blue}{$101.3$} & \textcolor{blue}{$8.77\times$} & \textcolor{blue}{$8.83\times$} & \textcolor{blue}{$3.00\times$} \\
 \bottomrule
 \end{tabularx}
 \end{table}
